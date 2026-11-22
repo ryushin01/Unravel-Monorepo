@@ -41,13 +41,23 @@ describe("로그인", () => {
   });
 
   it("데모 모드가 아니면 둘러보기 로그인을 막고, 켜면 허용한다", async () => {
-    await expect(gateway.demoLogin("learner")).rejects.toBeInstanceOf(AppError);
-    process.env.DEMO_MODE = "1";
+    // CI는 데모 빌드라 NEXT_PUBLIC_DEMO=1을 둔다. 이 테스트는 두 값을 직접 정하고 끝나면 되돌린다.
+    const saved = { next: process.env.NEXT_PUBLIC_DEMO, demo: process.env.DEMO_MODE };
     try {
+      delete process.env.NEXT_PUBLIC_DEMO;
+      delete process.env.DEMO_MODE;
+      await expect(gateway.demoLogin("learner")).rejects.toBeInstanceOf(AppError);
+      process.env.DEMO_MODE = "1";
       const result = await gateway.demoLogin("admin");
       expect(result.user.role).toBe("admin");
     } finally {
-      delete process.env.DEMO_MODE;
+      for (const [key, value] of [
+        ["NEXT_PUBLIC_DEMO", saved.next],
+        ["DEMO_MODE", saved.demo],
+      ] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
     }
   });
 

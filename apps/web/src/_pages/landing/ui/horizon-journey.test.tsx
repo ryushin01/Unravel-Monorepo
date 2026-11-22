@@ -11,6 +11,8 @@ jest.mock("next/link", () => ({
 }));
 
 beforeAll(() => {
+  // jsdom에는 캔버스가 없다. 장면은 그리지 않고 건너뛴다.
+  HTMLCanvasElement.prototype.getContext = () => null;
   window.matchMedia = (query: string) => ({
     matches: true,
     media: query,
