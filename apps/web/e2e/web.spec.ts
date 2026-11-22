@@ -13,17 +13,17 @@ const LOOM_SOLUTION = `function solution(tension, k) {
 }`;
 
 test.describe("첫 화면", () => {
-  test("장 여섯 개와 둘러보기 버튼이 있고 접근성 위반이 없다", async ({ page }) => {
+  test("장 아홉 개와 둘러보기 버튼이 있고 접근성 위반이 없다", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Unravel/);
     await expect(page.getByRole("heading", { level: 1, name: /Unravel/ })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "장 이동" }).getByRole("link")).toHaveCount(
-      6,
+      9,
     );
     await expectNoAxeViolations(page);
     await page
       .getByRole("navigation", { name: "장 이동" })
-      .getByRole("link", { name: /5장/ })
+      .getByRole("link", { name: /8장/ })
       .click();
     await expect(page.getByRole("button", { name: "학습자로 둘러보기" })).toBeVisible();
     await expect(page.getByRole("link", { name: "운영자로 둘러보기 (백오피스)" })).toHaveAttribute(

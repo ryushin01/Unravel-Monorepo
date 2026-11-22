@@ -4,9 +4,9 @@ import { type RefObject, useEffect, useRef } from "react";
 import styles from "./horizon-scene.module.scss";
 
 /**
- * 붉은 사건의 지평선 장면(캔버스 2D). Event Horizon의 연출을 따라
- * 붉은 먼지 입자, 가운데를 가로지르는 납작한 강착 원반, 빛나는 광자 고리, 별빛 번쩍임을 그린다.
- * WebGL 없이 그리며, 움직임 줄이기를 켜면 한 장만 그린다.
+ * 사건의 지평선 장면(캔버스 2D). Event Horizon의 연출을 따라
+ * 검은 우주의 점별과 흐린 보케, 수평선에서 아래로 펼쳐지는 구리빛 강착 원반(결 무늬와 밝은 테두리),
+ * 어둡고 가는 광자 고리, 별빛 번쩍임을 그린다. WebGL 없이 그리며, 움직임 줄이기를 켜면 한 장만 그린다.
  */
 export type HorizonPreset = {
   /** 고리 반지름(화면 짧은 변 기준 비율) */
@@ -15,9 +15,9 @@ export type HorizonPreset = {
   ringGlow: number;
   /** 원반 수평선 위치(화면 높이 비율) */
   horizon: number;
-  /** 원반 두께(화면 높이 비율) */
+  /** 수평선 위 대기 빛의 두께(화면 높이 비율) */
   band: number;
-  /** 수평선 아래를 채우는 붉은 면의 세기 0~1 */
+  /** 수평선 아래 구리빛 면의 세기 0~1 */
   floor: number;
   /** 입자 속도 배율 */
   speed: number;
@@ -25,13 +25,17 @@ export type HorizonPreset = {
   flare: number;
 };
 
+/** 9장: 0 문 앞 · 1 끌림 · 2 휘어짐 · 3 광자 고리 · 4 낙하 · 5 얽힘 · 6 시간 지연 · 7 특이점 · 8 남은 것 */
 export const horizonPresets: HorizonPreset[] = [
-  { ring: 0.36, ringGlow: 0.25, horizon: 0.58, band: 0.06, floor: 0.15, speed: 0.4, flare: 0 },
-  { ring: 0.3, ringGlow: 0.45, horizon: 0.55, band: 0.08, floor: 0.55, speed: 0.6, flare: 0.1 },
-  { ring: 0.33, ringGlow: 1, horizon: 0.6, band: 0.07, floor: 0.2, speed: 1, flare: 1 },
-  { ring: 0.24, ringGlow: 0.7, horizon: 0.5, band: 0.05, floor: 0.35, speed: 1.4, flare: 0.4 },
-  { ring: 0.42, ringGlow: 0.35, horizon: 0.62, band: 0.04, floor: 0.75, speed: 0.8, flare: 0 },
-  { ring: 0.5, ringGlow: 0.2, horizon: 0.66, band: 0.03, floor: 1, speed: 0.5, flare: 0 },
+  { ring: 0.36, ringGlow: 0.2, horizon: 0.56, band: 0.03, floor: 0.2, speed: 0.4, flare: 0 },
+  { ring: 0.33, ringGlow: 0.3, horizon: 0.55, band: 0.035, floor: 0.35, speed: 0.5, flare: 0.05 },
+  { ring: 0.3, ringGlow: 0.4, horizon: 0.54, band: 0.04, floor: 0.5, speed: 0.6, flare: 0.1 },
+  { ring: 0.3, ringGlow: 0.95, horizon: 0.53, band: 0.04, floor: 0.45, speed: 0.9, flare: 1 },
+  { ring: 0.26, ringGlow: 0.6, horizon: 0.5, band: 0.05, floor: 0.6, speed: 1.3, flare: 0.4 },
+  { ring: 0.22, ringGlow: 0.5, horizon: 0.5, band: 0.05, floor: 0.7, speed: 1.5, flare: 0.2 },
+  { ring: 0.37, ringGlow: 0.18, horizon: 0.56, band: 0.035, floor: 0.9, speed: 0.6, flare: 0 },
+  { ring: 0.46, ringGlow: 0.2, horizon: 0.6, band: 0.03, floor: 1, speed: 0.5, flare: 0 },
+  { ring: 0.3, ringGlow: 0.1, horizon: 0.66, band: 0.02, floor: 0.5, speed: 0.3, flare: 0 },
 ];
 
 function mix(a: HorizonPreset, b: HorizonPreset, t: number): HorizonPreset {
@@ -63,30 +67,73 @@ export function presetAt(
   return mix(from, to, t * t * (3 - 2 * t));
 }
 
-type Particle = {
-  angle: number;
-  radius: number;
-  size: number;
-  speed: number;
-  hue: number;
-  alpha: number;
-  tilt: number;
-};
-
-function makeParticles(count: number, seed = 7): Particle[] {
+function seeded(seed: number) {
   let s = seed;
-  const rand = () => {
+  return () => {
     s = (s * 16807) % 2147483647;
     return s / 2147483647;
   };
+}
+
+type Star = {
+  x: number;
+  y: number;
+  size: number;
+  alpha: number;
+  tone: 0 | 1 | 2;
+  phase: number;
+  depth: number;
+  bright: boolean;
+};
+
+const STAR_TONES: [number, number, number][] = [
+  [255, 228, 220], // 분홍빛 흰색
+  [255, 150, 100], // 주황
+  [218, 170, 255], // 연보라
+];
+
+function makeStars(count: number, seed = 7): Star[] {
+  const rand = seeded(seed);
+  return Array.from({ length: count }, () => {
+    const pick = rand();
+    return {
+      x: rand(),
+      y: rand(),
+      size: 1 + rand() ** 3 * 1.6,
+      alpha: 0.35 + rand() * 0.65,
+      tone: pick < 0.62 ? 0 : pick < 0.9 ? 1 : 2,
+      phase: rand() * Math.PI * 2,
+      depth: 0.2 + rand() * 0.8,
+      bright: rand() < 0.04,
+    };
+  });
+}
+
+type Bokeh = { x: number; y: number; r: number; alpha: number; depth: number; warm: boolean };
+
+function makeBokeh(count: number, seed = 31): Bokeh[] {
+  const rand = seeded(seed);
   return Array.from({ length: count }, () => ({
-    angle: rand() * Math.PI * 2,
-    radius: 0.15 + rand() ** 0.7 * 1.25,
-    size: 0.4 + rand() ** 3 * 2.2,
-    speed: 0.02 + rand() * 0.06,
-    hue: rand() < 0.82 ? 8 + rand() * 16 : 30 + rand() * 20,
-    alpha: 0.25 + rand() * 0.75,
-    tilt: 0.25 + rand() * 0.75,
+    x: rand(),
+    y: rand(),
+    r: 5 + rand() ** 2 * 20,
+    alpha: 0.03 + rand() * 0.07,
+    depth: 0.4 + rand() * 0.8,
+    warm: rand() < 0.7,
+  }));
+}
+
+type Streak = { t: number; x: number; len: number; alpha: number; speed: number };
+
+/** 원반 결 무늬: 수평선 가까이는 촘촘하고 아래로 갈수록 성기다(원근). */
+function makeStreaks(count: number, seed = 99): Streak[] {
+  const rand = seeded(seed);
+  return Array.from({ length: count }, () => ({
+    t: rand() ** 1.9,
+    x: rand(),
+    len: 0.12 + rand() * 0.5,
+    alpha: 0.03 + rand() * 0.09,
+    speed: 0.004 + rand() * 0.012,
   }));
 }
 
@@ -102,7 +149,7 @@ export type HorizonSceneProps = {
 export function HorizonScene({
   positionRef,
   position = 0,
-  density = 900,
+  density = 1400,
   className,
 }: HorizonSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -112,7 +159,9 @@ export function HorizonScene({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const particles = makeParticles(density);
+    const stars = makeStars(density);
+    const bokeh = makeBokeh(Math.max(8, Math.round(density / 30)));
+    const streaks = makeStreaks(Math.round(density / 8));
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let width = 0;
     let height = 0;
@@ -132,118 +181,192 @@ export function HorizonScene({
 
     const draw = (p: HorizonPreset) => {
       const short = Math.min(width, height);
-      const cx = width / 2 + pointer.x * 18;
-      const horizonY = height * p.horizon + pointer.y * 10;
-      const cy = horizonY - short * 0.04;
+      const cx = width / 2 + pointer.x * 14;
+      const horizonY = height * p.horizon + pointer.y * 8;
+      const cy = horizonY;
       const ringR = short * p.ring;
+      const surface = 0.25 + 0.75 * p.floor;
+      const bulge = height * 0.014;
+      const edgeEnd = horizonY + bulge * 0.5;
+      const edgeCtrl = horizonY - bulge * 2;
 
+      // 하늘: 위는 거의 검정, 수평선 쪽으로 갈수록 붉은 갈색.
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#050303";
+      const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, "#060203");
+      sky.addColorStop(0.65, "#0e0504");
+      sky.addColorStop(1, "#1b0a07");
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, width, height);
 
-      // 수평선 아래 붉은 면(원반을 비스듬히 본 모습)
-      if (p.floor > 0.01) {
-        const floor = ctx.createLinearGradient(0, horizonY, 0, height);
-        floor.addColorStop(0, `rgba(214, 62, 30, ${0.55 * p.floor})`);
-        floor.addColorStop(0.35, `rgba(150, 34, 16, ${0.45 * p.floor})`);
-        floor.addColorStop(1, `rgba(40, 8, 4, ${0.3 * p.floor})`);
-        ctx.fillStyle = floor;
-        ctx.fillRect(0, horizonY, width, height - horizonY);
+      // 흐린 보케
+      for (const b of bokeh) {
+        const x = b.x * width - pointer.x * b.depth * 14;
+        const y = b.y * height - pointer.y * b.depth * 9;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+        const c = b.warm ? "255, 120, 90" : "200, 150, 255";
+        g.addColorStop(0, `rgba(${c}, ${b.alpha})`);
+        g.addColorStop(1, `rgba(${c}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
       }
 
-      ctx.globalCompositeOperation = "lighter";
-
-      // 먼지 입자: 원반 둘레를 납작한 타원으로 돈다.
-      for (const particle of particles) {
-        const angle = particle.angle + time * particle.speed * p.speed;
-        const r = particle.radius * Math.max(width, height) * 0.62;
-        const x = cx + Math.cos(angle) * r - pointer.x * particle.size * 6;
-        const y = cy + Math.sin(angle) * r * particle.tilt * 0.62 - pointer.y * particle.size * 4;
-        if (x < -4 || x > width + 4 || y < -4 || y > height + 4) continue;
-        const twinkle = 0.65 + 0.35 * Math.sin(time * 2 + particle.angle * 13);
-        ctx.fillStyle = `hsla(${particle.hue}, 100%, ${58 + particle.size * 8}%, ${particle.alpha * twinkle * 0.8})`;
-        ctx.beginPath();
-        ctx.arc(x, y, particle.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 고리 뒤 붉은 안개
-      const haze = ctx.createRadialGradient(cx, cy, ringR * 0.2, cx, cy, ringR * 1.6);
-      haze.addColorStop(0, `rgba(160, 30, 14, ${0.22 * p.ringGlow})`);
-      haze.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = haze;
-      ctx.fillRect(0, 0, width, height);
-
-      // 광자 고리
-      ctx.save();
-      ctx.shadowColor = "rgba(255, 60, 20, 0.95)";
-      ctx.shadowBlur = 28 * p.ringGlow + 4;
-      ctx.strokeStyle = `rgba(255, ${90 + 60 * p.ringGlow}, ${60 + 40 * p.ringGlow}, ${0.25 + 0.6 * p.ringGlow})`;
-      ctx.lineWidth = 1.2 + 3.2 * p.ringGlow;
-      ctx.beginPath();
-      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // 강착 원반: 화면을 가로지르는 납작한 붉은 띠
-      const bandH = height * p.band;
+      // 수평선 위 대기 빛(납작한 타원)
       ctx.save();
       ctx.translate(cx, horizonY);
-      ctx.scale(1, bandH / (width * 0.5));
-      const disk = ctx.createRadialGradient(0, 0, 0, 0, 0, width * 0.75);
-      disk.addColorStop(0, "rgba(255, 120, 70, 0.95)");
-      disk.addColorStop(0.18, "rgba(240, 70, 34, 0.85)");
-      disk.addColorStop(0.55, "rgba(170, 30, 14, 0.55)");
-      disk.addColorStop(1, "rgba(60, 8, 4, 0)");
-      ctx.fillStyle = disk;
+      ctx.scale(1, Math.max(p.band * height, 4) / (width * 0.5));
+      const atmo = ctx.createRadialGradient(0, 0, 0, 0, 0, width * 0.62);
+      atmo.addColorStop(0, `rgba(230, 110, 55, ${0.4 * surface})`);
+      atmo.addColorStop(0.5, `rgba(150, 50, 24, ${0.22 * surface})`);
+      atmo.addColorStop(1, "rgba(60, 12, 6, 0)");
+      ctx.fillStyle = atmo;
       ctx.beginPath();
-      ctx.arc(0, 0, width * 0.75, 0, Math.PI * 2);
+      ctx.arc(0, 0, width * 0.62, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
+      // 광자 고리 뒤 안개
+      const haze = ctx.createRadialGradient(cx, cy, ringR * 0.6, cx, cy, ringR * 1.45);
+      haze.addColorStop(0, `rgba(120, 24, 12, ${0.1 * p.ringGlow})`);
+      haze.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, width, horizonY);
+
+      // 구리빛 강착 원반: 수평선에서 아래로 펼쳐진 면
+      const below = height - horizonY;
+      const copper = ctx.createLinearGradient(0, horizonY - bulge, 0, height);
+      copper.addColorStop(0, `rgba(226, 118, 56, ${0.95 * surface})`);
+      copper.addColorStop(0.035, `rgba(176, 66, 26, ${0.93 * surface})`);
+      copper.addColorStop(0.16, `rgba(122, 28, 14, ${0.9 * surface})`);
+      copper.addColorStop(0.5, `rgba(66, 12, 8, ${0.88 * surface})`);
+      copper.addColorStop(1, `rgba(22, 5, 4, ${0.92 * surface})`);
+      ctx.beginPath();
+      ctx.moveTo(0, edgeEnd);
+      ctx.quadraticCurveTo(width / 2, edgeCtrl, width, edgeEnd);
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fillStyle = copper;
+      ctx.fill();
+
+      // 결 무늬(원반이 도는 줄무늬)
+      ctx.save();
+      ctx.clip();
+      ctx.globalCompositeOperation = "lighter";
+      for (const streak of streaks) {
+        const y = horizonY + streak.t * below;
+        const len = streak.len * width * (0.5 + streak.t);
+        const drift = (streak.x + time * streak.speed * p.speed * (0.4 + streak.t)) % 1.3;
+        const x = drift * width - len * 0.3;
+        const g = ctx.createLinearGradient(x, 0, x + len, 0);
+        const a = streak.alpha * surface * (1 - streak.t * 0.6);
+        g.addColorStop(0, "rgba(255, 150, 80, 0)");
+        g.addColorStop(0.5, `rgba(255, 160, 90, ${a})`);
+        g.addColorStop(1, "rgba(255, 150, 80, 0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, len, 0.6 + streak.t * 1.4);
+      }
+      ctx.restore();
+
       // 원반의 밝은 테두리 선
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
       const edge = ctx.createLinearGradient(0, 0, width, 0);
-      edge.addColorStop(0, "rgba(255, 90, 50, 0)");
-      edge.addColorStop(0.5, "rgba(255, 190, 150, 0.85)");
-      edge.addColorStop(1, "rgba(255, 90, 50, 0)");
-      ctx.fillStyle = edge;
-      ctx.fillRect(0, horizonY - bandH * 0.5, width, 1);
+      edge.addColorStop(0, "rgba(255, 170, 100, 0)");
+      edge.addColorStop(0.25, `rgba(255, 190, 120, ${0.45 * surface})`);
+      edge.addColorStop(0.5, `rgba(255, 226, 178, ${0.92 * surface})`);
+      edge.addColorStop(0.75, `rgba(255, 190, 120, ${0.45 * surface})`);
+      edge.addColorStop(1, "rgba(255, 170, 100, 0)");
+      ctx.strokeStyle = edge;
+      ctx.shadowColor = "rgba(255, 130, 60, 0.8)";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, edgeEnd);
+      ctx.quadraticCurveTo(width / 2, edgeCtrl, width, edgeEnd);
+      ctx.stroke();
+      ctx.restore();
+
+      // 점별: 수평선 아래에서는 원반에 묻혀 흐려진다.
+      ctx.globalCompositeOperation = "lighter";
+      for (const star of stars) {
+        const x = (star.x * width + time * star.depth * 1.2 * p.speed) % width;
+        const px = x - pointer.x * star.depth * 10;
+        const py = star.y * height - pointer.y * star.depth * 6;
+        const twinkle = 0.6 + 0.4 * Math.sin(time * 1.6 + star.phase);
+        const dim = py > horizonY ? 0.5 : 1;
+        const tone = STAR_TONES[star.tone] ?? STAR_TONES[0];
+        if (!tone) continue;
+        const [r, g, b] = tone;
+        const alpha = star.alpha * twinkle * dim;
+        if (star.bright) {
+          const glow = ctx.createRadialGradient(px, py, 0, px, py, 5);
+          glow.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha})`);
+          glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          ctx.fillStyle = glow;
+          ctx.fillRect(px - 5, py - 5, 10, 10);
+        }
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        ctx.fillRect(px, py, star.size, star.size);
+      }
+
+      // 광자 고리: 가늘고 어둡다. 아래쪽은 원반 위로 희미하게 비친다.
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 70, 30, 0.85)";
+      ctx.shadowBlur = 12 * p.ringGlow + 4;
+      ctx.strokeStyle = `rgba(206, ${64 + 40 * p.ringGlow}, ${40 + 20 * p.ringGlow}, ${0.14 + 0.5 * p.ringGlow})`;
+      ctx.lineWidth = 1 + 1.4 * p.ringGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 90, 50, ${0.03 + 0.07 * p.ringGlow})`;
+      ctx.lineWidth = 8 + 10 * p.ringGlow;
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR * 1.015, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
 
       // 별빛 번쩍임(고리 왼쪽 위): 밝은 점과 가로로 번지는 빛줄기
       if (p.flare > 0.02) {
-        const fx = cx - ringR * 0.6;
-        const fy = cy - ringR * 0.58;
+        const fx = cx - ringR * 0.62;
+        const fy = cy - ringR * 0.78;
         const pulse = 0.85 + 0.15 * Math.sin(time * 1.7);
-        const core = ctx.createRadialGradient(fx, fy, 0, fx, fy, short * 0.035);
+        const core = ctx.createRadialGradient(fx, fy, 0, fx, fy, short * 0.03);
         core.addColorStop(0, `rgba(255, 250, 245, ${p.flare * pulse})`);
-        core.addColorStop(0.25, `rgba(255, 210, 190, ${0.55 * p.flare})`);
+        core.addColorStop(0.25, `rgba(255, 210, 190, ${0.5 * p.flare})`);
         core.addColorStop(1, "rgba(255, 120, 80, 0)");
         ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.arc(fx, fy, short * 0.035, 0, Math.PI * 2);
+        ctx.arc(fx, fy, short * 0.03, 0, Math.PI * 2);
         ctx.fill();
-        const streak = ctx.createLinearGradient(fx - short * 0.12, fy, fx + short * 0.12, fy);
+        const streak = ctx.createLinearGradient(fx - short * 0.1, fy, fx + short * 0.1, fy);
         streak.addColorStop(0, "rgba(255, 140, 110, 0)");
-        streak.addColorStop(0.5, `rgba(255, 235, 225, ${0.6 * p.flare * pulse})`);
+        streak.addColorStop(0.5, `rgba(255, 235, 225, ${0.55 * p.flare * pulse})`);
         streak.addColorStop(1, "rgba(255, 140, 110, 0)");
         ctx.fillStyle = streak;
-        ctx.fillRect(fx - short * 0.12, fy - 0.75, short * 0.24, 1.5);
+        ctx.fillRect(fx - short * 0.1, fy - 0.5, short * 0.2, 1);
       }
 
-      // 가장자리 어둡게
+      // 가장자리와 위쪽 어둡게
       ctx.globalCompositeOperation = "source-over";
       const vignette = ctx.createRadialGradient(
         width / 2,
         height / 2,
-        short * 0.3,
+        short * 0.4,
         width / 2,
         height / 2,
-        Math.max(width, height) * 0.75,
+        Math.max(width, height) * 0.78,
       );
-      vignette.addColorStop(0, "rgba(0,0,0,0)");
-      vignette.addColorStop(1, "rgba(0,0,0,0.75)");
+      vignette.addColorStop(0, "rgba(4,1,1,0)");
+      vignette.addColorStop(1, "rgba(4,1,1,0.82)");
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, width, height);
+      const top = ctx.createLinearGradient(0, 0, 0, height * 0.22);
+      top.addColorStop(0, "rgba(4,1,1,0.7)");
+      top.addColorStop(1, "rgba(4,1,1,0)");
+      ctx.fillStyle = top;
+      ctx.fillRect(0, 0, width, height * 0.22);
     };
 
     const loop = (now: number) => {

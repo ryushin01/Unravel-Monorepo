@@ -15,5 +15,6 @@ export default meta;
 type Story = StoryObj<typeof HorizonScene>;
 
 export const Threshold: Story = { args: { position: 0 } };
-export const PhotonRing: Story = { args: { position: 2 } };
-export const Singularity: Story = { args: { position: 5 } };
+export const PhotonRing: Story = { args: { position: 3 } };
+export const TimeDilation: Story = { args: { position: 6 } };
+export const Singularity: Story = { args: { position: 7 } };
