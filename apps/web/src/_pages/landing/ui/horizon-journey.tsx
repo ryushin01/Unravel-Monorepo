@@ -1,6 +1,6 @@
 "use client";
 
-import { buttonClass, HorizonScene } from "@unravel/ui";
+import { buttonClass, HorizonScene, LogoMark } from "@unravel/ui";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import styles from "./landing.module.scss";
@@ -115,6 +115,7 @@ export function HorizonJourney({
           data-active={index === active ? "true" : undefined}
           aria-labelledby={`chapter-${chapter.id}-title`}
         >
+          {index === 0 ? <LogoMark size={44} /> : null}
           <p className={styles.kicker}>
             CHAPTER {pad(index)} <span aria-hidden="true">—</span> {chapter.subtitle}
           </p>

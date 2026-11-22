@@ -2,6 +2,21 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.0.1] - 2026-11-22
+
+### 바뀜
+
+- 로고를 IEUM 무한대 아이콘에서 사용 허락을 받은 쉐브론 로고(thelastreviews)로 바꿈. 원본 SVG를 `packages/ui/src/brand/logo.svg`에 그대로 두고, 두 앱 머리글과 첫 화면에 적용(어두운 붉은 톤 바탕은 흰색, 밝은 바탕용 어두운 판도 둠, 대체 텍스트 "Unravel")
+- 파비콘·앱 아이콘: 두 앱에 `favicon.ico`(16·32·48), `icon.png`(512), `apple-icon.png`(180). 어두운 붉은 톤 바탕 위 흰 로고(`yarn brand`로 다시 만듦)
+
+### 추가
+
+- OG·Twitter 이미지(1200×630, 로고 + UNRAVEL + 한 줄 소개, 강착 원반·광자 고리 톤)와 대체 텍스트, 두 앱의 `metadataBase`(운영 주소)와 Open Graph·Twitter 카드 메타데이터
+
+### 제거
+
+- IEUM 아이콘(`favicon.svg`, `icon.svg`)과 Fluent Emoji 라이선스 사본(더 쓰지 않음)
+
 ## [1.0.0] - 2026-11-22
 
 첫 공개 버전입니다. 엉킨 실타래 같은 알고리즘 문제를 한 단계씩 풀어내는 학습·코딩 테스트 서비스를 유저 웹(학습자·기업)과 백오피스로 만들었습니다.

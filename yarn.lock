@@ -10100,6 +10100,7 @@ __metadata:
   resolution: "unravel@workspace:."
   dependencies:
     "@biomejs/biome": "npm:2.6.8"
+    "@playwright/test": "npm:^1.65.1"
     postcss: "npm:^8"
     stylelint: "npm:^18.1.0"
     stylelint-config-standard-scss: "npm:^18.0.0"

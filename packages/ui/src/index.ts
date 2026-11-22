@@ -9,7 +9,7 @@ export {
   horizonPresets,
   presetAt,
 } from "./components/horizon-scene";
-export { Logo, LogoMark } from "./components/logo";
+export { LOGO_PATH, LOGO_VIEWBOX, Logo, LogoMark, type LogoTone } from "./components/logo";
 export { DemoBanner, EmptyState, Panel, Stat, StatList, StatusMessage } from "./components/notice";
 export { RichTextView } from "./components/rich-text";
 export { ScrollRegion } from "./components/scroll-region";

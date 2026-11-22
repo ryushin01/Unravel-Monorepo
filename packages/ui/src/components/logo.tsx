@@ -1,35 +1,55 @@
 import styles from "./logo.module.scss";
 
-// IEUM 무한대 아이콘(Microsoft Fluent Emoji, MIT). 원본: src/brand/favicon.svg, 라이선스: src/brand/LICENSE-fluentui-emoji.txt
-const MARK_PATH =
-  "M23.282 9.01c-2.34-.12-4.42.88-5.78 2.53c0 0-1.53 1.98-1.53 1.97c0 0-1.93 2.53-1.92 2.53l-1.66 2.18l-.13.17c-.95 1.27-2.63 1.98-4.4 1.46a3.92 3.92 0 0 1-2.69-2.88a3.985 3.985 0 0 1 3.87-4.9c1.21 0 2.11.51 2.73 1.05c.66.58 1.67.49 2.21-.21c.47-.61.41-1.49-.15-2.01c-3.16-2.9-9.14-2.24-11.05 1.79c-2.48 5.23 1.3 10.39 6.26 10.39c2.18 0 4.13-.97 5.42-2.53l.43-.56s1.09-1.43 1.09-1.42c0 0 1.93-2.53 1.92-2.53l1.69-2.21l.12-.15c.87-1.18 2.37-1.85 4.02-1.53c1.46.29 2.67 1.43 3.03 2.88c.66 2.63-1.32 5-3.85 5c-1.19 0-2.09-.51-2.71-1.06a1.52 1.52 0 0 0-2.21.22c-.49.64-.4 1.53.2 2.07c.93.83 2.52 1.84 4.72 1.84c4.2 0 7.55-3.69 6.98-8c-.44-3.32-3.28-5.92-6.61-6.09";
+// Unravel 로고: 아래로 향한 쉐브론. 사용 허락을 받은 로고(thelastreviews)의 원본 SVG를 그대로 쓴다.
+// 원본 파일: src/brand/logo.svg (viewBox 0 0 1054.37 718, fill #fff). 여기서는 같은 path를 색만 바꿔 그린다.
+export const LOGO_VIEWBOX = "0 0 1054.37 718";
+export const LOGO_PATH =
+  "m0 0 527.19 185.77L1054.37 0 702.9 342.71 527.2 717.93v.07l-.01-.04-.02.04v-.07l-175.7-375.22L0 0z";
 
-/** 아이콘만. 장식이면 label을 비운다. */
-export function LogoMark({ size = 32, label }: { size?: number; label?: string }) {
+/** 어두운(붉은 톤) 바탕은 흰색, 밝은 바탕은 어두운 색 판을 쓴다. */
+const fillOf = { light: "#ffffff", dark: "#120b09" } as const;
+
+export type LogoTone = keyof typeof fillOf;
+
+/** 로고 모양만. label을 주면 이미지로 읽히고(대체 텍스트), 비우면 장식으로 숨긴다. */
+export function LogoMark({
+  size = 28,
+  label,
+  tone = "light",
+}: {
+  size?: number;
+  label?: string;
+  tone?: LogoTone;
+}) {
   return (
     <svg
-      width={size}
+      width={Math.round(size * (1054.37 / 718))}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox={LOGO_VIEWBOX}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
       {label ? <title>{label}</title> : null}
-      <rect width="32" height="32" rx="7" fill="#111214" />
-      <g transform="translate(3 3) scale(.8125)">
-        <path fill="#00a6ed" d={MARK_PATH} />
-      </g>
+      <path fill={fillOf[tone]} d={LOGO_PATH} />
     </svg>
   );
 }
 
-/** 아이콘과 UNRAVEL 글자. 화면 읽기 프로그램에는 "Unravel"로 읽힌다. */
-export function Logo({ size = 28, suffix }: { size?: number; suffix?: string }) {
+/** 로고와 UNRAVEL 글자. 화면 읽기 프로그램에는 "Unravel"(뒤에 붙는 말 포함)로 읽힌다. */
+export function Logo({
+  size = 22,
+  suffix,
+  tone = "light",
+}: {
+  size?: number;
+  suffix?: string;
+  tone?: LogoTone;
+}) {
   return (
-    <span className={styles.logo}>
-      <LogoMark size={size} />
+    <span className={`${styles.logo} ${tone === "dark" ? styles.dark : ""}`}>
+      <LogoMark size={size} tone={tone} />
       <span className={styles.word} aria-hidden="true">
         UNRAVEL
       </span>

@@ -9,7 +9,20 @@ import { SiteHeader } from "@/widgets/site-header";
 import { Providers } from "../query/query-provider";
 import styles from "./root.module.scss";
 
+/** 운영 주소. OG 이미지 같은 절대 주소의 기준이 된다(배포 환경 변수가 없으면 공개 데모 주소). */
+const siteUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "https://unravel-web-ryushin01.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  openGraph: {
+    type: "website",
+    siteName: "Unravel",
+    locale: "ko_KR",
+    title: "Unravel — 엉킨 문제를 한 단계씩",
+    description:
+      "알고리즘 문제를 브라우저에서 풀고, 단계별 텍스트 해설로 한 가닥씩 풀어내는 학습·코딩 테스트 서비스",
+  },
+  twitter: { card: "summary_large_image" },
   title: { default: "Unravel — 엉킨 문제를 한 단계씩", template: "%s · Unravel" },
   description:
     "알고리즘 문제를 브라우저에서 풀고, 단계별 텍스트 해설로 한 가닥씩 풀어내는 학습·코딩 테스트 서비스",
