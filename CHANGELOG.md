@@ -2,6 +2,23 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.1.0] - 2026-11-22
+
+### 바뀜
+
+- 첫 화면을 Event Horizon 레퍼런스에 더 가깝게 다시 만듦. 원본 사이트의 보관본(HTML 구조·색)과 Awwwards 대표 화면으로 확인한 구성을 따름
+  - 장면: 수평선에서 아래로 펼쳐지는 결 무늬 있는 구리빛 원반과 밝은 테두리 선, 가늘고 어두운 광자 고리, 분홍·주황·연보라 점별과 흐린 보케(기존의 거대한 빛줄기 띠 제거)
+  - 제목: 작은 크기(약 2.9vw)·넓은 자간(0.55em)의 연한 분홍빛 Cinzel, 글로우 제거. 장 머리말(CHAPTER 00)과 첫 장 로고 제거
+  - 계기판 5칸을 양끝·가운데로 고르게 배치하고 값은 연한 파랑, 이름은 어두운 붉은색으로 바꿈
+  - 오른쪽 눈금: 호박색(`#f8c869`) 가는 눈금과 지금 장 이름(가로)
+  - 장은 6개에서 9개로 늘림(THE PULL·THE WARP·THE FALL·THE TANGLE·TIME DILATION·SINGULARITY·WHAT REMAINS 등)
+- 토큰에 `$amber`, `$title-pink`, `$hud-blue`, `$hud-label` 추가
+
+### 추가
+
+- 모서리 꺾쇠 장식 4개, 하단 진행 막대(`#ffb347 → #592187`, 장 눈금), 필름 입자 잡티, 스크롤 안내 문구
+- Storybook `HorizonScene`: TimeDilation 이야기 추가
+
 ## [1.0.1] - 2026-11-22
 
 ### 바뀜
