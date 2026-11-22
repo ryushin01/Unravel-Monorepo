@@ -1,0 +1,63 @@
+import { ScrollRegion, VerdictBadge } from "@unravel/ui";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { api, requireAdmin, sessionToken } from "@/shared/api/index.server";
+import { formatDateTime } from "@/shared/lib";
+import { Container, Loading, PageHeader } from "@/shared/ui";
+import { DataNotice } from "@/shared/ui/index.server";
+import { RegradeButton } from "./regrade-button";
+import styles from "./submissions.module.scss";
+
+export const submissionsMetadata: Metadata = { title: "제출 기록" };
+
+async function Body() {
+  await requireAdmin();
+  const submissions = await api().adminListSubmissions(await sessionToken());
+  return (
+    <>
+      <ul className={styles.list}>
+        {submissions.map((s) => (
+          <li key={s.id} className={styles.item}>
+            <details>
+              <summary>
+                <VerdictBadge verdict={s.verdict} /> <strong>{s.problemTitle}</strong> ·{" "}
+                {s.userName} · {s.passed}/{s.total}
+                {s.attemptId ? " · 코딩 테스트" : ""}
+                <span className={styles.muted}> {formatDateTime(s.createdAt)}</span>
+              </summary>
+              <ScrollRegion
+                className={styles.code}
+                label={`${s.userName}의 ${s.problemTitle} 제출 코드`}
+              >
+                <pre>
+                  <code>{s.code}</code>
+                </pre>
+              </ScrollRegion>
+              <RegradeButton
+                slug={s.problemSlug}
+                code={s.code}
+                recorded={{ passed: s.passed, total: s.total }}
+              />
+            </details>
+          </li>
+        ))}
+      </ul>
+      <DataNotice />
+    </>
+  );
+}
+
+export function SubmissionsPage() {
+  return (
+    <Container>
+      <PageHeader
+        kicker="OPERATIONS · LOG"
+        title="제출 기록"
+        lead="최근 30일 제출(100건)입니다. 채점은 학습자 브라우저에서 이뤄지므로, 의심스러운 기록은 이 화면에서 다시 채점해 확인합니다."
+      />
+      <Suspense fallback={<Loading />}>
+        <Body />
+      </Suspense>
+    </Container>
+  );
+}

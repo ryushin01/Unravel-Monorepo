@@ -1,0 +1,90 @@
+@use "../styles/tokens" as *;
+
+.button {
+  @include bracket-frame(9px, $ember);
+
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.6rem 1.4rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: $cream;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  background: rgb(255 98 64 / 6%);
+  border: 1px solid $line-strong;
+  border-radius: 0;
+  transition:
+    background 240ms $ease-out,
+    color 240ms $ease-out,
+    box-shadow 240ms $ease-out;
+
+  &:hover {
+    color: $cream;
+    background: rgb(255 98 64 / 16%);
+    box-shadow: 0 0 24px rgb(255 45 18 / 28%);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+    box-shadow: none;
+  }
+}
+
+.primary {
+  background: linear-gradient(180deg, rgb(216 54 31 / 32%), rgb(122 20 10 / 28%));
+  border-color: $ember;
+}
+
+.ghost {
+  background: transparent;
+}
+
+.danger {
+  color: $danger;
+  border-color: rgb(255 123 107 / 50%);
+
+  &::before,
+  &::after {
+    border-color: $danger;
+  }
+}
+
+.quiet {
+  padding-inline: 0.75rem;
+  font-family: $font-sans;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+  background: transparent;
+  border-color: transparent;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  &:hover {
+    background: rgb(255 98 64 / 10%);
+    box-shadow: none;
+  }
+}
+
+.small {
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.6875rem;
+}
+
+.block {
+  width: 100%;
+}

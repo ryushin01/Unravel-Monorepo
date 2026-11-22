@@ -1,0 +1,13 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.lead {
+  color: $muted;
+}
+
+.rules {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.2rem;
+  margin: 1.5rem 0 0;
+  color: $muted;
+}

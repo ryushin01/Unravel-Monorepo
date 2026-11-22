@@ -1,0 +1,97 @@
+@use "../styles/tokens" as *;
+
+.root {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.frame {
+  background: rgb(18 11 9 / 85%);
+  border: 1px solid $line-strong;
+  border-radius: $radius-lg;
+
+  &:focus-within {
+    border-color: $ember;
+  }
+
+  &[data-invalid="true"] {
+    border-color: $danger;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid $line;
+}
+
+.tool {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8125rem;
+  color: $muted;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: $radius;
+
+  &:hover {
+    color: $cream;
+    border-color: $line-strong;
+  }
+
+  &[aria-pressed="true"] {
+    color: $ink;
+    background: $ember;
+  }
+}
+
+.content {
+  min-height: 8rem;
+  padding: 0.8rem 1rem;
+  line-height: 1.7;
+
+  &:focus-visible {
+    outline: none; // 바깥 .frame에 :focus-within 테두리를 그린다.
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  pre {
+    padding: 0.7rem;
+    background: $ink;
+    border-radius: $radius;
+  }
+
+  code {
+    color: $ember-soft;
+  }
+
+  :global(p.is-editor-empty:first-child::before) {
+    float: left;
+    height: 0;
+    color: $dim;
+    pointer-events: none;
+    content: attr(data-placeholder);
+  }
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.error {
+  font-size: 0.8125rem;
+  color: $danger;
+}

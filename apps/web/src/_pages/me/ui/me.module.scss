@@ -1,0 +1,50 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.levels {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1.2rem 0 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 7rem 1fr 4rem;
+    gap: 0.8rem;
+    align-items: center;
+    font-family: $font-mono;
+    font-size: 0.8125rem;
+  }
+
+  meter {
+    width: 100%;
+    height: 0.5rem;
+    accent-color: $red;
+  }
+}
+
+.table {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.55rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    @include hud-label;
+  }
+}
+
+.tag {
+  font-size: 0.75rem;
+  color: $ember;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

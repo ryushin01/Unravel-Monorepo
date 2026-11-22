@@ -1,0 +1,76 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.summary:empty {
+  display: none;
+}
+
+.errorList {
+  margin: 0.5rem 0 0;
+  color: $danger;
+
+  a {
+    color: $danger;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.check {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.8rem;
+
+  input {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: $red;
+  }
+}
+
+.json {
+  min-height: 10rem;
+  font-family: $font-mono;
+  font-size: 0.8125rem;
+}
+
+.steps {
+  display: grid;
+  gap: 1.2rem;
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+}
+
+.stepActions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  padding: 0.8rem 0;
+  background: linear-gradient(0deg, $ink 60%, transparent);
+}

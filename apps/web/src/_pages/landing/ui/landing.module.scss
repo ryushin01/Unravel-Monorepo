@@ -1,0 +1,264 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+// Event Horizon 구도: 검은 우주 위 가운데 정렬 제목, 자간 넓은 세리프 대문자, 기울임 세리프 부제,
+// 아래 고정 계기판(HUD), 오른쪽 세로 장 표시. 장면(캔버스)은 화면 뒤에 고정한다.
+
+.journey {
+  position: relative;
+  isolation: isolate; // 고정 캔버스(z-index -1)를 이 안에 가둔다. 데모 안내·머리글은 z-index로 위에 둔다.
+}
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.chapter {
+  display: grid;
+  gap: 1.4rem;
+  place-content: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: 6rem clamp(1.25rem, 5vw, 4rem) 8rem;
+  text-align: center;
+
+  // 스크립트가 준비되면 지금 장만 또렷하게 보인다(스크립트가 없으면 모두 보임).
+  .journey[data-ready="true"] & > * {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(14px);
+    transition:
+      opacity 900ms $ease-out,
+      filter 900ms $ease-out,
+      transform 900ms $ease-out,
+      letter-spacing 1400ms $ease-out;
+  }
+
+  .journey[data-ready="true"] &[data-active="true"] > * {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .journey[data-ready="true"] &:focus-within > * {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.kicker {
+  @include hud-label;
+
+  color: $ember;
+}
+
+.hero,
+.title {
+  font-family: $font-display;
+  font-weight: 400;
+  line-height: 1.1;
+  color: $cream;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 18px rgb(255 120 80 / 55%),
+    0 0 48px rgb(255 45 18 / 35%);
+}
+
+.hero {
+  font-size: clamp(2.6rem, 11vw, 8.5rem);
+  letter-spacing: 0.32em;
+  margin-right: -0.32em; // 마지막 글자 뒤 자간만큼 가운데를 맞춘다.
+}
+
+.title {
+  font-size: clamp(1.8rem, 6vw, 4.6rem);
+  letter-spacing: 0.42em;
+  margin-right: -0.42em;
+
+  .journey[data-ready="true"] .chapter:not([data-active="true"]) & {
+    letter-spacing: 0.7em;
+  }
+}
+
+.body {
+  max-width: 34rem;
+  font-family: $font-serif;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-style: italic;
+  line-height: 1.7;
+  color: $muted;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 90%);
+}
+
+.cta,
+.finale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  justify-content: center;
+}
+
+.finale > * {
+  width: min(100%, 22rem);
+}
+
+.chapterNav {
+  position: fixed;
+  top: 50%;
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  z-index: 5;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  transform: translateY(-50%);
+
+  ol {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+
+    &::before {
+      width: 2px;
+      height: 14px;
+      content: "";
+      background: rgb(255 98 64 / 35%);
+      transition: background 300ms, height 300ms;
+    }
+
+    &[aria-current="step"]::before {
+      height: 22px;
+      background: $ember;
+      box-shadow: 0 0 10px $glow;
+    }
+  }
+
+  @media (width <= 48rem) {
+    display: none;
+  }
+}
+
+.chapterName {
+  @include hud-label;
+
+  color: $ember;
+  writing-mode: vertical-rl;
+}
+
+.hud {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem);
+  margin: 0;
+  background: linear-gradient(0deg, rgb(5 3 3 / 85%), transparent);
+  pointer-events: none;
+
+  div {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  dt {
+    @include hud-label;
+
+    font-size: 0.625rem;
+  }
+
+  dd {
+    margin: 0;
+    font-family: $font-mono;
+    font-size: 0.8125rem;
+    color: $cream;
+  }
+
+  @media (width <= 40rem) {
+    grid-template-columns: repeat(3, auto);
+
+    div:nth-child(n + 4) {
+      display: none;
+    }
+  }
+}
+
+.hudEmber {
+  color: $ember !important;
+}
+
+.scrollHint {
+  position: fixed;
+  bottom: 4.2rem;
+  left: 50%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  transform: translateX(-50%);
+  transition: opacity 400ms;
+
+  &[data-hidden="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.mouse {
+  position: relative;
+  width: 16px;
+  height: 26px;
+  border: 1.5px solid $muted;
+  border-radius: 9px;
+
+  &::after {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 2px;
+    height: 5px;
+    content: "";
+    background: $ember;
+    border-radius: 1px;
+    transform: translateX(-50%);
+    animation: wheel 1.8s $ease-out infinite;
+  }
+}
+
+.srOnly {
+  @include visually-hidden;
+}
+
+@keyframes wheel {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.notice {
+  position: relative;
+  z-index: 2;
+  padding: 0 1rem;
+  text-align: center;
+}

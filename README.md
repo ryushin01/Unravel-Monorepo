@@ -1,1 +1,94 @@
-# Unravel — 엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스
+# Unravel — 엉킨 문제를 한 단계씩
+
+![version](https://img.shields.io/badge/version-1.0.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+
+Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
+
+![첫 화면: 검은 우주 위 붉은 강착 원반과 광자 고리, 가운데 UNRAVEL 제목](docs/screenshots/landing.png)
+
+## 공개 데모
+
+| 화면 축               | 주소                                                          | 들어가는 방법                                              |
+| --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| 유저 웹 · 학습자      | https://unravel-web-ryushin01.vercel.app/                     | 로그인 화면 또는 첫 화면 마지막 장의 **학습자로 둘러보기** |
+| 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.vercel.app/login                | **기업 담당자로 둘러보기**                                 |
+| 백오피스 · 운영자     | https://unravel-admin-ryushin01.vercel.app/login              | **운영자로 둘러보기**                                      |
+| Storybook             | https://unravel-web-ryushin01.vercel.app/storybook/index.html | 바로 열림                                                  |
+
+- 데모 데이터는 서버 메모리(PGlite)에 시드로 들어 있습니다. 바꾼 내용은 서버가 다시 시작되거나 화면 위 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다. 유저 웹과 백오피스는 데이터를 따로 둡니다(같은 시드에서 시작).
+- 지원자로 응시해 보려면 학습자로 둘러보기 → **코딩 테스트 응시** → 초대 코드 `BYEOL1`.
+
+### 되는 것
+
+- 문제 12개(입문·중급·심화)를 검색·난이도·태그로 찾고, JavaScript로 풀어 **예시 실행**·**제출하고 채점**
+- 채점은 브라우저 안의 격리된 Web Worker에서만: 사례마다 2초 제한, 무한 반복은 워커를 끝내고 다음 사례는 새 워커, 워커에서는 네트워크·저장소 불가
+- 단계별 해설을 한 단계씩 펼치기(펼친 단계는 이 브라우저가 기억), 문제별 학습 노트(Tiptap), 내 제출 기록(TanStack Query), 내 학습 요약
+- 기업: 코딩 테스트 만들기(문제 1~5개, 10~240분), 초대 코드, 지원자별 점수와 제출 코드, **브라우저에서 다시 채점**으로 기록 확인, 마감·다시 열기
+- 지원자: 초대 코드로 응시, 남은 시간(10·5·1분 알림), 문제 탭, 문제별 최고 결과로 점수, 응시 마치기(응시 중에는 해설 숨김)
+- 백오피스: 대시보드(14일 제출 그래프와 표), 문제·해설 편집(Tiptap, 테스트 JSON, 참고 풀이로 테스트 검증, 공개 전환), 사용자, 제출 기록과 다시 채점
+- 오프라인: 네트워크 없이도 모든 화면이 뜨고 채점됩니다(아래 '오프라인 동작')
+
+### 안 되는 것(데모의 한계)
+
+- 데모는 서버리스 인스턴스마다 메모리 DB를 따로 둡니다. 오래 지나거나 다른 인스턴스로 가면 바꾼 내용이 보이지 않을 수 있습니다.
+- 공개 데모에는 NestJS API를 올리지 않았습니다. 같은 서비스(`@unravel/core`)를 Next.js 안에서 바로 부릅니다. API는 로컬에서 `yarn dev:api`로 띄우고 `API_URL`로 연결합니다.
+- 채점 언어는 JavaScript뿐입니다. 채점이 지원자 브라우저에서 이뤄지므로 기록된 결과는 검토자가 다시 채점해 확인하는 방식입니다(`docs/judge.md`).
+- 회원 가입·비밀번호 찾기는 없습니다(시드 계정과 둘러보기만).
+
+## 스크린샷
+
+| 문제 목록                                                  | 문제 풀이와 단계별 해설                           |
+| ---------------------------------------------------------- | ------------------------------------------------- |
+| ![문제 목록](docs/screenshots/problems.png)                | ![풀이·채점·해설](docs/screenshots/problem.png)   |
+| **광자 고리 장(첫 화면 스크롤)**                           | **기업 코딩 테스트 결과**                         |
+| ![광자 고리 장](docs/screenshots/landing-photon-ring.png)  | ![기업 코딩 테스트](docs/screenshots/company.png) |
+| **백오피스 대시보드**                                      | **백오피스 문제·해설 편집**                       |
+| ![백오피스 대시보드](docs/screenshots/admin-dashboard.png) | ![문제 편집](docs/screenshots/admin-problem.png)  |
+
+## 기술 스택
+
+| 영역        | 사용                                                                                                                                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 모노레포    | Yarn 4.19 workspaces, Turborepo 2.11                                                                                                                            |
+| 웹·백오피스 | Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler 1.0, Sass, TanStack Query 5, Tiptap 3, js-cookie |
+| API         | NestJS 12.6(esbuild 번들), JWT(jsonwebtoken), zod 4                                                                                                             |
+| 데이터      | Drizzle ORM 0.45, PostgreSQL(postgres.js) / PGlite 0.5(개발·테스트·데모·오프라인 대체)                                                                          |
+| 채점        | Web Worker + 워커 전용 CSP(`connect-src 'none'`), 사례별 시간 제한                                                                                              |
+| 품질        | TypeScript 7(타입 검사)·6(도구), Biome 2.6, Stylelint 18, Steiger(FSD), Jest 30, Testing Library, Playwright 1.65 + axe, Storybook 10.6                         |
+| 운영        | GitHub Actions CI, CodeRabbit(한국어 리뷰 설정), Vercel                                                                                                         |
+
+## 실행 방법
+
+```bash
+# Node.js 24 이상. Yarn은 저장소에 든 4.19(.yarn/releases)가 쓰입니다.
+yarn install
+yarn dev            # 유저 웹 http://localhost:3000 · 백오피스 http://localhost:3001 (.env 없이 메모리 시드)
+yarn dev:api        # (선택) NestJS API http://localhost:4000 → 웹을 API_URL=http://localhost:4000 으로 띄우면 API를 거칩니다
+```
+
+- 시드 계정(개발용 비밀번호 `unravel1234`): 학습자 `learner@unravel.dev`, 기업 `hiring@byeolbit.example`, 운영자 `ops@unravel.dev`
+- PostgreSQL을 쓰려면 `DATABASE_URL`을 두고 `yarn db:migrate`. 운영에서는 `JWT_SECRET`(32자 이상)이 필요합니다. 이름은 `.env.example`에 있습니다.
+- 검사: `yarn lint && yarn typecheck && yarn test && NEXT_PUBLIC_DEMO=1 yarn build && yarn test:e2e`(처음 한 번 `yarn workspace @unravel/web playwright install chromium`)
+
+## 오프라인 동작
+
+- `.env` 없이 clone → install → dev/build만으로 학습자·기업·백오피스 화면이 모두 시드 데이터로 뜨고, 문제 풀이·채점·해설이 동작합니다(채점은 브라우저 안에서 하므로 네트워크가 필요 없습니다).
+- `API_URL`(NestJS)이 3초 안에 답하지 않거나 `DATABASE_URL`(PostgreSQL)에 3초 안에 닿지 않으면 메모리 PGlite 시드로 대신하고, 화면에 "오프라인 데이터로 표시 중" 안내(`role="status"`)를 띄웁니다. API는 1분 뒤 다시 시도하고, DB 대체는 서버가 다시 시작될 때까지 유지합니다.
+- 글꼴(Cinzel·Cormorant Garamond·JetBrains Mono, 라틴 글자 woff2)과 아이콘은 저장소 안에 있고, 한글은 운영체제 글꼴을 씁니다.
+- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 막은 채 세 화면 축을 검사하고, 닿지 않는 API·DB로 띄운 서버에서 대체와 안내를 확인합니다.
+
+## 문서
+
+- [개발 가이드](docs/development.md) · [채점 보안](docs/judge.md) · [공개 데모](docs/demo.md) · [디자인 레퍼런스](docs/design.md) · [변경 기록](CHANGELOG.md) · [에이전트 안내](AGENTS.md)
+
+## 서드파티 고지
+
+| 자료                                           | 권리자                               | 라이선스                                                                     | 출처                                                                            |
+| ---------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 무한대 아이콘(로고·파비콘, IEUM 아이콘 재사용) | Microsoft Corporation (Fluent Emoji) | MIT ([사본](packages/ui/src/brand/LICENSE-fluentui-emoji.txt))               | [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji)         |
+| Cinzel                                         | The Cinzel Project Authors           | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-Cinzel.txt))                   | [NDISCOVER/Cinzel](https://github.com/NDISCOVER/Cinzel)                         |
+| Cormorant Garamond                             | The Cormorant Project Authors        | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-CormorantGaramond.txt))        | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)         |
+| JetBrains Mono                                 | The JetBrains Mono Project Authors   | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-JetBrainsMono.txt))            | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)           |
+| 디자인 레퍼런스(구도·연출·색감)                | Event Horizon, Cleanly(프랑스)       | 사용 허락을 받아 직접 구현, 코드·이미지·영상·글꼴 파일·문구·로고는 쓰지 않음 | [CSS Design Awards](https://www.cssdesignawards.com/sites/event-horizon/49186/) |
+
+문제·해설·시드 데이터·화면 문구는 Unravel이 직접 만들었습니다. npm 의존성의 라이선스는 각 패키지를 따릅니다.

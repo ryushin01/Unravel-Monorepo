@@ -1,0 +1,24 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lead {
+  margin-bottom: 1rem;
+  color: $muted;
+}
+
+.hint {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: $dim;
+}
+
+.error {
+  margin-bottom: 1rem;
+  color: $danger;
+}

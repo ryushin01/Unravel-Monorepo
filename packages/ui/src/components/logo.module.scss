@@ -1,0 +1,26 @@
+@use "../styles/tokens" as *;
+
+.logo {
+  display: inline-flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.word {
+  font-family: $font-display;
+  font-size: 0.95rem;
+  letter-spacing: 0.42em;
+  color: $cream;
+}
+
+.suffix {
+  @include hud-label;
+
+  padding: 0.15rem 0.45rem;
+  color: $ember;
+  border: 1px solid $line-strong;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

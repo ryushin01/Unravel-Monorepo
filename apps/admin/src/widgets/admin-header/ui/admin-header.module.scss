@@ -1,0 +1,63 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem);
+  background: linear-gradient(180deg, rgb(5 3 3 / 92%), rgb(5 3 3 / 60%));
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid $line;
+}
+
+.home {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: $cream;
+  text-decoration: none;
+}
+
+.nav,
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  align-items: center;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: $cream;
+  text-decoration: none;
+  text-transform: uppercase;
+
+  &:hover {
+    color: $ember-soft;
+    text-decoration: underline;
+    text-decoration-color: $ember;
+    text-underline-offset: 0.5em;
+  }
+}
+
+.who {
+  font-size: 0.875rem;
+  color: $muted;
+}
+
+.role {
+  @include hud-label;
+
+  color: $ember;
+}

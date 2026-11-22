@@ -1,0 +1,34 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.table {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.7rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid $line;
+  }
+
+  thead th {
+    @include hud-label;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+}
+
+.slug {
+  display: block;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $dim;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

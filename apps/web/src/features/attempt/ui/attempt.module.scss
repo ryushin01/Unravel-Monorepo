@@ -1,0 +1,41 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.invite {
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+}
+
+.countdown {
+  display: inline-grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid $line-strong;
+}
+
+.countLabel {
+  @include hud-label;
+}
+
+.countValue,
+.countUrgent {
+  font-family: $font-mono;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+}
+
+.countUrgent {
+  color: $ember;
+  text-shadow: 0 0 12px $glow;
+}
+
+.finish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

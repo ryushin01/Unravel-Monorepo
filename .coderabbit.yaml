@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://storage.googleapis.com/coderabbit_public_assets/schema.v2.json
+# CodeRabbit PR 리뷰 설정. GitHub에 CodeRabbit 앱을 설치해야 동작한다. 리뷰를 기다리지 않고 CI가 통과하면 병합한다.
+language: ko-KR
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_filters:
+    - "!yarn.lock"
+    - "!.yarn/**"
+    - "!packages/core/drizzle/meta/**"
+    - "!packages/core/src/db/migrations.generated.ts"
+    - "!packages/ui/src/fonts/**"
+  path_instructions:
+    - path: "apps/{web,admin}/src/{shared,entities,features,widgets,_pages,_app}/**"
+      instructions: >-
+        Feature-Sliced Design을 따르는지 봅니다. 위 층은 아래 층만 가져오고, 같은 층의 다른 슬라이스는 가져오지 않으며,
+        슬라이스 밖에서는 공개 API(index.ts, 서버 전용은 index.server.ts)로만 가져옵니다. 한 페이지에서만 쓰는 코드는 그 페이지 슬라이스에 둡니다.
+    - path: "**/*.tsx"
+      instructions: >-
+        문구는 한국어 존댓말입니다. 접근성(WCAG 2.2): 네이티브 요소 먼저, 레이블·오류의 aria-invalid·aria-describedby 연결,
+        화면 전환 없이 바뀌는 안내는 처음부터 둔 role="status" 영역에 내용만 바꾸기, 키보드로 모두 조작, 조작 크기 24px 이상을 확인합니다.
+        any·as 단언·@ts-ignore를 피합니다.
+    - path: "packages/judge/**"
+      instructions: >-
+        채점 워커는 사용자 코드를 실행합니다. 워커 소스(createJudgeCore·installJudgeWorker)는 문자열로 내보내지므로 함수 바깥을 참조하면 안 되고,
+        서버에서 사용자 코드를 실행하는 경로가 생기지 않는지, 워커 CSP(connect-src 'none')가 유지되는지 봅니다.
+    - path: "packages/core/src/services/**"
+      instructions: >-
+        서비스는 입력을 zod로 검증(validate)하고 requireActor로 역할을 확인해야 합니다. NestJS API와 웹 로컬 모드가 같은 서비스를 쓰므로
+        권한 규칙은 여기에서만 정합니다. 숨은 테스트가 학습자 응답(ProblemDetail)에 섞이지 않는지 확인합니다.
+    - path: "packages/core/src/seed/**"
+      instructions: >-
+        문제·해설은 직접 만든 원본만 씁니다. 다른 사이트 문제의 문구·예시를 옮겨 오지 않았는지, 기대값이 참고 풀이와 맞는지(problems.test.ts) 봅니다.

@@ -1,0 +1,75 @@
+@use "../styles/tokens" as *;
+
+.root {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.label {
+  @include hud-label;
+
+  color: $muted;
+}
+
+.help {
+  font-size: 0.75rem;
+  color: $dim;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  max-height: 32rem;
+  overflow: hidden;
+  font-family: $font-mono;
+  line-height: 1.6;
+  background: $ink;
+  border: 1px solid $line-strong;
+  border-radius: $radius-lg;
+
+  &:focus-within {
+    border-color: $ember;
+    box-shadow: 0 0 0 1px $ember;
+  }
+}
+
+.gutter {
+  display: grid;
+  align-content: start;
+  min-width: 3rem;
+  padding: 0.75rem 0.6rem;
+  overflow: hidden;
+  color: $dim;
+  text-align: right;
+  user-select: none;
+  background: $ink-2;
+  border-right: 1px solid $line;
+}
+
+.area {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  overflow: auto;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: $cream;
+  tab-size: 2;
+  white-space: pre;
+  resize: none;
+  caret-color: $ember;
+  background: transparent;
+  border: 0;
+
+  &:focus-visible {
+    outline: none; // 바깥 .frame에 :focus-within 테두리를 그린다.
+  }
+}
