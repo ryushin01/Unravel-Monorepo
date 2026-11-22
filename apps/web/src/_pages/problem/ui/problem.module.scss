@@ -1,0 +1,108 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2rem;
+  width: min(100% - 2rem, 104rem);
+  padding-block: 2rem 5rem;
+  margin-inline: auto;
+
+  @media (width <= 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.problem {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+.solve {
+  align-self: start;
+
+  @media (width > 64rem) {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.header {
+  display: grid;
+  gap: 0.6rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid $line;
+}
+
+.kicker {
+  @include hud-label;
+
+  color: $ember;
+}
+
+.title {
+  font-family: $font-serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 24px rgb(255 45 18 / 30%);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.rate {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $dim;
+}
+
+.section {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sectionTitle {
+  font-family: $font-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: $ember-soft;
+}
+
+.examples {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.55rem 0.75rem;
+    text-align: left;
+    border: 1px solid $line;
+  }
+
+  th {
+    @include hud-label;
+
+    background: $ink-2;
+  }
+
+  code {
+    word-break: break-all;
+  }
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

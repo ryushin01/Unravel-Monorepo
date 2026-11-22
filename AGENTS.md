@@ -1,0 +1,88 @@
+# Unravel-Monorepo — 에이전트 작업 안내
+
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/judge.md`, `docs/demo.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
+
+## 1. 프로젝트 개요
+
+- Unravel(언래블): 알고리즘 문제를 브라우저에서 풀고 단계별 텍스트 해설로 한 단계씩 풀어내는 학습·코딩 테스트 서비스. 문제·해설은 모두 직접 만든 원본입니다.
+- 화면 축: 유저 웹(학습자 · 코딩 테스트를 여는 기업 담당자) `apps/web` · 운영사 백오피스 `apps/admin`
+- 공개 데모: 유저 웹 https://unravel-web-ryushin01.vercel.app/ · 백오피스 https://unravel-admin-ryushin01.vercel.app/ · Storybook `/storybook/index.html`(유저 웹)
+- 디자인: CSS Design Awards 'Event Horizon'(2026-05-02 Website of the Day)의 구도·연출·붉은 색감을 사용 허락을 받아 따라 만들었습니다. 코드·이미지·글꼴 파일은 가져오지 않았습니다(`docs/design.md`).
+
+## 2. 기술 스택과 구조
+
+- Yarn 4.19 workspaces(`nodeLinker: node-modules`) + Turborepo 2. Node.js 24 이상(`.node-version`).
+- `apps/web`(포트 3000)·`apps/admin`(3001): Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler, Sass 모듈, TanStack Query(제출 기록), js-cookie(편집기 설정), Tiptap 3(노트·문제 편집).
+- `apps/api`(4000): NestJS 12 REST API. esbuild로 한 파일로 묶고, 주입은 `@Inject(토큰)`으로 적어 데코레이터 메타데이터 없이 동작합니다.
+- `packages/core`: Drizzle ORM 스키마·마이그레이션(`drizzle/`, `src/db/migrations.generated.ts`), 서비스(권한·검증은 여기서만), JWT(jsonwebtoken)·scrypt, 시드, 게이트웨이(로컬·HTTP·대체). `packages/domain`: zod 스키마·타입. `packages/judge`: 채점 워커와 실행기. `packages/ui`: 디자인 토큰·컴포넌트·Storybook 10·저장소 안 글꼴. `packages/config`: tsconfig·`tsc7`·보안 헤더.
+- 데이터 흐름: 화면 → `Gateway` 한 창구. `API_URL`이 있으면 NestJS API, 없으면 같은 프로세스에서 서비스(PostgreSQL 또는 메모리 PGlite)를 바로 부릅니다(`packages/core/src/env-gateway.ts`).
+- Feature-Sliced Design v2.1. 층은 `_app → _pages → widgets → features → entities → shared`이고 슬라이스 밖에서는 `index.ts`(서버 전용은 `index.server.ts`)로만 가져옵니다. 한 페이지에서만 쓰는 UI·Server Action은 그 페이지 슬라이스(`ui`·`api`)에 둡니다. `src/app`의 라우트 파일은 다시 내보내기만 합니다. Steiger(`yarn lint`)가 검사합니다.
+- 채점은 서버에서 하지 않습니다. 사용자 코드는 브라우저의 Web Worker(`/judge/worker.js`, 네트워크를 막는 따로 된 CSP)에서만 실행합니다. 규칙은 `docs/judge.md`.
+
+## 3. 설치·개발 명령
+
+- `yarn install` → `yarn dev`(웹 3000 + 백오피스 3001, `.env` 없이 메모리 PGlite 시드) / `yarn dev:web` / `yarn dev:admin` / `yarn dev:api`
+- 시드 계정(개발용, 비밀번호 `unravel1234`): 학습자 `learner@unravel.dev`, 기업 `hiring@byeolbit.example`, 운영자 `ops@unravel.dev`. 데모 초대 코드 `BYEOL1`.
+- 환경 변수(이름만, `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `API_URL`, `NEXT_PUBLIC_DEMO`, `NEXT_PUBLIC_WEB_URL`, `NEXT_PUBLIC_ADMIN_URL`, `PORT`, `CORS_ORIGINS`
+- DB: `packages/core/src/db/schema.ts`를 고치면 `yarn db:generate`(SQL과 `migrations.generated.ts`를 함께 만듦)로 만들고 함께 커밋합니다. 운영 DB 반영은 `yarn db:migrate`.
+- 그 밖: `yarn storybook`(6006), `yarn build-storybook`
+
+## 4. 검사·테스트 명령
+
+| 명령             | 내용                                                                    |
+| ---------------- | ----------------------------------------------------------------------- |
+| `yarn lint`      | Biome(린트·형식·a11y) → Stylelint(SCSS) → Steiger(FSD)                  |
+| `yarn typecheck` | 패키지마다 TypeScript 7(`tsc7 --noEmit`), Next 앱은 `next typegen` 먼저 |
+| `yarn test`      | Jest 30(도메인·채점·서비스·NestJS supertest·컴포넌트 Testing Library)   |
+| `yarn build`     | Storybook → 웹(`public/storybook`으로 복사)·백오피스·API                |
+| `yarn test:e2e`  | Playwright: 흐름·axe(WCAG 2.2 AA)·좁은 화면·오프라인·모든 스토리 axe    |
+
+- 완료 기준: `yarn lint && yarn typecheck && yarn test && NEXT_PUBLIC_DEMO=1 yarn build && yarn test:e2e`
+- E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 다른 프로젝트가 쓰는 포트(3100번대)를 피했습니다.
+- CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(lint·typecheck·test)와 `e2e`(build·Playwright)를 동시에 돌립니다.
+- 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
+- 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제는 `problems.test.ts`가 참고 풀이·해설 코드로 기대값을 다시 확인합니다.
+
+## 5. 코드 스타일
+
+- Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, 가져오기 정렬. Stylelint는 `stylelint-config-standard-scss`, CSS 모듈 클래스는 camelCase.
+- React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다.
+- TypeScript strict(+`noUncheckedIndexedAccess`). `any`·`as` 단언·`@ts-ignore`를 쓰지 않고, 외부 입력(폼·URL·API 응답·Tiptap JSON)은 `@unravel/domain`의 zod 스키마로 검증합니다. 서비스는 `validate()`와 `requireActor()`로 시작합니다.
+- 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소 먼저, 대비 4.5:1(토큰 주석에 대비값), `:focus-visible` 외곽선, 조작 크기 44px, 레이블·오류 연결과 오류 요약으로 초점 이동, 바뀌는 안내는 `StatusMessage`(`role="status"`, 처음부터 둠), 스크롤 영역은 `ScrollRegion`, 움직임 줄이기 존중, 본문 바로가기·페이지별 제목.
+- 문구는 한국어 존댓말. 디자인 토큰은 `packages/ui/src/styles/_tokens.scss`만 씁니다.
+
+## 6. Git·PR
+
+- GitHub Flow. `main`에 직접 커밋·푸시하지 않고 최신 `main`에서 `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, `release/…` 브랜치를 만들어 PR로 병합합니다. PR은 목적 하나로 작게, 본문에 무엇·왜·검사 결과.
+- 커밋: Conventional Commits `<타입>: <한국어 요약> x.y.z`(버전을 올린 PR만 끝에 버전). 본문은 `-` 목록. squash 병합이 `(#PR)`을 붙입니다.
+- 기여자는 ryushin01만 남깁니다. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드(NestJS·DB)가 있어 본문 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다. Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다.
+- 버전: SemVer. 루트와 모든 앱·패키지 `package.json`의 `version`과 README 배지를 함께 맞춥니다. 문서만 바뀐 PR은 올리지 않습니다.
+- 변경 기록: Keep a Changelog(`CHANGELOG.md`), `## [x.y.z] - YYYY-MM-DD` 아래 `### 추가`·`### 바뀜`·`### 수정`·`### 제거`.
+- CI가 통과하면 바로 병합합니다. CodeRabbit(`.coderabbit.yaml`, 한국어) 리뷰는 기다리지 않고 이미 달린 맞는 지적만 반영합니다.
+
+## 7. 배포·릴리스
+
+- Vercel 프로젝트 `unravel-web`(`apps/web`)·`unravel-admin`(`apps/admin`), 팀 `ryushin0s-projects`. GitHub 연결, `vercel.json`으로 `main`만 배포, 미리보기 없음, `enableAffectedProjectsDeployments: true`(바뀌지 않은 앱은 건너뜀). 빌드 명령은 루트에서 `yarn turbo run build --filter=<앱>`.
+- 두 프로젝트 모두 `NEXT_PUBLIC_DEMO=1`로 공개 데모입니다(메모리 PGlite 시드, 서버 인스턴스마다 따로, 다시 시작하면 초기화). NestJS API는 서버리스에 올리지 않고, 데모에서는 같은 서비스를 Next.js 안에서 부릅니다(`docs/demo.md`).
+- Vercel Hobby는 계정 전체 하루 100회 배포 한도가 있으니 버전 단위로 묶어 병합합니다. 배포 뒤 운영·백오피스·Storybook 주소가 200인지, 운영 배포가 병합 커밋에서 READY인지 확인합니다.
+- 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절. 이어서 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `Unravel-Monorepo v1.0.0 고도화 계획.md`에 기록.
+
+## 8. 오프라인·보안·주의사항
+
+- 오프라인 동작: `.env` 없이 clone → install → dev/build만으로 모든 화면이 시드로 뜹니다. `API_URL`이 3초 안에 답하지 않거나 `DATABASE_URL`에 닿지 않으면 메모리 PGlite로 대신하고 "오프라인 데이터로 표시 중" 안내(`role="status"`)를 띄웁니다. 글꼴·아이콘·채점 워커는 저장소 안에 있습니다. 외부 의존을 늘리면 대체 방식과 `offline.spec.ts` 검사를 함께 둡니다.
+- 비밀값·`.env*`를 커밋하지 않습니다(`.env.example`만). 운영(데모 아님)에서 `JWT_SECRET`(32자 이상)이 없으면 서버가 오류로 멈춥니다. 공개 데모 서명 키는 데모 시드에만 쓰는 공개 값입니다.
+- 사용자 코드를 서버에서 실행하는 경로(eval, vm, child_process)를 만들지 않습니다. 워커 CSP(`connect-src 'none'`)와 `PAGE_HEADER_SOURCE` 예외를 함께 유지합니다.
+- 문제·해설은 직접 만든 원본만 씁니다. 다른 사이트 문제의 문구·예시를 옮기지 않습니다.
+- 절대 금지: `--no-verify`·`biome-ignore`로 검사를 이유 없이 피하기, `main`에 직접 푸시, 다른 프로젝트가 쓰는 포트·프로세스를 끄기.
+
+## 9. 공통 규칙
+
+규칙은 3계층입니다. 1층 전역(`~/.claude/CLAUDE.md`, OpenCode는 `~/.config/opencode/AGENTS.md`로 같은 파일) → 2층 ryushin01 공통(`~/Documents/GitHub/CLAUDE.md`, Claude Code만 읽음) → 3층 이 파일. 충돌하면 이 파일이 우선합니다. 2층을 읽지 못하는 도구를 위해 핵심을 요약합니다.
+
+- 답변·커밋·PR·문서·주석은 한국어로 씁니다.
+- 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다. 비용·비밀값 생성·디자인 결정·되돌리기 어려운 일·다른 조직 저장소에 공개로 글 올리기는 먼저 보고하고 결정을 받습니다.
+- 사용자의 진행 중인 작업을 보호합니다. 커밋하지 않은 변경이나 원격에 없는 브랜치가 있으면 `git worktree add`로 따로 작업하고 끝나면 지웁니다.
+- 기여자는 ryushin01만 남깁니다(6절). 비공개 저장소는 Actions가 돌지 않으므로 같은 검사를 로컬에서 돌려 통과하면 병합합니다(이 저장소는 공개).
+- Vercel Hobby 하루 100회 한도, 배포일이 정해지면 그 전에는 PR만 올려 둡니다.
+- 공개 데모에 실제 DB 접속 정보·유료 키·로컬 `.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다.
+- 병합 뒤 릴리스·백업·보관함 기록·프로필 README 갱신은 7절을 따릅니다. 다른 세션 공지는 ryushin01 그룹 세션에만 보냅니다.

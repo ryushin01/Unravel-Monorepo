@@ -1,0 +1,48 @@
+# 개발 가이드
+
+## 폴더
+
+```
+apps/
+  web/     유저 웹(학습자·기업) Next.js 16, FSD(_app·_pages·widgets·features·entities·shared), e2e/
+  admin/   백오피스 Next.js 16, FSD
+  api/     NestJS 12 REST API(esbuild 번들), test/
+packages/
+  core/    Drizzle 스키마·마이그레이션·서비스·인증·시드·게이트웨이
+  domain/  zod 스키마·타입(서식 문서, 채점 규칙, 문제, 제출, 코딩 테스트)
+  judge/   채점 워커(createJudgeCore·installJudgeWorker)와 실행기(runCases)
+  ui/      디자인 토큰·컴포넌트·글꼴·IEUM 아이콘, Storybook
+  config/  tsconfig, tsc7, 보안 헤더
+```
+
+## 데이터 창구(Gateway)
+
+- 화면은 `api()`(각 앱 `shared/api/server.ts`) 하나로만 데이터를 읽고 씁니다. `gatewayFromEnv()`가 환경 변수로 구현을 고릅니다.
+  - `API_URL` 있음 → `createResilientGateway(createHttpGateway(API_URL), 로컬)`: API가 네트워크 오류·시간 초과(3초)·5xx면 로컬(메모리 PGlite)로 같은 요청을 다시 하고 1분 동안 로컬을 씁니다. 업무 오류(AppError)는 그대로 전합니다.
+  - `DATABASE_URL` 있음 → 같은 프로세스에서 PostgreSQL. 3초 안에 닿지 않으면 메모리 PGlite로 대신(`connectWithFallback`).
+  - 둘 다 없음 → 메모리 PGlite + 시드.
+- NestJS 컨트롤러도 같은 서비스(`@unravel/core`의 `auth`·`problems`·`submissions`·`assessments`·`admin`)를 부릅니다. 권한(`requireActor`)·검증(`validate`)은 서비스에만 둡니다.
+- 오류는 `AppError(code, message, fieldErrors)`. 서버 액션은 `runAction()`으로 `{ ok, message, fieldErrors }`로 바꾸고, NestJS는 필터가 상태 코드로 바꿉니다.
+
+## 인증
+
+- 로그인하면 JWT(HS256, 7일)를 httpOnly 쿠키(`unravel_session`, 백오피스는 `unravel_admin_session`)에 둡니다. 서버 컴포넌트는 `getSession()`(요청마다 한 번)으로 사용자를 읽습니다.
+- 비밀번호는 scrypt(N=16384)로 저장합니다. 로그인 실패 문구는 계정 유무를 드러내지 않습니다.
+- 백오피스는 운영자만 들어옵니다(`requireAdmin`).
+
+## Next.js 16
+
+- `cacheComponents: true`, `partialPrefetching: true`. 쿠키·검색어·DB를 읽는 부분은 `<Suspense>` 안에 둡니다. 공개 문제 목록·문제 제목은 `'use cache'` + `cacheLife("minutes")` + `cacheTag("problems")`.
+- PGlite는 `serverExternalPackages`로 번들하지 않습니다. 워크스페이스 패키지는 `transpilePackages`.
+- `agentRules: false`로 `next dev`가 AGENTS.md에 영어 블록을 넣지 않게 했습니다.
+
+## 시드 문제 추가
+
+1. `packages/core/src/seed/problems.ts`에 문제를 더합니다(서식 문서는 `doc`·`p`·`h`·`ul`·`codeBlock` 도우미).
+2. `yarn workspace @unravel/core test`: 입력 규칙, 참고 풀이와 해설 코드가 모든 테스트를 통과하는지, 시작 코드가 정답이 아닌지 확인합니다.
+3. 문제는 직접 만든 원본만 씁니다.
+
+## E2E
+
+- `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기)을 돌립니다.
+- 포트 3410~3413을 씁니다. 다른 프로젝트 서버를 끄지 않습니다.

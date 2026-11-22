@@ -1,0 +1,82 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.workspace {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.score {
+  font-family: $font-mono;
+
+  strong {
+    font-size: 1.4rem;
+    color: $ember;
+  }
+}
+
+.done {
+  color: $ok;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid $line;
+}
+
+.tab {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  color: $muted;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 0;
+
+  &[aria-selected="true"] {
+    color: $cream;
+    background: rgb(216 54 31 / 16%);
+    border-color: $line-strong;
+  }
+}
+
+.tabNo,
+.tabBest {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $ember;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+
+  @media (width <= 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.statement {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+}
+
+.title {
+  font-family: $font-serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+}

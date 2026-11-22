@@ -1,0 +1,155 @@
+import { isAppError } from "@unravel/core";
+import { stableStringify } from "@unravel/domain";
+import { Badge, LevelBadge, Panel, RichTextView } from "@unravel/ui";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getProblemMeta } from "@/entities/problem/index.server";
+import { SolveWorkspace } from "@/features/solve";
+import { api, getSession, sessionToken } from "@/shared/api/index.server";
+import { percent } from "@/shared/lib";
+import { Loading } from "@/shared/ui";
+import { DataNotice } from "@/shared/ui/index.server";
+import { NoteEditor } from "./note-editor";
+import styles from "./problem.module.scss";
+import { StepsPanel } from "./steps-panel";
+import { SubmissionHistory } from "./submission-history";
+
+type Params = Promise<{ slug: string }>;
+
+async function loadProblem(slug: string) {
+  // 제출 수 같은 바뀌는 값을 담으므로 요청 시점에 읽는다.
+  await connection();
+  try {
+    return await api().getProblem(slug);
+  } catch (error) {
+    if (isAppError(error) && error.code === "NOT_FOUND") notFound();
+    throw error;
+  }
+}
+
+export async function problemMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params;
+  const meta = await getProblemMeta(slug);
+  return meta ? { title: meta.title, description: meta.summary } : { title: "문제" };
+}
+
+async function ProblemBody({ params }: { params: Params }) {
+  const { slug } = await params;
+  const [problem, user] = await Promise.all([loadProblem(slug), getSession()]);
+  const isLearner = user?.role === "learner";
+  const note = isLearner ? await api().getNote(await sessionToken(), slug) : null;
+
+  return (
+    <div className={styles.layout}>
+      <article className={styles.problem} aria-labelledby="problem-title">
+        <header className={styles.header}>
+          <p className={styles.kicker}>KNOT · {problem.slug.toUpperCase()}</p>
+          <h1 id="problem-title" className={styles.title}>
+            {problem.title}
+          </h1>
+          <p className={styles.meta}>
+            <LevelBadge level={problem.level} />
+            {problem.tags.map((tag) => (
+              <Badge key={tag}>{tag}</Badge>
+            ))}
+            <span className={styles.rate}>
+              제출 {problem.submissionCount} · 정답률{" "}
+              {percent(problem.acceptedCount, problem.submissionCount)}
+            </span>
+          </p>
+        </header>
+
+        <section aria-labelledby="statement-title" className={styles.section}>
+          <h2 id="statement-title" className={styles.sectionTitle}>
+            문제
+          </h2>
+          <RichTextView doc={problem.statement} headingOffset={1} />
+        </section>
+
+        <section aria-labelledby="examples-title" className={styles.section}>
+          <h2 id="examples-title" className={styles.sectionTitle}>
+            예시
+          </h2>
+          <table className={styles.examples}>
+            <caption className={styles.srOnly}>입출력 예시</caption>
+            <thead>
+              <tr>
+                <th scope="col">solution(…)에 넘기는 값</th>
+                <th scope="col">돌려줄 값</th>
+              </tr>
+            </thead>
+            <tbody>
+              {problem.examples.map((example) => (
+                <tr key={stableStringify(example.args)}>
+                  <td>
+                    <code>{example.args.map((a) => stableStringify(a)).join(", ")}</code>
+                  </td>
+                  <td>
+                    <code>{stableStringify(example.expected)}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={styles.hint}>
+            제출하면 숨은 테스트 {problem.hiddenCount}개까지 채점합니다.
+          </p>
+        </section>
+
+        <section aria-labelledby="steps-title" className={styles.section}>
+          <h2 id="steps-title" className={styles.sectionTitle}>
+            단계별 해설
+          </h2>
+          <StepsPanel slug={problem.slug} steps={problem.steps} />
+        </section>
+
+        {note ? (
+          <section aria-labelledby="note-title" className={styles.section}>
+            <h2 id="note-title" className={styles.sectionTitle}>
+              학습 노트
+            </h2>
+            <NoteEditor slug={problem.slug} initial={note} />
+          </section>
+        ) : null}
+
+        {user ? (
+          <section aria-labelledby="history-title" className={styles.section}>
+            <h2 id="history-title" className={styles.sectionTitle}>
+              내 제출 기록
+            </h2>
+            <SubmissionHistory slug={problem.slug} />
+          </section>
+        ) : null}
+        <DataNotice />
+      </article>
+
+      <aside className={styles.solve} aria-label="코드 작성과 채점">
+        <Panel title="풀이" id="solve" headingLevel={2}>
+          <SolveWorkspace
+            slug={problem.slug}
+            starterCode={problem.starterCode}
+            examples={problem.examples}
+            hiddenCount={problem.hiddenCount}
+            canSubmit={isLearner}
+            loginHref={`/login?next=${encodeURIComponent(`/problems/${problem.slug}`)}`}
+          />
+          {user && !isLearner ? (
+            <p className={styles.hint}>
+              제출 기록은 학습자 계정에만 남습니다. 예시 실행은 누구나 할 수 있습니다.
+            </p>
+          ) : null}
+        </Panel>
+      </aside>
+    </div>
+  );
+}
+
+export function ProblemPage({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<Loading label="문제를 불러오는 중" />}>
+      <ProblemBody params={params} />
+    </Suspense>
+  );
+}

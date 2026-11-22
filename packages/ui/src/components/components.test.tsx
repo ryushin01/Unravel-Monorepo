@@ -1,0 +1,105 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { codeBlock, doc, h, p, t } from "@unravel/domain";
+import { useState } from "react";
+import { CaseResults } from "./case-results";
+import { CodeEditor } from "./code-editor";
+import { TextField } from "./field";
+import { RichTextView } from "./rich-text";
+import { StepReveal } from "./step-reveal";
+
+describe("TextField", () => {
+  it("레이블로 찾을 수 있고, 오류가 있으면 aria-invalid와 설명이 이어진다", () => {
+    render(<TextField label="이메일" error="이메일 형식이 아닙니다." hint="로그인 주소" />);
+    const input = screen.getByRole("textbox", { name: "이메일" });
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription("이메일 형식이 아닙니다. 로그인 주소");
+  });
+});
+
+describe("StepReveal", () => {
+  const steps = [
+    { title: "읽기", body: doc(p("첫 단계")) },
+    { title: "코드", body: doc(p("둘째 단계")) },
+  ];
+
+  it("한 단계씩 펼치고 새 단계 제목으로 초점을 옮긴다", async () => {
+    const user = userEvent.setup();
+    const onRevealChange = jest.fn();
+    render(<StepReveal steps={steps} onRevealChange={onRevealChange} />);
+    expect(screen.queryByText("첫 단계")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "1단계 보기 · 읽기" }));
+    expect(screen.getByText("첫 단계")).toBeVisible();
+    expect(screen.getByRole("heading", { name: /읽기/ })).toHaveFocus();
+    expect(onRevealChange).toHaveBeenLastCalledWith(1);
+
+    await user.click(screen.getByRole("button", { name: "2단계 보기 · 코드" }));
+    expect(screen.getByText("모든 단계를 펼쳤습니다.")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("2단계 가운데 2단계까지 펼쳤습니다.");
+
+    await user.click(screen.getByRole("button", { name: "처음부터 다시" }));
+    expect(screen.queryByText("첫 단계")).not.toBeInTheDocument();
+  });
+});
+
+function ControlledEditor() {
+  const [value, setValue] = useState("a");
+  return <CodeEditor label="풀이 코드" value={value} onChange={setValue} />;
+}
+
+describe("CodeEditor", () => {
+  it("Tab은 들여쓰기, Esc 다음 Tab은 다음 요소로 이동한다", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ControlledEditor />
+        <button type="button">실행</button>
+      </>,
+    );
+    const area = screen.getByRole("textbox", { name: "풀이 코드" });
+    await user.click(area);
+    await user.keyboard("{End}{Tab}b");
+    expect(area).toHaveValue("a  b");
+    expect(area).toHaveFocus();
+
+    await user.keyboard("{Escape}{Tab}");
+    expect(screen.getByRole("button", { name: "실행" })).toHaveFocus();
+  });
+});
+
+describe("RichTextView", () => {
+  it("허용한 서식을 의미 있는 요소로 그린다", () => {
+    render(
+      <RichTextView
+        doc={doc(h(2, "입력"), p("굵게 ", t("강조", "bold")), codeBlock("return 1;"))}
+        headingOffset={1}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 3, name: "입력" })).toBeInTheDocument();
+    expect(screen.getByText("강조").closest("strong")).not.toBeNull();
+    expect(screen.getByRole("region", { name: "코드 예시" })).toHaveTextContent("return 1;");
+  });
+});
+
+describe("CaseResults", () => {
+  it("숨은 테스트의 입력과 기대값은 보여 주지 않는다", () => {
+    render(
+      <CaseResults
+        caption="채점 결과"
+        rows={[
+          {
+            testCase: { args: [1], expected: 2 },
+            result: { status: "passed", actual: "2", durationMs: 1, logs: [] },
+          },
+          { testCase: null, result: { status: "failed", actual: "999", durationMs: 1, logs: [] } },
+        ]}
+      />,
+    );
+    const table = screen.getByRole("table", { name: "채점 결과" });
+    expect(table).toHaveTextContent("예시 1");
+    expect(table).toHaveTextContent("비공개");
+    expect(table).not.toHaveTextContent("999");
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+  });
+});

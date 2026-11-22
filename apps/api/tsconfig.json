@@ -1,0 +1,9 @@
+{
+  "extends": "@unravel/config/tsconfig.base.json",
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": false,
+    "types": ["node", "jest"]
+  },
+  "include": ["src", "test"]
+}

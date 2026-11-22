@@ -1,0 +1,167 @@
+import { expect, test } from "@playwright/test";
+import { demoLogin, expectNoAxeViolations, typeCode } from "./helpers";
+
+const LOOM_SOLUTION = `function solution(tension, k) {
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += tension[i];
+  let best = sum;
+  for (let i = k; i < tension.length; i++) {
+    sum += tension[i] - tension[i - k];
+    best = Math.max(best, sum);
+  }
+  return best;
+}`;
+
+test.describe("첫 화면", () => {
+  test("장 여섯 개와 둘러보기 버튼이 있고 접근성 위반이 없다", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(/Unravel/);
+    await expect(page.getByRole("heading", { level: 1, name: /Unravel/ })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "장 이동" }).getByRole("link")).toHaveCount(
+      6,
+    );
+    await expectNoAxeViolations(page);
+    await page
+      .getByRole("navigation", { name: "장 이동" })
+      .getByRole("link", { name: /5장/ })
+      .click();
+    await expect(page.getByRole("button", { name: "학습자로 둘러보기" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "운영자로 둘러보기 (백오피스)" })).toHaveAttribute(
+      "href",
+      /\/login$/,
+    );
+  });
+
+  test("본문 바로가기 링크가 첫 Tab에서 보인다", async ({ page }) => {
+    await page.goto("/problems");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "본문 바로가기" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+  });
+
+  test("보안 헤더와 채점 워커의 따로 된 CSP", async ({ request }) => {
+    const page = await request.get("/problems");
+    expect(page.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(page.headers()["x-content-type-options"]).toBe("nosniff");
+    const worker = await request.get("/judge/worker.js");
+    expect(worker.headers()["content-security-policy"]).toBe(
+      "default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'",
+    );
+  });
+});
+
+test.describe("문제", () => {
+  test("난이도로 거르고 접근성 위반이 없다", async ({ page }) => {
+    await page.goto("/problems");
+    await expectNoAxeViolations(page);
+    await page.getByLabel("난이도").selectOption("3");
+    await page.getByRole("button", { name: "찾기" }).click();
+    await expect(page).toHaveURL(/level=3/);
+    const items = page.getByRole("list", { name: "문제 목록" }).getByRole("listitem");
+    await expect(items).toHaveCount(4);
+    await expect(items.first()).toContainText("Lv.3");
+  });
+
+  test("로그인하지 않아도 예시를 브라우저 워커에서 실행한다", async ({ page }) => {
+    await page.goto("/problems/count-knots");
+    await expectNoAxeViolations(page);
+    await page.getByRole("button", { name: "예시 실행" }).click();
+    await expect(page.getByText("예시 2개 가운데 1개 통과")).toBeVisible();
+    await expect(page.getByRole("link", { name: "로그인하고 제출하기" })).toBeVisible();
+  });
+
+  test("무한 반복은 시간 초과로 멈추고, 워커에서는 네트워크를 쓸 수 없다", async ({ page }) => {
+    await page.goto("/problems/count-knots");
+    await typeCode(page, "function solution() { while (true) {} }");
+    await page.getByRole("button", { name: "예시 실행" }).click();
+    await expect(page.getByRole("table", { name: "테스트 결과" })).toContainText("시간 초과", {
+      timeout: 15_000,
+    });
+
+    await typeCode(
+      page,
+      "function solution() { return typeof fetch + ',' + typeof importScripts + ',' + typeof XMLHttpRequest; }",
+    );
+    await page.getByRole("button", { name: "예시 실행" }).click();
+    await expect(page.getByRole("table", { name: "테스트 결과" })).toContainText(
+      '"undefined,undefined,undefined"',
+    );
+  });
+
+  test("학습자가 풀고 제출하면 정답 기록이 남고, 해설을 단계별로 펼치고, 노트를 저장한다", async ({
+    page,
+  }) => {
+    await demoLogin(page, "학습자");
+    await page.goto("/problems/loom-window");
+    await typeCode(page, LOOM_SOLUTION);
+    await page.getByRole("button", { name: "제출하고 채점" }).click();
+    await expect(page.getByText(/정답 — 8개 가운데 8개 통과/)).toBeVisible();
+    await expect(page.getByRole("table", { name: "내 제출 기록" })).toContainText("정답");
+
+    await page.getByRole("button", { name: /1단계 보기/ }).click();
+    await expect(page.getByRole("heading", { name: /문제 다시 읽기/ })).toBeFocused();
+
+    const note = page.getByRole("textbox", { name: "나의 노트" });
+    await note.click();
+    await page.keyboard.type("창을 한 칸씩 옮긴다");
+    await page.getByRole("button", { name: "노트 저장" }).click();
+    await expect(page.getByText("노트를 저장했습니다.")).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.goto("/me");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("한결");
+    await expectNoAxeViolations(page);
+  });
+});
+
+test.describe("기업 코딩 테스트", () => {
+  test("기업 담당자가 테스트를 만들고, 학습자가 응시해 제출하면 결과와 코드가 보인다", async ({
+    browser,
+  }) => {
+    const companyPage = await (await browser.newContext()).newPage();
+    await demoLogin(companyPage, "기업 담당자");
+    await expectNoAxeViolations(companyPage);
+    await companyPage.getByRole("link", { name: "새 코딩 테스트" }).click();
+
+    // 빈 제목·문제 없이 만들면 오류 요약으로 초점이 간다.
+    await companyPage.getByRole("button", { name: "코딩 테스트 만들기" }).click();
+    await expect(
+      companyPage.getByRole("alert").filter({ hasText: "입력값을 확인해 주세요." }),
+    ).toBeFocused();
+    await expectNoAxeViolations(companyPage);
+
+    await companyPage.getByRole("textbox", { name: "제목 (필수)" }).fill("E2E 테스트 채용");
+    await companyPage.getByRole("checkbox", { name: /베틀 창/ }).check();
+    await companyPage.getByRole("button", { name: "코딩 테스트 만들기" }).click();
+    await expect(companyPage.getByText("코딩 테스트를 만들었습니다.")).toBeVisible();
+    const code = (await companyPage.locator("dd").first().textContent())?.trim() ?? "";
+    expect(code).toMatch(/^[A-Z0-9]{6}$/);
+
+    const learnerPage = await (await browser.newContext()).newPage();
+    await demoLogin(learnerPage, "학습자");
+    await learnerPage.goto("/tests");
+    await learnerPage.getByRole("textbox", { name: /초대 코드/ }).fill(code);
+    await learnerPage.getByRole("button", { name: "응시 시작" }).click();
+    await expect(
+      learnerPage.getByRole("heading", { level: 1, name: "E2E 테스트 채용" }),
+    ).toBeVisible();
+    await expect(learnerPage.getByRole("tab", { name: /베틀 창/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await typeCode(learnerPage, LOOM_SOLUTION);
+    await learnerPage.getByRole("button", { name: "제출하고 채점" }).click();
+    await expect(learnerPage.getByText(/정답 — 8개 가운데 8개 통과/)).toBeVisible();
+    await expectNoAxeViolations(learnerPage);
+    await learnerPage.getByRole("button", { name: "제출 마치기" }).click();
+    await learnerPage.getByRole("button", { name: "응시 마치기" }).click();
+    await expect(learnerPage.getByText("응시를 마쳤습니다. 점수 100점")).toBeVisible();
+
+    await companyPage.reload();
+    await expect(companyPage.getByText("100점")).toBeVisible();
+    await companyPage.getByText(/베틀 창 ·/).click();
+    await companyPage.getByRole("button", { name: "브라우저에서 다시 채점" }).click();
+    await expect(companyPage.getByText(/기록과 같습니다/)).toBeVisible();
+  });
+});

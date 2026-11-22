@@ -1,0 +1,88 @@
+@use "../styles/tokens" as *;
+
+.root {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.track {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.dot,
+.dotOn {
+  flex: 1;
+  height: 3px;
+  background: rgb(255 98 64 / 18%);
+}
+
+.dotOn {
+  background: linear-gradient(90deg, $red, $ember);
+  box-shadow: 0 0 8px rgb(255 45 18 / 45%);
+}
+
+.lead {
+  font-family: $font-serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: $muted;
+}
+
+.steps {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.step {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid $line;
+  animation: rise 600ms $ease-out both;
+}
+
+.title {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+  font-family: $font-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.number {
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $ember;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.done {
+  color: $muted;
+}
+
+.srOnly {
+  @include visually-hidden;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

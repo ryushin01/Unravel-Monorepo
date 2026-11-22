@@ -1,0 +1,49 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.list {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.card {
+  @include bracket-frame(12px, $ember);
+
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.1rem 1.2rem;
+  background: rgb(18 11 9 / 70%);
+  border: 1px solid $line;
+
+  &:focus-within,
+  &:hover {
+    border-color: $line-strong;
+  }
+}
+
+.title {
+  font-family: $font-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: $cream;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $muted;
+}

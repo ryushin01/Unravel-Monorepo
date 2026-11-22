@@ -1,0 +1,86 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.chart {
+  margin: 0;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 0.4rem;
+  align-items: end;
+  height: 12rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid $line;
+}
+
+.barCol {
+  position: relative;
+  display: grid;
+  align-items: end;
+  height: 100%;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 2px;
+  background: rgb(216 54 31 / 40%);
+  border-top: 1px solid $ember;
+}
+
+.barAccepted {
+  width: 100%;
+  background: $red;
+  box-shadow: 0 0 10px rgb(255 45 18 / 40%);
+}
+
+.barLabel {
+  position: absolute;
+  bottom: -1.3rem;
+  left: 50%;
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  color: $dim;
+  transform: translateX(-50%);
+}
+
+.legend {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.8rem;
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.keyAll,
+.keyOk {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: rgb(216 54 31 / 40%);
+}
+
+.keyOk {
+  margin-left: 0.6rem;
+  background: $red;
+}
+
+.recent {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.muted {
+  font-size: 0.8125rem;
+  color: $dim;
+}
+
+.srOnly {
+  @include visually-hidden;
+}

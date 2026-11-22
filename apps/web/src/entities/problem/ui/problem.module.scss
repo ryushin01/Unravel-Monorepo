@@ -1,0 +1,86 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.list {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid $line;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.1rem 0.5rem;
+  border-bottom: 1px solid $line;
+  transition: background 300ms $ease-out;
+
+  &:hover,
+  &:focus-within {
+    background: linear-gradient(90deg, rgb(216 54 31 / 14%), transparent 70%);
+  }
+
+  @media (width <= 40rem) {
+    grid-template-columns: 2.2rem 1fr;
+  }
+}
+
+.index {
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $ember;
+}
+
+.main {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.title {
+  font-family: $font-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: $cream;
+  text-decoration: none;
+
+  // 줄 전체를 누를 수 있게 링크 영역을 넓힌다.
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  &:hover {
+    color: $ember-soft;
+  }
+}
+
+.summary {
+  color: $muted;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.side {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: end;
+
+  @media (width <= 40rem) {
+    grid-column: 2;
+    justify-items: start;
+  }
+}
+
+.rate {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $dim;
+}

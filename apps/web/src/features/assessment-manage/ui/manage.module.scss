@@ -1,0 +1,82 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.form {
+  display: grid;
+  gap: 1.2rem;
+  max-width: 44rem;
+}
+
+.fieldset {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  margin: 0;
+  border: 1px solid $line-strong;
+  border-radius: $radius-lg;
+
+  &[aria-invalid="true"] {
+    border-color: $danger;
+  }
+
+  legend {
+    padding-inline: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+}
+
+.checks {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 0.45rem 0.4rem;
+  cursor: pointer;
+  border-radius: $radius;
+
+  &:hover {
+    background: rgb(255 98 64 / 8%);
+  }
+
+  input {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.2rem;
+    accent-color: $red;
+  }
+}
+
+.meta {
+  display: block;
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.error {
+  font-size: 0.8125rem;
+  color: $danger;
+}
+
+.errorSummary {
+  padding: 1rem;
+  color: $cream;
+  border: 1px solid $danger;
+  border-radius: $radius-lg;
+
+  ul {
+    margin: 0.5rem 0 0;
+  }
+}

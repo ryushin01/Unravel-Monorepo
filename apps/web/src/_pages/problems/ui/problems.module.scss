@@ -1,0 +1,16 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 1rem;
+  align-items: end;
+
+  @media (width <= 48rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.count {
+  @include hud-label;
+}

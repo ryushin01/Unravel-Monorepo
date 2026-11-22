@@ -1,0 +1,110 @@
+@use "tokens" as *;
+@use "fonts";
+
+:root {
+  color-scheme: dark;
+
+  --ink: #{$ink};
+  --cream: #{$cream};
+  --ember: #{$ember};
+  --red: #{$red};
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+  background: $ink;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  font-family: $font-sans;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: $cream;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  background: $ink;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: $ember;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: $ember-soft;
+  }
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+kbd,
+pre {
+  font-family: $font-mono;
+}
+
+::selection {
+  color: $ink;
+  background: $ember;
+}
+
+// 본문 바로가기 링크: 초점을 받으면 보인다.
+.skipLink {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  color: $ink;
+  background: $cream;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

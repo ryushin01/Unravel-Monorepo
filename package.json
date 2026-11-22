@@ -1,0 +1,40 @@
+{
+  "name": "unravel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스",
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --filter=@unravel/web --filter=@unravel/admin",
+    "dev:web": "turbo run dev --filter=@unravel/web",
+    "dev:admin": "turbo run dev --filter=@unravel/admin",
+    "dev:api": "turbo run dev --filter=@unravel/api",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome check . && yarn lint:styles && turbo run lint:fsd",
+    "lint:styles": "stylelint \"**/*.scss\"",
+    "format": "biome check --write .",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e --filter=@unravel/web",
+    "storybook": "yarn workspace @unravel/ui storybook",
+    "build-storybook": "yarn workspace @unravel/ui build-storybook",
+    "db:generate": "yarn workspace @unravel/core db:generate",
+    "db:migrate": "yarn workspace @unravel/core db:migrate",
+    "check": "yarn lint && yarn typecheck && yarn test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "postcss": "^8",
+    "stylelint": "^18.1.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

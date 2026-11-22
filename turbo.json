@@ -1,0 +1,40 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalEnv": [],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "env": [
+        "API_URL",
+        "DATABASE_URL",
+        "NEXT_PUBLIC_DEMO",
+        "NEXT_PUBLIC_WEB_URL",
+        "NEXT_PUBLIC_ADMIN_URL"
+      ],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.test.tsx", "!e2e/**"],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**",
+        "storybook-static/**",
+        "public/storybook/**"
+      ]
+    },
+    "typecheck": {},
+    "lint:fsd": {},
+    "test": {
+      "outputs": ["coverage/**"]
+    },
+    "test:e2e": {
+      "dependsOn": ["build", "@unravel/admin#build"],
+      "cache": false,
+      "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["API_URL", "DATABASE_URL", "JWT_SECRET", "PORT"]
+    }
+  }
+}

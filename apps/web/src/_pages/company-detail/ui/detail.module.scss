@@ -1,0 +1,83 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+
+  dt {
+    @include hud-label;
+  }
+
+  dd {
+    margin: 0.2rem 0 0;
+  }
+}
+
+.code {
+  font-family: $font-mono;
+  font-size: 1.6rem;
+  letter-spacing: 0.3em;
+  color: $ember;
+}
+
+.problems {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.4rem;
+  margin: 0;
+}
+
+.attempts,
+.subs {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.attempt {
+  padding: 1rem;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+}
+
+.attemptHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  align-items: baseline;
+  margin-bottom: 0.8rem;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.score {
+  font-family: $font-mono;
+  font-size: 1.2rem;
+  color: $ember;
+}
+
+.subs summary {
+  min-height: 44px;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.codeBlock {
+  max-height: 20rem;
+  padding: 0.8rem;
+  overflow: auto;
+  font-size: 0.8125rem;
+  background: $ink;
+  border: 1px solid $line;
+}
+
+.muted {
+  font-size: 0.875rem;
+  color: $muted;
+}

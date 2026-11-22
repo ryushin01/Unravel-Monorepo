@@ -1,0 +1,25 @@
+{
+  "name": "@unravel/judge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker-source": "./src/worker-source.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc7 --noEmit",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
+  },
+  "dependencies": {
+    "@unravel/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.22",
+    "@swc/jest": "^0.2.39",
+    "@types/jest": "^30.0.0",
+    "@unravel/config": "workspace:*",
+    "jest": "^30.5.2"
+  }
+}

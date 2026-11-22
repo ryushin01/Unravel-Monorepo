@@ -1,0 +1,79 @@
+import { isAppError } from "@unravel/core";
+import type { ProblemFull } from "@unravel/domain";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { api, requireAdmin, sessionToken } from "@/shared/api/index.server";
+import { webUrl } from "@/shared/config";
+import { Container, Loading, PageHeader } from "@/shared/ui";
+import { DataNotice } from "@/shared/ui/index.server";
+import { ProblemEditor } from "./problem-editor";
+
+export const problemEditMetadata: Metadata = { title: "문제 편집" };
+export const problemNewMetadata: Metadata = { title: "새 문제" };
+
+type Params = Promise<{ id: string }>;
+
+async function EditBody({ params }: { params: Params }) {
+  await requireAdmin();
+  const { id } = await params;
+  let problem: ProblemFull;
+  try {
+    problem = await api().adminGetProblem(await sessionToken(), id);
+  } catch (error) {
+    if (isAppError(error) && error.code === "NOT_FOUND") notFound();
+    throw error;
+  }
+  return (
+    <>
+      <PageHeader
+        kicker={`OPERATIONS · ${problem.slug}`}
+        title={problem.title}
+        lead={
+          <>
+            <Link href="/problems">목록으로</Link>
+            {problem.published ? (
+              <>
+                {" · "}
+                <a href={`${webUrl}/problems/${problem.slug}`}>유저 웹에서 보기</a>
+              </>
+            ) : null}
+          </>
+        }
+      />
+      <ProblemEditor initial={problem} />
+      <DataNotice />
+    </>
+  );
+}
+
+async function NewBody() {
+  await requireAdmin();
+  return <ProblemEditor />;
+}
+
+export function ProblemEditPage({ params }: { params: Params }) {
+  return (
+    <Container>
+      <Suspense fallback={<Loading />}>
+        <EditBody params={params} />
+      </Suspense>
+    </Container>
+  );
+}
+
+export function ProblemNewPage() {
+  return (
+    <Container>
+      <PageHeader
+        kicker="OPERATIONS · NEW"
+        title="새 문제"
+        lead={<Link href="/problems">목록으로</Link>}
+      />
+      <Suspense fallback={<Loading />}>
+        <NewBody />
+      </Suspense>
+    </Container>
+  );
+}

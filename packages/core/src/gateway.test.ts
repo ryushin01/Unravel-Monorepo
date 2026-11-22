@@ -1,0 +1,282 @@
+import type { CaseResult } from "@unravel/domain";
+import { createMemoryDb, type DbHandle } from "./db/client";
+import { AppError } from "./errors";
+import { createLocalGateway, type Gateway } from "./gateway";
+import { DEMO_INVITE_CODE, SEED_PASSWORD, seedAccounts } from "./seed";
+
+let handle: DbHandle;
+let gateway: Gateway;
+
+beforeAll(async () => {
+  handle = await createMemoryDb();
+  gateway = createLocalGateway(async () => handle.db);
+});
+
+afterAll(async () => {
+  await handle.close();
+});
+
+const login = async (email: string) =>
+  (await gateway.login({ email, password: SEED_PASSWORD })).token;
+const passed = (n: number): CaseResult[] =>
+  Array.from({ length: n }, () => ({ status: "passed", durationMs: 1, logs: [] }));
+
+describe("로그인", () => {
+  it("시드 계정으로 로그인하면 토큰과 사용자를 돌려준다", async () => {
+    const result = await gateway.login({
+      email: seedAccounts.company.email,
+      password: SEED_PASSWORD,
+    });
+    expect(result.user).toMatchObject({ role: "company", companyName: "별빛랩" });
+    expect(await gateway.me(result.token)).toMatchObject({ email: seedAccounts.company.email });
+  });
+
+  it("비밀번호가 틀리면 같은 문구로 거절한다", async () => {
+    await expect(
+      gateway.login({ email: seedAccounts.learner.email, password: "wrong" }),
+    ).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+      message: "이메일 또는 비밀번호가 맞지 않습니다.",
+    });
+  });
+
+  it("데모 모드가 아니면 둘러보기 로그인을 막고, 켜면 허용한다", async () => {
+    // CI는 데모 빌드라 NEXT_PUBLIC_DEMO=1을 둔다. 이 테스트는 두 값을 직접 정하고 끝나면 되돌린다.
+    const saved = { next: process.env.NEXT_PUBLIC_DEMO, demo: process.env.DEMO_MODE };
+    try {
+      delete process.env.NEXT_PUBLIC_DEMO;
+      delete process.env.DEMO_MODE;
+      await expect(gateway.demoLogin("learner")).rejects.toBeInstanceOf(AppError);
+      process.env.DEMO_MODE = "1";
+      const result = await gateway.demoLogin("admin");
+      expect(result.user.role).toBe("admin");
+    } finally {
+      for (const [key, value] of [
+        ["NEXT_PUBLIC_DEMO", saved.next],
+        ["DEMO_MODE", saved.demo],
+      ] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
+  it("잘못된 토큰은 로그인하지 않은 것으로 본다", async () => {
+    expect(await gateway.me("not-a-token")).toBeNull();
+  });
+});
+
+describe("문제와 제출", () => {
+  it("공개 문제만 보이고 필터가 동작한다", async () => {
+    const all = await gateway.listProblems();
+    expect(all).toHaveLength(12);
+    expect(all.some((p) => p.slug === "spiral-embroidery")).toBe(false);
+    expect((await gateway.listProblems({ level: 3 })).every((p) => p.level === 3)).toBe(true);
+    expect((await gateway.listProblems({ q: "스택" })).map((p) => p.slug)).toContain(
+      "balanced-stitches",
+    );
+    await expect(gateway.getProblem("spiral-embroidery")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("문제 상세에는 숨은 테스트가 없고, 채점용 테스트는 로그인해야 받는다", async () => {
+    const detail = await gateway.getProblem("count-knots");
+    expect(detail).not.toHaveProperty("hiddenTests");
+    expect(detail.hiddenCount).toBe(5);
+    await expect(gateway.getJudgeCases(null, "count-knots")).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+    const token = await login(seedAccounts.learner.email);
+    expect(await gateway.getJudgeCases(token, "count-knots")).toHaveLength(7);
+  });
+
+  it("제출하면 서버가 사례별 결과로 판정을 다시 계산하고 기록한다", async () => {
+    const token = await login(seedAccounts.learner3.email);
+    const created = await gateway.createSubmission(token, {
+      problemSlug: "loom-window",
+      code: "function solution() { return 0 }",
+      results: [...passed(7), { status: "timeout", durationMs: 2000, logs: [] }],
+    });
+    expect(created).toMatchObject({ verdict: "timeout", passed: 7, total: 8 });
+    const mine = await gateway.listMySubmissions(token, "loom-window");
+    expect(mine[0]?.id).toBe(created.id);
+    expect((await gateway.problemStatuses(token))["loom-window"]).toBe("tried");
+  });
+
+  it("결과 수가 테스트 수와 다르면 거절한다", async () => {
+    const token = await login(seedAccounts.learner3.email);
+    await expect(
+      gateway.createSubmission(token, {
+        problemSlug: "loom-window",
+        code: "x",
+        results: passed(2),
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
+  it("남의 제출 코드는 볼 수 없다", async () => {
+    const owner = await login(seedAccounts.learner.email);
+    const [first] = await gateway.listMySubmissions(owner);
+    if (!first) throw new Error("시드 제출이 없습니다.");
+    const other = await login(seedAccounts.learner2.email);
+    await expect(gateway.getSubmission(other, first.id)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    const admin = await login(seedAccounts.admin.email);
+    expect((await gateway.getSubmission(admin, first.id)).code.length).toBeGreaterThan(0);
+  });
+
+  it("노트를 저장하고 다시 읽는다", async () => {
+    const token = await login(seedAccounts.learner.email);
+    const body = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "투 포인터" }] }],
+    };
+    await gateway.saveNote(token, "unbroken-thread", body);
+    expect((await gateway.getNote(token, "unbroken-thread")).body).toEqual(body);
+    await expect(
+      gateway.saveNote(token, "unbroken-thread", {
+        type: "doc",
+        content: [{ type: "image", attrs: { src: "x" } }],
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+});
+
+describe("기업 코딩 테스트", () => {
+  it("기업 담당자가 테스트를 만들고, 학습자가 초대 코드로 응시·제출하면 점수가 보인다", async () => {
+    const company = await login(seedAccounts.company.email);
+    const created = await gateway.createAssessment(company, {
+      title: "검증용 테스트",
+      description: "",
+      durationMinutes: 30,
+      problemSlugs: ["long-threads", "count-knots"],
+    });
+    expect(created.inviteCode).toMatch(/^[A-Z0-9]{6}$/);
+
+    const learner = await login(seedAccounts.learner.email);
+    const attempt = await gateway.startAttempt(learner, created.inviteCode.toLowerCase());
+    const again = await gateway.startAttempt(learner, created.inviteCode);
+    expect(again.id).toBe(attempt.id);
+
+    const view = await gateway.getAttemptView(learner, attempt.id);
+    expect(view.problems.map((p) => p.slug)).toEqual(["long-threads", "count-knots"]);
+    expect(view.problems.every((p) => p.steps.length === 0)).toBe(true);
+
+    await gateway.createSubmission(learner, {
+      problemSlug: "long-threads",
+      code: "x",
+      results: passed(7),
+      attemptId: attempt.id,
+    });
+    await expect(
+      gateway.createSubmission(learner, {
+        problemSlug: "loom-window",
+        code: "x",
+        results: passed(8),
+        attemptId: attempt.id,
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    await gateway.finishAttempt(learner, attempt.id);
+    await expect(
+      gateway.createSubmission(learner, {
+        problemSlug: "count-knots",
+        code: "x",
+        results: passed(7),
+        attemptId: attempt.id,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+
+    const detail = await gateway.getAssessment(company, created.id);
+    expect(detail.attempts).toHaveLength(1);
+    expect(detail.attempts[0]?.score).toBe(50);
+    expect(detail.attempts[0]?.submissions[0]?.code).toBe("x");
+  });
+
+  it("다른 역할은 기업 기능을 쓸 수 없고, 마감한 테스트는 초대 코드로 찾을 수 없다", async () => {
+    const learner = await login(seedAccounts.learner.email);
+    await expect(gateway.listAssessments(learner)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(gateway.getAssessmentByCode("STAR26")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect((await gateway.getAssessmentByCode(DEMO_INVITE_CODE)).problemCount).toBe(3);
+  });
+});
+
+describe("백오피스", () => {
+  it("운영자만 통계와 사용자 목록을 본다", async () => {
+    const learner = await login(seedAccounts.learner.email);
+    await expect(gateway.adminStats(learner)).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const admin = await login(seedAccounts.admin.email);
+    const stats = await gateway.adminStats(admin);
+    expect(stats.problems).toBe(13);
+    expect(stats.recentDays).toHaveLength(14);
+    expect((await gateway.adminListUsers(admin)).length).toBe(5);
+  });
+
+  it("문제를 공개로 바꾸면 학습자 목록에 나타나고, 겹치는 주소 이름은 막는다", async () => {
+    const admin = await login(seedAccounts.admin.email);
+    const draft = (await gateway.adminListProblems(admin)).find(
+      (p) => p.slug === "spiral-embroidery",
+    );
+    if (!draft) throw new Error("작성 중 문제가 없습니다.");
+    const full = await gateway.adminGetProblem(admin, draft.id);
+    await gateway.adminSaveProblem(admin, { ...full, published: true });
+    expect((await gateway.listProblems()).some((p) => p.slug === "spiral-embroidery")).toBe(true);
+    await expect(
+      gateway.adminSaveProblem(admin, { ...full, id: undefined, published: false }),
+    ).rejects.toMatchObject({
+      code: "CONFLICT",
+      fieldErrors: { slug: "이미 쓰는 주소 이름입니다." },
+    });
+  });
+});
+
+describe("오프라인 대체", () => {
+  it("API에 닿지 않으면 메모리 데이터로 답하고, 업무 오류는 그대로 던진다", async () => {
+    const { createHttpGateway } = await import("./http-gateway");
+    const { createResilientGateway } = await import("./resilient-gateway");
+    const failing: typeof fetch = async () => {
+      throw new TypeError("fetch failed");
+    };
+    const fallbacks: unknown[] = [];
+    const resilient = createResilientGateway(
+      createHttpGateway("http://127.0.0.1:9", { fetcher: failing }),
+      gateway,
+      {
+        onFallback: (error) => fallbacks.push(error),
+      },
+    );
+    expect(resilient.isFallback()).toBe(false);
+    expect((await resilient.listProblems()).length).toBeGreaterThan(0);
+    expect(resilient.isFallback()).toBe(true);
+    expect(fallbacks).toHaveLength(1);
+    await expect(resilient.getProblem("no-such-problem")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("API의 업무 오류 응답은 AppError로 바꿔 대체하지 않는다", async () => {
+    const { createHttpGateway } = await import("./http-gateway");
+    const notFound: typeof fetch = async () =>
+      new Response(JSON.stringify({ code: "NOT_FOUND", message: "문제를 찾지 못했습니다." }), {
+        status: 404,
+      });
+    const http = createHttpGateway("http://api.test", { fetcher: notFound });
+    await expect(http.getProblem("x")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      message: "문제를 찾지 못했습니다.",
+    });
+  });
+
+  it("PostgreSQL에 닿지 않으면 시드가 든 메모리 PGlite로 대신한다", async () => {
+    const { connectWithFallback } = await import("./db/client");
+    const fallback = await connectWithFallback("postgres://user:pw@127.0.0.1:9/none", 500);
+    try {
+      expect(fallback).toMatchObject({ kind: "pglite", fallback: true });
+    } finally {
+      await fallback.close();
+    }
+  });
+});

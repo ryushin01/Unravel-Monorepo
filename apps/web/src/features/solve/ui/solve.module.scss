@@ -1,0 +1,39 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.workspace {
+  display: grid;
+  gap: 1rem;
+}
+
+.toolbar,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.toolbar {
+  justify-content: space-between;
+}
+
+.fontPicker {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: $muted;
+
+  select {
+    min-height: 36px;
+    padding: 0.2rem 0.5rem;
+    background: $surface;
+    border: 1px solid $line-strong;
+    border-radius: $radius;
+  }
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: $dim;
+}

@@ -1,0 +1,26 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+.table {
+  width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.55rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid $line;
+  }
+
+  th {
+    @include hud-label;
+  }
+}
+
+.caption {
+  @include visually-hidden;
+}
+
+.muted {
+  color: $muted;
+}

@@ -1,0 +1,239 @@
+import {
+  type LearnerStats,
+  NOTE_TEXT_LIMIT,
+  type Note,
+  plainText,
+  richDocSchema,
+  type SessionUser,
+  type Submission,
+  type SubmissionDetail,
+  submissionInputSchema,
+  summarize,
+} from "@unravel/domain";
+import { and, desc, eq, type SQL, sql } from "drizzle-orm";
+import type { Db } from "../db/client";
+import {
+  assessmentProblems,
+  assessments,
+  attempts,
+  notes,
+  problems,
+  submissions,
+  users,
+} from "../db/schema";
+import { AppError, validate } from "../errors";
+import { requireActor } from "./auth";
+import { findProblemRow } from "./problems";
+
+export function deadlineOf(startedAt: Date, durationMinutes: number): Date {
+  return new Date(startedAt.getTime() + durationMinutes * 60_000);
+}
+
+/** 제출을 기록한다. 판정은 서버가 사례별 결과에서 다시 계산한다. */
+export async function createSubmission(
+  db: Db,
+  actor: SessionUser | null,
+  input: unknown,
+): Promise<Submission> {
+  const user = requireActor(actor, "learner");
+  const parsed = validate(submissionInputSchema, input);
+  const problem = await findProblemRow(db, parsed.problemSlug, { includeDraft: false });
+  const caseCount = problem.examples.length + problem.hiddenTests.length;
+  if (parsed.results.length !== caseCount) {
+    throw new AppError("VALIDATION", "채점 결과 수가 테스트 수와 다릅니다. 다시 제출해 주세요.");
+  }
+
+  if (parsed.attemptId) {
+    const [row] = await db
+      .select({ attempt: attempts, assessment: assessments })
+      .from(attempts)
+      .innerJoin(assessments, eq(attempts.assessmentId, assessments.id))
+      .where(eq(attempts.id, parsed.attemptId))
+      .limit(1);
+    if (!row || row.attempt.userId !== user.id)
+      throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
+    if (row.attempt.finishedAt)
+      throw new AppError("CONFLICT", "이미 제출을 마친 코딩 테스트입니다.");
+    if (Date.now() > deadlineOf(row.attempt.startedAt, row.assessment.durationMinutes).getTime()) {
+      throw new AppError("CONFLICT", "응시 시간이 끝났습니다.");
+    }
+    const [included] = await db
+      .select()
+      .from(assessmentProblems)
+      .where(
+        and(
+          eq(assessmentProblems.assessmentId, row.assessment.id),
+          eq(assessmentProblems.problemId, problem.id),
+        ),
+      )
+      .limit(1);
+    if (!included) throw new AppError("VALIDATION", "이 코딩 테스트에 없는 문제입니다.");
+  }
+
+  const summary = summarize(parsed.results);
+  const [inserted] = await db
+    .insert(submissions)
+    .values({
+      userId: user.id,
+      problemId: problem.id,
+      attemptId: parsed.attemptId ?? null,
+      code: parsed.code,
+      verdict: summary.verdict,
+      passed: summary.passed,
+      total: summary.total,
+      durationMs: summary.durationMs,
+      results: parsed.results,
+    })
+    .returning();
+  if (!inserted) throw new Error("제출을 저장하지 못했습니다.");
+  return {
+    id: inserted.id,
+    problemSlug: problem.slug,
+    problemTitle: problem.title,
+    userName: user.name,
+    verdict: inserted.verdict,
+    passed: inserted.passed,
+    total: inserted.total,
+    durationMs: inserted.durationMs,
+    createdAt: inserted.createdAt.toISOString(),
+    attemptId: inserted.attemptId,
+  };
+}
+
+const submissionColumns = {
+  id: submissions.id,
+  problemSlug: problems.slug,
+  problemTitle: problems.title,
+  userName: users.name,
+  verdict: submissions.verdict,
+  passed: submissions.passed,
+  total: submissions.total,
+  durationMs: submissions.durationMs,
+  createdAt: submissions.createdAt,
+  attemptId: submissions.attemptId,
+  code: submissions.code,
+};
+
+export async function querySubmissions(
+  db: Db,
+  where: SQL | undefined,
+  limit: number,
+): Promise<SubmissionDetail[]> {
+  const rows = await db
+    .select(submissionColumns)
+    .from(submissions)
+    .innerJoin(problems, eq(submissions.problemId, problems.id))
+    .innerJoin(users, eq(submissions.userId, users.id))
+    .where(where)
+    .orderBy(desc(submissions.createdAt))
+    .limit(limit);
+  return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+}
+
+const withoutCode = ({ code: _code, ...rest }: SubmissionDetail): Submission => rest;
+
+export async function listMySubmissions(
+  db: Db,
+  actor: SessionUser | null,
+  problemSlug?: string,
+): Promise<Submission[]> {
+  const user = requireActor(actor);
+  const filters = [eq(submissions.userId, user.id)];
+  if (problemSlug) filters.push(eq(problems.slug, problemSlug));
+  return (await querySubmissions(db, and(...filters), 50)).map(withoutCode);
+}
+
+/** 코드까지 본다: 본인, 운영자, 그 응시가 속한 코딩 테스트의 회사 */
+export async function getSubmission(
+  db: Db,
+  actor: SessionUser | null,
+  id: string,
+): Promise<SubmissionDetail> {
+  const user = requireActor(actor);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError("NOT_FOUND", "제출을 찾지 못했습니다.");
+  const [row] = await db
+    .select({ userId: submissions.userId, companyId: assessments.companyId })
+    .from(submissions)
+    .leftJoin(attempts, eq(submissions.attemptId, attempts.id))
+    .leftJoin(assessments, eq(attempts.assessmentId, assessments.id))
+    .where(eq(submissions.id, id))
+    .limit(1);
+  const allowed =
+    row &&
+    (row.userId === user.id ||
+      user.role === "admin" ||
+      (user.role === "company" && row.companyId === user.companyId));
+  if (!allowed) throw new AppError("NOT_FOUND", "제출을 찾지 못했습니다.");
+  const [detail] = await querySubmissions(db, eq(submissions.id, id), 1);
+  if (!detail) throw new AppError("NOT_FOUND", "제출을 찾지 못했습니다.");
+  return detail;
+}
+
+export async function getLearnerStats(db: Db, actor: SessionUser | null): Promise<LearnerStats> {
+  const user = requireActor(actor);
+  const published = await db
+    .select({ id: problems.id, level: problems.level })
+    .from(problems)
+    .where(eq(problems.published, true));
+  const rows = await db
+    .select({
+      problemId: submissions.problemId,
+      solved: sql<boolean>`bool_or(${submissions.verdict} = 'accepted')`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(submissions)
+    .where(eq(submissions.userId, user.id))
+    .groupBy(submissions.problemId);
+  const solvedIds = new Set(rows.filter((r) => r.solved).map((r) => r.problemId));
+  const levels = [1, 2, 3];
+  return {
+    solved: solvedIds.size,
+    attempted: rows.length,
+    submissions: rows.reduce((sum, r) => sum + Number(r.count), 0),
+    totalProblems: published.length,
+    byLevel: levels.map((level) => ({
+      level,
+      total: published.filter((p) => p.level === level).length,
+      solved: published.filter((p) => p.level === level && solvedIds.has(p.id)).length,
+    })),
+  };
+}
+
+export async function getNote(db: Db, actor: SessionUser | null, slug: string): Promise<Note> {
+  const user = requireActor(actor);
+  const problem = await findProblemRow(db, slug);
+  const [row] = await db
+    .select()
+    .from(notes)
+    .where(and(eq(notes.userId, user.id), eq(notes.problemId, problem.id)))
+    .limit(1);
+  return row
+    ? { body: row.body, updatedAt: row.updatedAt.toISOString() }
+    : { body: { type: "doc", content: [{ type: "paragraph" }] }, updatedAt: null };
+}
+
+export async function saveNote(
+  db: Db,
+  actor: SessionUser | null,
+  slug: string,
+  body: unknown,
+): Promise<Note> {
+  const user = requireActor(actor);
+  const parsed = validate(richDocSchema, body);
+  if (plainText(parsed).length > NOTE_TEXT_LIMIT) {
+    throw new AppError(
+      "VALIDATION",
+      `노트는 ${NOTE_TEXT_LIMIT.toLocaleString("ko-KR")}자까지 저장할 수 있습니다.`,
+    );
+  }
+  const problem = await findProblemRow(db, slug);
+  const now = new Date();
+  await db
+    .insert(notes)
+    .values({ userId: user.id, problemId: problem.id, body: parsed, updatedAt: now })
+    .onConflictDoUpdate({
+      target: [notes.userId, notes.problemId],
+      set: { body: parsed, updatedAt: now },
+    });
+  return { body: parsed, updatedAt: now.toISOString() };
+}
