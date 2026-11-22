@@ -1,6 +1,6 @@
 {
   "name": "unravel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스",
   "packageManager": "yarn@4.19.0",
@@ -24,10 +24,12 @@
     "build-storybook": "yarn workspace @unravel/ui build-storybook",
     "db:generate": "yarn workspace @unravel/core db:generate",
     "db:migrate": "yarn workspace @unravel/core db:migrate",
-    "check": "yarn lint && yarn typecheck && yarn test"
+    "check": "yarn lint && yarn typecheck && yarn test",
+    "brand": "node scripts/render-brand.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
+    "@playwright/test": "^1.65.1",
     "postcss": "^8",
     "stylelint": "^18.1.0",
     "stylelint-config-standard-scss": "^18.0.0",

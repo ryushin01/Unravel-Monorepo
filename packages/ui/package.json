@@ -1,6 +1,6 @@
 {
   "name": "@unravel/ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "sideEffects": [
@@ -11,7 +11,7 @@
     "./editor": "./src/editor.ts",
     "./styles/global.scss": "./src/styles/global.scss",
     "./styles/tokens": "./src/styles/_tokens.scss",
-    "./brand/favicon.svg": "./src/brand/favicon.svg"
+    "./brand/logo.svg": "./src/brand/logo.svg"
   },
   "scripts": {
     "typecheck": "tsc7 --noEmit",

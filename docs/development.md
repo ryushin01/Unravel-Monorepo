@@ -11,7 +11,7 @@ packages/
   core/    Drizzle 스키마·마이그레이션·서비스·인증·시드·게이트웨이
   domain/  zod 스키마·타입(서식 문서, 채점 규칙, 문제, 제출, 코딩 테스트)
   judge/   채점 워커(createJudgeCore·installJudgeWorker)와 실행기(runCases)
-  ui/      디자인 토큰·컴포넌트·글꼴·IEUM 아이콘, Storybook
+  ui/      디자인 토큰·컴포넌트·글꼴·로고(src/brand/logo.svg), Storybook
   config/  tsconfig, tsc7, 보안 헤더
 ```
 
