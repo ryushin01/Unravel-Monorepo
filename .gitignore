@@ -1,0 +1,38 @@
+# 의존성
+node_modules/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# 빌드 결과
+.next/
+out/
+dist/
+build/
+storybook-static/
+apps/*/public/storybook/
+*.tsbuildinfo
+next-env.d.ts
+
+# 테스트
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# 환경 변수(예시 파일만 커밋)
+.env*
+!.env.example
+
+# 기타
+.DS_Store
+*.pem
+.vercel
+.turbo/
+.idea/
+.data/
+*.log
