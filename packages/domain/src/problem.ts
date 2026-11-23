@@ -25,6 +25,8 @@ export const problemSummarySchema = z.object({
   published: z.boolean(),
   acceptedCount: z.number().int(),
   submissionCount: z.number().int(),
+  /** 마지막으로 고친 때(ISO). 피드·사이트맵의 갱신 시각으로 쓴다. */
+  updatedAt: z.string(),
 });
 
 export type ProblemSummary = z.infer<typeof problemSummarySchema>;
@@ -44,7 +46,6 @@ export type ProblemDetail = z.infer<typeof problemDetailSchema>;
 export const problemFullSchema = problemDetailSchema.extend({
   hiddenTests: z.array(testCaseSchema),
   referenceSolution: z.string(),
-  updatedAt: z.string(),
 });
 
 export type ProblemFull = z.infer<typeof problemFullSchema>;

@@ -1,1 +1,1 @@
-export { LandingPage } from "./ui/landing-page";
+export { LandingPage, landingMetadata } from "./ui/landing-page";

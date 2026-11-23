@@ -42,6 +42,14 @@ packages/
 2. `yarn workspace @unravel/core test`: 입력 규칙, 참고 풀이와 해설 코드가 모든 테스트를 통과하는지, 시작 코드가 정답이 아닌지 확인합니다.
 3. 문제는 직접 만든 원본만 씁니다.
 
+## 검색·피드·구조화 데이터
+
+- 코드는 유저 웹 `apps/web/src/_app/seo/`(사이트맵·robots·피드)와 `shared/lib`(`feed.ts` RSS 빌더, `structured-data.ts` JSON-LD·정식 주소)에 있고, `src/app/{sitemap.ts,robots.ts,feed.xml/route.ts}`는 다시 내보내기만 합니다. 문제 데이터는 `getCatalog()`(`use cache`)를 그대로 써서 피드·사이트맵도 같은 캐시를 탑니다(Cache Components에서 GET 핸들러는 캐시된 값만 쓰면 빌드 때 만들어집니다).
+- 피드 항목: 공개된 문제(제목·한 줄 소개·난이도·태그, 날짜는 `updatedAt`)와 CHANGELOG의 릴리스. 해설·풀이·숨은 테스트는 담지 않습니다(`seo.spec.ts`가 확인).
+- CHANGELOG는 서버리스 번들에 없으므로 `yarn workspace @unravel/web releases`가 `apps/web/src/entities/release/model/releases.generated.ts`를 만듭니다. CHANGELOG를 고쳤다면 다시 만들어 함께 커밋하세요(`parse-changelog.test.ts`가 둘이 같은지 확인합니다).
+- 새 공개 화면을 더하면 `buildSitemap`에 넣을지, 로그인이 필요하면 `robots.ts`의 `DISALLOWED_PATHS`에 넣을지 정합니다. 페이지가 `alternates`를 정하면 부모의 피드 링크를 덮으므로 `pageAlternates(경로)`를 씁니다.
+- 해설 단계의 흐름은 `@unravel/domain`의 제너레이터(`stepReveal`, 감싼 `createStepRevealer`)가 정하고 `StepReveal`이 그립니다.
+
 ## E2E
 
 - `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기)을 돌립니다.

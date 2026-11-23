@@ -8,8 +8,8 @@ import { Suspense } from "react";
 import { getProblemMeta } from "@/entities/problem/index.server";
 import { SolveWorkspace } from "@/features/solve";
 import { api, getSession, sessionToken } from "@/shared/api/index.server";
-import { percent } from "@/shared/lib";
-import { Loading } from "@/shared/ui";
+import { breadcrumbJsonLd, learningResourceJsonLd, pageAlternates, percent } from "@/shared/lib";
+import { JsonLd, Loading } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import { NoteEditor } from "./note-editor";
 import styles from "./problem.module.scss";
@@ -32,7 +32,13 @@ async function loadProblem(slug: string) {
 export async function problemMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const meta = await getProblemMeta(slug);
-  return meta ? { title: meta.title, description: meta.summary } : { title: "문제" };
+  return meta
+    ? {
+        title: meta.title,
+        description: meta.summary,
+        alternates: pageAlternates(`/problems/${slug}`),
+      }
+    : { title: "문제" };
 }
 
 async function ProblemBody({ params }: { params: Params }) {
@@ -41,8 +47,27 @@ async function ProblemBody({ params }: { params: Params }) {
   const isLearner = user?.role === "learner";
   const note = isLearner ? await api().getNote(await sessionToken(), slug) : null;
 
+  const path = `/problems/${problem.slug}`;
+
   return (
     <div className={styles.layout}>
+      <JsonLd
+        data={learningResourceJsonLd({
+          name: problem.title,
+          description: problem.summary,
+          path,
+          level: problem.level,
+          tags: problem.tags,
+          dateModified: problem.updatedAt,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Unravel", path: "/" },
+          { name: "문제", path: "/problems" },
+          { name: problem.title, path },
+        ])}
+      />
       <article className={styles.problem} aria-labelledby="problem-title">
         <header className={styles.header}>
           <p className={styles.kicker}>KNOT · {problem.slug.toUpperCase()}</p>

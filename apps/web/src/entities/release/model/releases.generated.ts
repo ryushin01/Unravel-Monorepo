@@ -1,0 +1,35 @@
+// 자동 생성 파일: yarn workspace @unravel/web releases가 CHANGELOG.md에서 만든다. 손으로 고치지 않는다.
+import type { Release } from "../lib/parse-changelog";
+
+export const releases: Release[] = [
+  {
+    version: "1.2.0",
+    date: "2026-11-23",
+    summary:
+      "추가: RSS 2.0 피드 /feed.xml: 공개된 문제(제목·한 줄 소개·난이도·태그)와 CHANGELOG의 릴리스 소식을 최신순 50건까지 냅니다. sitemap.xml(첫 화면·문제 목록·공개 문제 상세, lastmod는 문제 수정 시각)과 robots.txt(API·채점 워커·Storybook 미리보기·로그인·응시·기업 화면 제외, 사이트맵 주소 안내). / 바뀜: ProblemSummary에 updatedAt(ISO)을 더했습니다(백오피스 전체 문제의 updatedAt은 그대로).",
+  },
+  {
+    version: "1.1.1",
+    date: "2026-11-23",
+    summary:
+      "수정: 공개 데모의 백오피스에서 운영자로 둘러보기를 눌러도 로그인 화면에 머물던 문제. 운영 Storybook(/storybook/index.html)에서 사이드바만 뜨고 미리보기가 계속 로딩되던 문제. / 추가: 테스트: 따로 시드한 두 메모리 DB의 id가 같은지·한쪽 토큰을 다른 쪽이 알아보는지(seed-ids.test.ts), 한 서버의 로그인 세션이 따로 시드한 다른 서버에서 통하는지(웹·백오피스 E2E), Storybook 헤더와 미리보기 iframe…",
+  },
+  {
+    version: "1.1.0",
+    date: "2026-11-22",
+    summary:
+      "바뀜: 첫 화면을 Event Horizon 레퍼런스에 더 가깝게 다시 만듦. 토큰에 $amber, $title-pink, $hud-blue, $hud-label 추가 / 추가: 모서리 꺾쇠 장식 4개, 하단 진행 막대(#ffb347 → #592187, 장 눈금), 필름 입자 잡티, 스크롤 안내 문구 Storybook HorizonScene: TimeDilation 이야기 추가",
+  },
+  {
+    version: "1.0.1",
+    date: "2026-11-22",
+    summary:
+      "바뀜: 로고를 IEUM 무한대 아이콘에서 사용 허락을 받은 쉐브론 로고(thelastreviews)로 바꿈. 파비콘·앱 아이콘: 두 앱에 favicon.ico(16·32·48), icon.png(512), apple-icon.png(180). / 추가: OG·Twitter 이미지(1200×630, 로고 + UNRAVEL + 한 줄 소개, 강착 원반·광자 고리 톤)와 대체 텍스트, 두 앱의 metadataBase(운영 주소)와 Open Graph·Twitter 카드 메타데이터 / 제거: IEUM 아이콘(favicon.svg, icon.svg)과 Fluent Emoji 라이선스 사본(더 쓰지 않음)",
+  },
+  {
+    version: "1.0.0",
+    date: "2026-11-22",
+    summary:
+      "추가: 모노레포: Yarn 4.19 workspaces + Turborepo, 앱 3개(유저 웹·백오피스 Next.js 16.4, NestJS 12 API)와 패키지 5개(core·domain·judge·ui·config) 문제 12개와 작성 중 1개: 모두 직접 만든 원본, 문제마다 4~5단계 텍스트 해설·예시·숨은 테스트·참고 풀이(단위 테스트가 기대값을 참고 풀이·해설 코드로 다시 확인)",
+  },
+];

@@ -41,6 +41,25 @@ describe("StepReveal", () => {
     await user.click(screen.getByRole("button", { name: "처음부터 다시" }));
     expect(screen.queryByText("첫 단계")).not.toBeInTheDocument();
   });
+
+  it("이전에 본 만큼 이어서 펼치고, 전체보다 크면 전체까지만 펼친다", () => {
+    const { unmount } = render(<StepReveal steps={steps} initialRevealed={1} />);
+    expect(screen.getByText("첫 단계")).toBeVisible();
+    expect(screen.queryByText("둘째 단계")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2단계 보기 · 코드" })).toBeVisible();
+    unmount();
+
+    render(<StepReveal steps={steps} initialRevealed={9} />);
+    expect(screen.getByText("둘째 단계")).toBeVisible();
+    expect(screen.getByText("모든 단계를 펼쳤습니다.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /단계 보기/ })).not.toBeInTheDocument();
+  });
+
+  it("해설이 없으면 펼칠 단계가 없다는 안내만 보인다", () => {
+    render(<StepReveal steps={[]} />);
+    expect(screen.getByText("모든 단계를 펼쳤습니다.")).toBeVisible();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
 });
 
 function ControlledEditor() {

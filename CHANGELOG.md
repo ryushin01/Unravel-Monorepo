@@ -2,6 +2,22 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.2.0] - 2026-11-23
+
+### 추가
+
+- RSS 2.0 피드 `/feed.xml`: 공개된 문제(제목·한 줄 소개·난이도·태그)와 CHANGELOG의 릴리스 소식을 최신순 50건까지 냅니다. 해설·참고 풀이·숨은 테스트는 싣지 않고, `lastBuildDate`와 항목 날짜는 요청마다 바뀌지 않는 값입니다. 모든 페이지 `<head>`에 피드 자동 발견 링크(`alternates.types`)를 넣었습니다.
+- `sitemap.xml`(첫 화면·문제 목록·공개 문제 상세, `lastmod`는 문제 수정 시각)과 `robots.txt`(API·채점 워커·Storybook 미리보기·로그인·응시·기업 화면 제외, 사이트맵 주소 안내). 백오피스는 `robots.txt`로 모두 막고 페이지 메타의 `noindex`도 확인합니다.
+- 구조화 데이터(JSON-LD): 첫 화면 `WebSite`, 문제 상세 `LearningResource`와 `BreadcrumbList`. Google이 Course 정보 리치 결과를 중단해 Course 마크업은 쓰지 않습니다. 직렬화에서 `<`와 줄 구분 문자를 이스케이프합니다.
+- 문제·첫 화면·문제 목록의 정식 주소(canonical). 검색 조건이 붙은 문제 목록 주소도 `/problems` 하나로 모읍니다.
+- 해설 단계 제너레이터 `stepReveal`·`createStepRevealer`(`@unravel/domain`): 단계를 한 단계씩 펼치는 흐름을 `yield`로 표현하고, 처음 펼친 수 보정·처음부터 다시·넘침 방지를 한곳에서 정합니다. `StepReveal`(`@unravel/ui`)은 이 상태를 그리기만 합니다.
+- 릴리스 목록 생성기: `yarn workspace @unravel/web releases`가 `CHANGELOG.md`를 읽어 `releases.generated.ts`를 만듭니다(배포 번들에는 저장소 루트의 CHANGELOG.md가 없으므로). 테스트가 CHANGELOG와 생성 파일이 같은지 확인하므로 CHANGELOG를 고치면 다시 만들어 함께 커밋합니다.
+- 테스트: 피드 XML(필수 요소·이스케이프·정렬·제어 문자), 사이트맵·robots, 구조화 데이터, CHANGELOG 읽기, 해설 제너레이터와 `StepReveal`(이어서 펼치기·단계 없음), 시드 문제 수정 시각, 피드·사이트맵·robots·JSON-LD·백오피스 `noindex`의 E2E(`seo.spec.ts`).
+
+### 바뀜
+
+- `ProblemSummary`에 `updatedAt`(ISO)을 더했습니다(백오피스 전체 문제의 `updatedAt`은 그대로). 공개 데모 시드의 문제 수정 시각은 시드한 시각이 아니라 고정 날짜(2026-11-01부터 하루씩)입니다. 서버리스 인스턴스마다 따로 시드해도 피드의 `pubDate`와 사이트맵의 `lastmod`가 같습니다.
+
 ## [1.1.1] - 2026-11-23
 
 ### 수정

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Step } from "@unravel/domain";
+import { createStepRevealer, type RevealState, type Step } from "@unravel/domain";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "./button";
 import { RichTextView } from "./rich-text";
@@ -17,6 +17,8 @@ export type StepRevealProps = {
 /**
  * 단계별 텍스트 해설. 한 단계씩 펼치고, 새로 펼친 단계 제목으로 초점을 옮긴다.
  * 이미 펼친 단계는 접히지 않는다(되돌리기는 '처음부터 다시').
+ * 펼치는 흐름은 `@unravel/domain`의 제너레이터(`stepReveal`)가 정하고, 이 컴포넌트는 그 상태를 그린다.
+ * `steps`가 바뀌면 `key`를 바꿔 새로 시작한다.
  */
 export function StepReveal({
   steps,
@@ -24,7 +26,9 @@ export function StepReveal({
   onRevealChange,
   headingLevel = 3,
 }: StepRevealProps) {
-  const [revealed, setRevealed] = useState(Math.min(initialRevealed, steps.length));
+  const [revealer] = useState(() => createStepRevealer(steps, initialRevealed));
+  const [view, setView] = useState(() => revealer.state);
+  const { revealed, visible, next } = view;
   const [moveFocus, setMoveFocus] = useState(false);
   const lastHeading = useRef<HTMLHeadingElement>(null);
   const Heading = headingLevel === 3 ? "h3" : "h4";
@@ -36,13 +40,11 @@ export function StepReveal({
     }
   }, [moveFocus]);
 
-  const update = (count: number) => {
-    setRevealed(count);
-    onRevealChange?.(count);
-    setMoveFocus(count > 0);
+  const update = (state: RevealState) => {
+    setView(state);
+    onRevealChange?.(state.revealed);
+    setMoveFocus(state.revealed > 0);
   };
-
-  const next = steps[revealed];
 
   return (
     <div className={styles.root}>
@@ -64,7 +66,7 @@ export function StepReveal({
       ) : null}
 
       <div className={styles.steps}>
-        {steps.slice(0, revealed).map((step, index) => (
+        {visible.map((step, index) => (
           <article key={step.title} className={styles.step}>
             <Heading
               ref={index === revealed - 1 ? lastHeading : undefined}
@@ -81,14 +83,14 @@ export function StepReveal({
 
       <div className={styles.actions}>
         {next ? (
-          <Button variant="primary" onClick={() => update(revealed + 1)}>
+          <Button variant="primary" onClick={() => update(revealer.advance())}>
             {revealed + 1}단계 보기 · {next.title}
           </Button>
         ) : (
           <p className={styles.done}>모든 단계를 펼쳤습니다.</p>
         )}
         {revealed > 0 ? (
-          <Button variant="quiet" onClick={() => update(0)}>
+          <Button variant="quiet" onClick={() => update(revealer.reset())}>
             처음부터 다시
           </Button>
         ) : null}

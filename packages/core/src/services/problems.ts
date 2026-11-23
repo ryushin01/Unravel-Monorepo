@@ -52,6 +52,7 @@ export function toSummary(
     published: row.published,
     acceptedCount: count?.accepted ?? 0,
     submissionCount: count?.total ?? 0,
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
@@ -77,7 +78,6 @@ export function toFull(
     ...toDetail(row, counts),
     hiddenTests: row.hiddenTests,
     referenceSolution: row.referenceSolution,
-    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
