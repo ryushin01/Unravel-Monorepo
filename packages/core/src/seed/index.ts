@@ -11,6 +11,7 @@ import {
   submissions,
   users,
 } from "../db/schema";
+import { seedId } from "./ids";
 import { draftProblem, seedProblems } from "./problems";
 
 export { draftProblem, seedProblems } from "./problems";
@@ -43,17 +44,46 @@ function passedResults(total: number, passed: number): CaseResult[] {
 export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
   const passwordHash = await hashPassword(SEED_PASSWORD);
 
-  const [company] = await db.insert(companies).values({ name: "별빛랩" }).returning();
+  const [company] = await db
+    .insert(companies)
+    .values({ id: seedId("company:별빛랩"), name: "별빛랩" })
+    .returning();
   if (!company) throw new Error("시드: 회사를 만들지 못했습니다.");
 
   const userRows = await db
     .insert(users)
     .values([
-      { ...seedAccounts.learner, role: "learner", passwordHash },
-      { ...seedAccounts.learner2, role: "learner", passwordHash },
-      { ...seedAccounts.learner3, role: "learner", passwordHash },
-      { ...seedAccounts.company, role: "company", companyId: company.id, passwordHash },
-      { ...seedAccounts.admin, role: "admin", passwordHash },
+      {
+        id: seedId(`user:${seedAccounts.learner.email}`),
+        ...seedAccounts.learner,
+        role: "learner",
+        passwordHash,
+      },
+      {
+        id: seedId(`user:${seedAccounts.learner2.email}`),
+        ...seedAccounts.learner2,
+        role: "learner",
+        passwordHash,
+      },
+      {
+        id: seedId(`user:${seedAccounts.learner3.email}`),
+        ...seedAccounts.learner3,
+        role: "learner",
+        passwordHash,
+      },
+      {
+        id: seedId(`user:${seedAccounts.company.email}`),
+        ...seedAccounts.company,
+        role: "company",
+        companyId: company.id,
+        passwordHash,
+      },
+      {
+        id: seedId(`user:${seedAccounts.admin.email}`),
+        ...seedAccounts.admin,
+        role: "admin",
+        passwordHash,
+      },
     ])
     .returning();
   const byEmail = new Map(userRows.map((u) => [u.email, u]));
@@ -65,8 +95,12 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
   const problemRows = await db
     .insert(problems)
     .values([
-      ...seedProblems.map((problem) => ({ ...problem, published: true })),
-      { ...draftProblem, published: false },
+      ...seedProblems.map((problem) => ({
+        id: seedId(`problem:${problem.slug}`),
+        ...problem,
+        published: true,
+      })),
+      { id: seedId(`problem:${draftProblem.slug}`), ...draftProblem, published: false },
     ])
     .returning();
   const bySlug = new Map(problemRows.map((row) => [row.slug, row]));
@@ -148,6 +182,7 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
     .insert(assessments)
     .values([
       {
+        id: seedId(`assessment:${DEMO_INVITE_CODE}`),
         companyId: company.id,
         title: "2027 상반기 프론트엔드 신입 코딩 테스트",
         description:
@@ -158,6 +193,7 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
         createdAt: new Date(now.getTime() - 4 * DAY),
       },
       {
+        id: seedId("assessment:STAR26"),
         companyId: company.id,
         title: "2026 하반기 인턴 사전 과제",
         description: "문제 2개, 40분.",
@@ -190,12 +226,14 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
     .insert(attempts)
     .values([
       {
+        id: seedId(`attempt:${DEMO_INVITE_CODE}:${seedAccounts.learner2.email}`),
         assessmentId: openTest.id,
         userId: learner2.id,
         startedAt: new Date(now.getTime() - 2 * DAY),
         finishedAt: new Date(now.getTime() - 2 * DAY + 48 * 60_000),
       },
       {
+        id: seedId(`attempt:${DEMO_INVITE_CODE}:${seedAccounts.learner3.email}`),
         assessmentId: openTest.id,
         userId: learner3.id,
         startedAt: new Date(now.getTime() - DAY),

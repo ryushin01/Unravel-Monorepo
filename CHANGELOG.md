@@ -2,6 +2,17 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.1.1] - 2026-11-23
+
+### 수정
+
+- 공개 데모의 백오피스에서 **운영자로 둘러보기**를 눌러도 로그인 화면에 머물던 문제. 서버리스 인스턴스마다 메모리 DB를 따로 시드하는데 시드 행의 id가 무작위여서, 한 인스턴스가 낸 로그인 토큰을 다른 인스턴스가 알아보지 못했다(토큰 서명 키는 같아 검증은 통과하지만 사용자를 찾지 못함). 회사·사용자·문제·코딩 테스트·응시 id를 이름에서 만든 고정 값(`seedId`)으로 바꿔 어느 인스턴스에서나 같은 id를 갖게 함. 같은 이유로 유저 웹의 기업 담당자·학습자 세션과 `/company/<id>` 주소도 인스턴스가 바뀌어도 유지된다
+- 운영 Storybook(`/storybook/index.html`)에서 사이드바만 뜨고 미리보기가 계속 로딩되던 문제. 모든 경로에 붙던 `frame-ancestors 'none'`·`X-Frame-Options: DENY`가 같은 출처 미리보기 iframe(`iframe.html`)까지 막았다. `/storybook/*`에만 `frame-ancestors 'self'`·`X-Frame-Options: SAMEORIGIN`을 주고, 다른 경로와 다른 출처의 삽입은 그대로 막음
+
+### 추가
+
+- 테스트: 따로 시드한 두 메모리 DB의 id가 같은지·한쪽 토큰을 다른 쪽이 알아보는지(`seed-ids.test.ts`), 한 서버의 로그인 세션이 따로 시드한 다른 서버에서 통하는지(웹·백오피스 E2E), Storybook 헤더와 미리보기 iframe 표시(E2E). E2E의 axe 검사는 쪽 제목이 들어온 뒤에 돌도록 바꿔, 부하가 큰 실행에서 `document-title`이 흔들리던 것을 막음
+
 ## [1.1.0] - 2026-11-22
 
 ### 바뀜

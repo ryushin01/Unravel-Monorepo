@@ -54,4 +54,14 @@ test.describe("백오피스", () => {
     await page.getByRole("button", { name: "브라우저에서 다시 채점" }).first().click();
     await expect(page.getByText(/다시 채점: 정답/)).toBeVisible();
   });
+
+  test("한 서버에서 받은 로그인 세션이 다른 서버(따로 시드한 메모리 DB)에서도 통한다", async ({
+    page,
+  }) => {
+    // 서버리스 데모는 인스턴스마다 메모리 DB를 따로 시드한다. 3413은 3411과 따로 시드한 서버이고, 쿠키는 포트와 무관하게 간다.
+    await adminLogin(page);
+    await page.goto("http://localhost:3413/");
+    await expect(page).not.toHaveURL(/\/login/);
+    await expect(page.getByRole("heading", { level: 1, name: "대시보드" })).toBeVisible();
+  });
 });
