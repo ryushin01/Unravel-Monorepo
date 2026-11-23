@@ -1,12 +1,17 @@
 import { buttonClass } from "@unravel/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getCatalog } from "@/entities/problem/index.server";
 import { DemoEntry } from "@/features/auth";
-import { adminUrl, isDemo } from "@/shared/config";
+import { absoluteUrl, adminUrl, isDemo, siteDescription, siteName } from "@/shared/config";
+import { pageAlternates, websiteJsonLd } from "@/shared/lib";
+import { JsonLd } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import { HorizonJourney } from "./horizon-journey";
 import styles from "./landing.module.scss";
+
+export const landingMetadata: Metadata = { alternates: pageAlternates("/") };
 
 export async function LandingPage() {
   const problems = await getCatalog();
@@ -31,6 +36,13 @@ export async function LandingPage() {
 
   return (
     <>
+      <JsonLd
+        data={websiteJsonLd({
+          name: siteName,
+          url: absoluteUrl("/"),
+          description: siteDescription,
+        })}
+      />
       <div className={styles.notice}>
         <Suspense>
           <DataNotice />

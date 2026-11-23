@@ -3,29 +3,34 @@ import { DemoBanner } from "@unravel/ui";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { ResetDemoButton } from "@/features/demo-reset";
-import { isDemo } from "@/shared/config";
+import {
+  feedPath,
+  feedTitle,
+  isDemo,
+  siteDescription,
+  siteName,
+  siteTitle,
+  siteUrl,
+} from "@/shared/config";
 import { SiteFooter } from "@/widgets/site-footer";
 import { SiteHeader } from "@/widgets/site-header";
 import { Providers } from "../query/query-provider";
 import styles from "./root.module.scss";
 
-/** 운영 주소. OG 이미지 같은 절대 주소의 기준이 된다(배포 환경 변수가 없으면 공개 데모 주소). */
-const siteUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "https://unravel-web-ryushin01.vercel.app";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   openGraph: {
     type: "website",
-    siteName: "Unravel",
+    siteName,
     locale: "ko_KR",
-    title: "Unravel — 엉킨 문제를 한 단계씩",
-    description:
-      "알고리즘 문제를 브라우저에서 풀고, 단계별 텍스트 해설로 한 가닥씩 풀어내는 학습·코딩 테스트 서비스",
+    title: siteTitle,
+    description: siteDescription,
   },
   twitter: { card: "summary_large_image" },
-  title: { default: "Unravel — 엉킨 문제를 한 단계씩", template: "%s · Unravel" },
-  description:
-    "알고리즘 문제를 브라우저에서 풀고, 단계별 텍스트 해설로 한 가닥씩 풀어내는 학습·코딩 테스트 서비스",
+  title: { default: siteTitle, template: "%s · Unravel" },
+  description: siteDescription,
+  // 페이지가 alternates를 따로 정하면 이 값을 덮어쓰므로, 그런 페이지는 pageAlternates()로 같은 피드 링크를 넣는다.
+  alternates: { types: { "application/rss+xml": [{ url: feedPath, title: feedTitle }] } },
 };
 
 export const viewport: Viewport = { themeColor: "#050303", colorScheme: "dark" };

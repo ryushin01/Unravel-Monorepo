@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-![version](https://img.shields.io/badge/version-1.1.1-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+![version](https://img.shields.io/badge/version-1.2.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -14,6 +14,7 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 | 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.vercel.app/login                | **기업 담당자로 둘러보기**                                 |
 | 백오피스 · 운영자     | https://unravel-admin-ryushin01.vercel.app/login              | **운영자로 둘러보기**                                      |
 | Storybook             | https://unravel-web-ryushin01.vercel.app/storybook/index.html | 바로 열림                                                  |
+| RSS 피드              | https://unravel-web-ryushin01.vercel.app/feed.xml             | 구독 앱에 주소를 넣기(새 문제·릴리스 소식)                 |
 
 - 데모 데이터는 서버 메모리(PGlite)에 시드로 들어 있습니다. 바꾼 내용은 서버가 다시 시작되거나 화면 위 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다. 유저 웹과 백오피스는 데이터를 따로 둡니다(같은 시드에서 시작).
 - 지원자로 응시해 보려면 학습자로 둘러보기 → **코딩 테스트 응시** → 초대 코드 `BYEOL1`.
@@ -26,6 +27,7 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 - 기업: 코딩 테스트 만들기(문제 1~5개, 10~240분), 초대 코드, 지원자별 점수와 제출 코드, **브라우저에서 다시 채점**으로 기록 확인, 마감·다시 열기
 - 지원자: 초대 코드로 응시, 남은 시간(10·5·1분 알림), 문제 탭, 문제별 최고 결과로 점수, 응시 마치기(응시 중에는 해설 숨김)
 - 백오피스: 대시보드(14일 제출 그래프와 표), 문제·해설 편집(Tiptap, 테스트 JSON, 참고 풀이로 테스트 검증, 공개 전환), 사용자, 제출 기록과 다시 채점
+- 소식·검색: RSS 2.0 피드(`/feed.xml`: 공개된 문제와 릴리스 소식, 해설·풀이는 싣지 않음), `sitemap.xml`·`robots.txt`, 문제 상세의 구조화 데이터(JSON-LD)와 정식 주소(canonical). 백오피스는 검색에서 제외합니다.
 - 오프라인: 네트워크 없이도 모든 화면이 뜨고 채점됩니다(아래 '오프라인 동작')
 
 ### 안 되는 것(데모의 한계)

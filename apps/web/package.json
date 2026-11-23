@@ -1,6 +1,6 @@
 {
   "name": "@unravel/web",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "lint:fsd": "steiger ./src",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:e2e": "playwright test",
-    "test:e2e:offline": "playwright test --project=offline"
+    "test:e2e:offline": "playwright test --project=offline",
+    "releases": "node scripts/generate-releases.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",

@@ -5,11 +5,15 @@ import { Suspense } from "react";
 import { ProblemTable } from "@/entities/problem";
 import { getCatalog } from "@/entities/problem/index.server";
 import { api, sessionToken } from "@/shared/api/index.server";
+import { pageAlternates } from "@/shared/lib";
 import { Container, Loading, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./problems.module.scss";
 
-export const problemsMetadata: Metadata = { title: "문제" };
+export const problemsMetadata: Metadata = {
+  title: "문제",
+  alternates: pageAlternates("/problems"),
+};
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
