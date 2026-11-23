@@ -1,4 +1,9 @@
-import { PAGE_HEADER_SOURCE, securityHeaders } from "@unravel/config/security-headers";
+import {
+  STORYBOOK_HEADER_SOURCE,
+  securityHeaders,
+  storybookHeaders,
+  WEB_PAGE_HEADER_SOURCE,
+} from "@unravel/config/security-headers";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -12,7 +17,10 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@unravel/ui", "@unravel/domain", "@unravel/judge", "@unravel/core"],
   // PGlite는 자기 WASM·데이터 파일을 패키지 폴더에서 읽으므로 번들하지 않고 Node가 직접 불러오게 한다.
   serverExternalPackages: ["@electric-sql/pglite"],
-  headers: async () => [{ source: PAGE_HEADER_SOURCE, headers: securityHeaders() }],
+  headers: async () => [
+    { source: WEB_PAGE_HEADER_SOURCE, headers: securityHeaders() },
+    { source: STORYBOOK_HEADER_SOURCE, headers: storybookHeaders() },
+  ],
 };
 
 export default nextConfig;

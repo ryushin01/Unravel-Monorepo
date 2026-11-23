@@ -22,3 +22,25 @@ test("모든 스토리가 그려지고 접근성 위반이 없다", async ({ pag
     });
   }
 });
+
+test("Storybook 사이드바가 같은 출처 미리보기를 iframe으로 띄운다", async ({ page, request }) => {
+  // 이 경로에서만 같은 출처 프레임을 허용하고, 다른 화면은 어디에도 끼워 넣지 못하게 둔다.
+  const manager = await request.get("/storybook/index.html");
+  expect(manager.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect(manager.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+  const preview = await request.get("/storybook/iframe.html");
+  expect(preview.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+  const home = await request.get("/problems");
+  expect(home.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(home.headers()["x-frame-options"]).toBe("DENY");
+
+  const blocked: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("frame-ancestors")) blocked.push(message.text());
+  });
+  await page.goto("/storybook/index.html");
+  await expect(
+    page.frameLocator("#storybook-preview-iframe").locator("#storybook-root > *").first(),
+  ).toBeAttached({ timeout: 20_000 });
+  expect(blocked).toEqual([]);
+});

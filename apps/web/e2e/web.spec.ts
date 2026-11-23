@@ -165,3 +165,13 @@ test.describe("기업 코딩 테스트", () => {
     await expect(companyPage.getByText(/기록과 같습니다/)).toBeVisible();
   });
 });
+
+test("한 서버에서 받은 로그인 세션이 다른 서버(따로 시드한 메모리 DB)에서도 통한다", async ({
+  page,
+}) => {
+  // 서버리스 데모는 인스턴스마다 메모리 DB를 따로 시드한다. 3412는 3410과 따로 시드한 서버이고, 쿠키는 포트와 무관하게 간다.
+  await demoLogin(page, "기업 담당자");
+  await page.goto("http://localhost:3412/company");
+  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
