@@ -2,6 +2,31 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.5.0] - 2026-11-27
+
+### 추가
+
+- 문제 설명·단계별 해설·모범 답안 해설을 마크다운으로 쓰고 서버에서 그립니다. 새 패키지 `@unravel/markdown`의 unified 파이프라인: remark-parse → remark-gfm → remark-cjk-friendly → remark-math → remark-rehype → rehype-katex → rehype-pretty-code(Shiki) → 언어 이름표 → rehype-slug + rehype-autolink-headings → rehype-sanitize → rehype-react.
+  - 수식(`$O(n \log n)$`, `$$…$$`)은 KaTeX가 HTML과 MathML을 함께 내보내 화면 읽기 프로그램이 읽습니다.
+  - 표(GFM), 코드 블록 언어 강조(Shiki, 다크·라이트 두 테마 색을 CSS `light-dark()`로 고름)와 언어 이름표, 키보드로 스크롤할 수 있는 이름 있는 코드 영역(`JavaScript 코드`).
+  - 제목 앵커 링크(접근 가능한 이름 ‘제목’ 제목으로 바로 가는 링크), 문서마다 다른 id 접두사(`md-statement-…`, `md-step-1-…`).
+  - 파이프라인은 서버(Next 서버 컴포넌트·서버 액션)에서만 돌고(`server-only`), 화면에는 React 요소로 넘깁니다. 사용자 번들에 unified·Shiki·KaTeX 런타임이 들어가지 않습니다. KaTeX CSS·글꼴은 빌드 결과에 함께 묶여 오프라인에서도 보입니다.
+- 백오피스 문제 편집기: 문제 설명·단계 본문·접근 방법·핵심 아이디어를 마크다운으로 입력하고, 입력이 멈추면 유저 웹과 같은 파이프라인으로 그린 미리보기를 옆에 보여 줍니다(운영자만 부를 수 있는 서버 액션).
+- `MarkdownView`(`@unravel/ui`)와 Storybook 스토리(수식·표·코드·앵커). 스토리는 파이프라인 결과를 저장한 `markdown.generated.json`을 그립니다.
+- 시드 문제 '긴 실만 모으기'에 마크다운 표(한눈에 보기)와 수식 복잡도를 더했습니다.
+- 테스트: 파이프라인(표·수식 MathML·코드 이름표·제목 앵커·옛 형식 같은 결과)과 XSS(script·이벤트 속성·iframe·style·svg, javascript:·data:·vbscript: 링크, 이미지, KaTeX `\href`·`\htmlClass`, 코드 언어 이름·제목 글자 주입), RichDoc → 마크다운 변환·이스케이프(domain), 시드 본문 형식(core), `MarkdownView`(ui), 문제 화면 렌더링·백오피스 미리보기 XSS(E2E).
+
+### 바뀜
+
+- 본문 형식: `statement`·단계 `body`·해설 `approach`·`keyIdea`가 `{ type: "markdown", source }`와 예전 Tiptap JSON(`{ type: "doc" }`)을 함께 받습니다(`contentDocSchema`). 예전 형식은 그릴 때 `richDocToMarkdown`으로 바꿔 같은 파이프라인을 지나므로, 이미 저장된 행은 DB 마이그레이션 없이 그대로 보이고 백오피스에서 다시 저장하면 마크다운이 됩니다. 컬럼은 그대로 `jsonb`입니다.
+- 시드 30문제와 해설을 마크다운으로 바꿨습니다(시드 도우미 `doc()`이 변환, 글자 속 기호는 이스케이프). 바꾸기 전후 30문제의 문제·단계·해설 글자가 같고(일부러 더한 표·수식 2곳 빼고), 스크린샷으로 같은 모양에 코드 강조·언어 이름표가 더해진 것을 확인했습니다.
+- `StepReveal`·`EditorialReveal`은 서버에서 그린 본문(`StepView`·`EditorialView`)을 받습니다. 모범 답안 코드도 Shiki로 강조합니다. `createStepRevealer`는 제목만 있는 단계 배열을 받도록 넓혔습니다.
+- 백오피스에서 Tiptap을 쓰지 않게 되어 문제 편집 화면의 JS가 308KB → 185KB(전송 크기)로 줄었습니다. Tiptap은 유저 웹 학습 노트에만 씁니다.
+
+### 제거
+
+- `RichTextView`(`@unravel/ui`)와 스토리. 본문은 `MarkdownView`가 보여 줍니다.
+
 ## [1.4.0] - 2026-11-27
 
 ### 바뀜

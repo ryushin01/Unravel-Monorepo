@@ -39,9 +39,18 @@ packages/
 - PGlite는 `serverExternalPackages`로 번들하지 않습니다. 워크스페이스 패키지는 `transpilePackages`.
 - `agentRules: false`로 `next dev`가 AGENTS.md에 영어 블록을 넣지 않게 했습니다.
 
+## 문제·해설 마크다운
+
+- 문제 설명·단계 본문·접근 방법·핵심 아이디어는 `{ type: "markdown", source }`로 저장합니다. 1.4.0까지의 Tiptap JSON(`{ type: "doc" }`)도 읽을 수 있고(`contentDocSchema`), 그릴 때 `richDocToMarkdown`으로 바꿔 같은 파이프라인을 지납니다. 학습 노트는 그대로 Tiptap JSON입니다.
+- 렌더링은 `@unravel/markdown`(`renderProblem`·`renderContent`·`renderMarkdown`)이 서버에서만 합니다(`server-only`). 결과는 React 요소라 서버 컴포넌트에서 클라이언트 컴포넌트(`StepReveal`·`EditorialReveal`)에 props로 넘깁니다. 클라이언트 컴포넌트에서 `@unravel/markdown`을 가져오면 빌드가 실패합니다.
+- 순서: remark-parse → remark-gfm → remark-cjk-friendly(한국어 옆 `**강조**`) → remark-math → remark-rehype(원문 HTML 버림) → 제목 내리기 → rehype-katex(HTML+MathML, `trust: false`) → rehype-pretty-code(Shiki, 필요한 문법만·JS 정규식 엔진) → 언어 이름표·코드 영역 → rehype-slug(`md-<문서>-`) + rehype-autolink-headings → rehype-sanitize(`src/schema.ts`) → rehype-react.
+- sanitize 허용 목록을 넓힐 때는 `render.test.tsx`의 XSS 테스트를 함께 늘립니다. 이미지는 오프라인에서 깨지고 추적에 쓰일 수 있어 그리지 않습니다.
+- 코드 강조 언어: JavaScript·TypeScript·Python·Java·C++·JSON·Bash. 그 밖의 언어는 강조 없이 언어 이름표만 답니다.
+- Storybook은 브라우저에서 돌아 파이프라인을 부를 수 없으므로 `packages/ui/src/stories/markdown.generated.json`(파이프라인 결과)을 그립니다. 원문·파이프라인을 바꾸면 `UPDATE_FIXTURES=1 yarn workspace @unravel/markdown test`로 다시 만듭니다(테스트가 최신인지 확인).
+
 ## 시드 문제 추가
 
-1. `packages/core/src/seed/problems.ts`에 문제를 더합니다(서식 문서는 `doc`·`p`·`h`·`ul`·`codeBlock` 도우미).
+1. 난이도별 파일 `packages/core/src/seed/problem-sets/level-*.ts`에 문제를 더합니다. 본문은 `./markdown`의 `doc`·`p`·`h`·`ul`·`codeBlock` 도우미로 쓰면 마크다운으로 바뀌고(글자 속 기호는 이스케이프), 수식·표는 `md("…")`로 마크다운을 직접 넣습니다.
 2. `yarn workspace @unravel/core test`: 입력 규칙, 참고 풀이와 해설 코드가 모든 테스트를 통과하는지, 시작 코드가 정답이 아닌지 확인합니다.
 3. 문제는 직접 만든 원본만 씁니다.
 

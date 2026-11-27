@@ -29,6 +29,48 @@ test.describe("백오피스", () => {
     await expectNoAxeViolations(page);
   });
 
+  test("본문은 마크다운으로 쓰고, 미리보기는 유저 웹과 같은 파이프라인으로 걸러 그린다", async ({
+    page,
+  }) => {
+    let dialogs = 0;
+    page.on("dialog", (dialog) => {
+      dialogs++;
+      return dialog.dismiss();
+    });
+    await adminLogin(page);
+    await page.goto(`${ADMIN}/problems/new`);
+    const field = page.getByRole("textbox", { name: "설명" });
+    await field.fill(
+      [
+        "### 입력",
+        "",
+        "정렬하면 $O(n \\log n)$입니다.",
+        "",
+        "| 입력 | 출력 |",
+        "| --- | --- |",
+        "| 1 | 2 |",
+        "",
+        "```python",
+        "print(1)",
+        "```",
+        "",
+        '<script>alert(1)</script><img src=x onerror="alert(2)">',
+        "",
+        "[누르기](javascript:alert(3))",
+      ].join("\n"),
+    );
+    const preview = page.getByRole("region", { name: "설명 미리보기" });
+    await expect(preview.getByRole("heading", { level: 4, name: /입력/ })).toBeVisible();
+    await expect(preview.getByRole("table")).toContainText("출력");
+    await expect(preview.locator("annotation")).toHaveText("O(n \\log n)");
+    await expect(preview.getByRole("region", { name: "Python 코드" })).toContainText("print(1)");
+    // XSS: 스크립트·이벤트 속성·javascript: 링크는 미리보기에 남지 않는다.
+    await expect(preview.locator("script, img, [onerror]")).toHaveCount(0);
+    await expect(preview.getByText("누르기")).not.toHaveAttribute("href", /.*/);
+    await expectNoAxeViolations(page);
+    expect(dialogs).toBe(0);
+  });
+
   test("새 문제를 빈 값으로 저장하면 오류를 칸과 요약에 보여 준다", async ({ page }) => {
     await adminLogin(page);
     await page.goto(`${ADMIN}/problems/new`);

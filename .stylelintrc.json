@@ -9,9 +9,9 @@
   ],
   "rules": {
     "selector-class-pattern": [
-      "^([a-z][a-zA-Z0-9]*|is-editor-empty)$",
+      "^([a-z][a-zA-Z0-9]*|is-editor-empty|katex(-[a-z]+)*)$",
       {
-        "message": "CSS 모듈 클래스는 camelCase로 씁니다(Tiptap 기본 클래스 is-editor-empty만 예외)."
+        "message": "CSS 모듈 클래스는 camelCase로 씁니다(Tiptap 기본 클래스 is-editor-empty와 KaTeX 클래스 katex-*만 예외)."
       }
     ],
     "selector-pseudo-class-no-unknown": [

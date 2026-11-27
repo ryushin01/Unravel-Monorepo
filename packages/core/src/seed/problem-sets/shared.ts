@@ -1,11 +1,5 @@
-import {
-  doc,
-  type Editorial,
-  type Level,
-  type RichDoc,
-  type Step,
-  type TestCase,
-} from "@unravel/domain";
+import type { Editorial, Level, MarkdownDoc, Step, TestCase } from "@unravel/domain";
+import { doc } from "./markdown";
 
 /** 시드 문제 하나. 백오피스 입력 규칙(problemInputSchema)과 같은 모양에 공개 날짜만 더했다. */
 export type SeedProblem = {
@@ -20,7 +14,7 @@ export type SeedProblem = {
   memoryLimitMb: number;
   tags: string[];
   summary: string;
-  statement: RichDoc;
+  statement: MarkdownDoc;
   starterCode: string;
   examples: TestCase[];
   hiddenTests: TestCase[];

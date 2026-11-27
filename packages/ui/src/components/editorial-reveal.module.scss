@@ -89,20 +89,6 @@
   }
 }
 
-.code {
-  padding: 0.9rem 1rem;
-  overflow-x: auto;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: $cream;
-  background: $ink;
-  border: 1px solid $line;
-  border-radius: $radius-lg;
-
-  pre {
-    margin: 0;
-  }
-}
 
 @keyframes rise {
   from {

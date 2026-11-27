@@ -1,6 +1,6 @@
 {
   "name": "@unravel/web",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,6 +20,7 @@
     "@unravel/core": "workspace:*",
     "@unravel/domain": "workspace:*",
     "@unravel/judge": "workspace:*",
+    "@unravel/markdown": "workspace:*",
     "@unravel/ui": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "js-cookie": "^3.0.8",

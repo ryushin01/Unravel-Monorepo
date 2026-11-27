@@ -1,4 +1,4 @@
-import { doc, h, ol, p, t, ul } from "@unravel/domain";
+import { doc, h, ol, p, t, ul } from "./markdown";
 import { c, type SeedProblem, starter, step } from "./shared";
 
 /** 공개하지 않은(작성 중) 문제의 예. 백오피스에서 공개 전환을 보여 준다. */

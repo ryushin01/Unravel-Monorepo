@@ -88,14 +88,42 @@ test.describe("문제", () => {
     await editorial.getByRole("button", { name: "네, 해설을 봅니다" }).click();
     await expect(editorial.getByRole("heading", { name: "접근 방법" })).toBeFocused();
     await expect(editorial.getByRole("heading", { name: "모범 답안 · JavaScript" })).toBeVisible();
-    await expect(
-      editorial.getByRole("region", { name: "모범 답안 JavaScript 코드" }),
-    ).toContainText("function solution(rope)");
+    // 모범 답안은 서버에서 Shiki로 강조하고, 언어 이름표와 이름 있는 스크롤 영역을 단다.
+    await expect(editorial.getByRole("region", { name: "JavaScript 코드" })).toContainText(
+      "function solution(rope)",
+    );
+    await expect(editorial.locator("figcaption", { hasText: "JavaScript" })).toBeVisible();
     await expectNoAxeViolations(page);
 
     // 한 번 확인했으면 다시 와도 펼친 채로 보인다(이 브라우저에 기억).
     await page.reload();
     await expect(editorial.getByRole("heading", { name: "접근 방법" })).toBeVisible();
+  });
+
+  test("문제·해설 마크다운: 표·수식(MathML)·강조한 코드·제목 앵커를 서버에서 그린다", async ({
+    page,
+  }) => {
+    await page.goto("/problems/long-threads");
+    const statement = page.getByRole("region", { name: "문제", exact: true });
+    await expect(statement.getByRole("table")).toContainText("같아도 포함");
+    const anchor = statement.getByRole("link", { name: "‘입력’ 제목으로 바로 가는 링크" });
+    await expect(anchor).toHaveAttribute("href", "#md-statement-입력");
+    await anchor.focus();
+    await expect(anchor).toBeVisible();
+
+    for (let step = 1; step <= 5; step++) {
+      await page.getByRole("button", { name: new RegExp(`${step}단계 보기`) }).click();
+    }
+    const steps = page.getByRole("region", { name: "단계별 해설" });
+    // 수식은 화면 읽기 프로그램이 읽는 MathML과 함께 나온다.
+    await expect(steps.locator("math").first()).toBeAttached();
+    await expect(steps.locator("annotation").first()).toHaveText("O(n)");
+    const code = steps.getByRole("region", { name: "JavaScript 코드" });
+    await expect(code).toContainText("function solution(lengths, k)");
+    // Shiki 색: 다크 화면이므로 --shiki-dark 색이 쓰인다(글자색이 기본 글자색과 다르다).
+    const keyword = code.locator("span[style]").first();
+    await expect(keyword).toHaveCSS("color", /rgb\(/);
+    await expectNoAxeViolations(page);
   });
 
   test("무한 반복은 시간 초과로 멈추고, 워커에서는 네트워크를 쓸 수 없다", async ({ page }) => {

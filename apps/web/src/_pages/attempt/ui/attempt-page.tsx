@@ -1,5 +1,6 @@
 import { isAppError } from "@unravel/core";
 import type { AttemptView } from "@unravel/domain";
+import { renderContent } from "@unravel/markdown";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -24,6 +25,14 @@ async function AttemptBody({ params }: { params: Params }) {
       notFound();
     throw error;
   }
+  const statements = Object.fromEntries(
+    await Promise.all(
+      view.problems.map(async (problem) => [
+        problem.slug,
+        await renderContent(problem.statement, { idPrefix: "statement", headingOffset: 1 }),
+      ]),
+    ),
+  );
   return (
     <>
       <PageHeader
@@ -31,7 +40,7 @@ async function AttemptBody({ params }: { params: Params }) {
         title={view.assessment.title}
         lead={view.assessment.description || undefined}
       />
-      <AttemptWorkspace view={view} />
+      <AttemptWorkspace view={view} statements={statements} />
       <DataNotice />
     </>
   );

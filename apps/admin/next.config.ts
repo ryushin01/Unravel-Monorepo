@@ -9,7 +9,13 @@ const nextConfig: NextConfig = {
   // next dev가 저장소에 AI 에이전트용 영어 안내 블록(AGENTS.md)을 만들지 않게 한다. 안내는 AGENTS.md에 한국어로 직접 쓴다.
   agentRules: false,
   // 워크스페이스 패키지는 TS·Sass 원본이라 Next.js가 함께 변환한다.
-  transpilePackages: ["@unravel/ui", "@unravel/domain", "@unravel/judge", "@unravel/core"],
+  transpilePackages: [
+    "@unravel/ui",
+    "@unravel/domain",
+    "@unravel/judge",
+    "@unravel/core",
+    "@unravel/markdown",
+  ],
   // PGlite는 자기 WASM·데이터 파일을 패키지 폴더에서 읽으므로 번들하지 않고 Node가 직접 불러오게 한다.
   serverExternalPackages: ["@electric-sql/pglite"],
   headers: async () => [{ source: PAGE_HEADER_SOURCE, headers: securityHeaders() }],

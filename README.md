@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-![version](https://img.shields.io/badge/version-1.4.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+![version](https://img.shields.io/badge/version-1.5.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -27,7 +27,8 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 - **모범 답안 해설**: 접근 방법·핵심 아이디어·시간/공간 복잡도·흔한 실수와 언어별 모범 답안. 스포일러 경고를 먼저 보여 주고, 정답을 맞혔거나 '해설 보기'를 한 번 더 확인한 뒤에만 펼칩니다(코딩 테스트 응시 중에는 내려 주지 않음)
 - 기업: 코딩 테스트 만들기(문제 1~5개, 10~240분), 초대 코드, 지원자별 점수와 제출 코드, **브라우저에서 다시 채점**으로 기록 확인, 마감·다시 열기
 - 지원자: 초대 코드로 응시, 남은 시간(10·5·1분 알림), 문제 탭, 문제별 최고 결과로 점수, 응시 마치기(응시 중에는 해설 숨김)
-- 백오피스: 대시보드(14일 제출 그래프와 표), 문제·해설 편집(Tiptap, 테스트 JSON, 시간·메모리 제한, 모범 답안 해설, 참고 풀이·모범 답안으로 테스트 검증, 공개 전환), 사용자, 제출 기록과 다시 채점
+- 문제 설명·단계별 해설·모범 답안 해설은 마크다운을 서버에서 그립니다: 수식(KaTeX, MathML 함께), 표, 언어 이름표 달린 코드 강조(Shiki), 제목 앵커 링크. 사용자 번들에는 파이프라인이 실리지 않습니다.
+- 백오피스: 대시보드(14일 제출 그래프와 표), 문제·해설 편집(마크다운 입력과 서버 미리보기, 테스트 JSON, 시간·메모리 제한, 모범 답안 해설, 참고 풀이·모범 답안으로 테스트 검증, 공개 전환), 사용자, 제출 기록과 다시 채점
 - 소식·검색: RSS 2.0 피드(`/feed.xml`: 공개된 문제와 릴리스 소식, 해설·풀이는 싣지 않음), `sitemap.xml`·`robots.txt`, 문제 상세의 구조화 데이터(JSON-LD)와 정식 주소(canonical). 백오피스는 검색에서 제외합니다.
 - 오프라인: 네트워크 없이도 모든 화면이 뜨고 채점됩니다(아래 '오프라인 동작')
 
@@ -56,15 +57,16 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 
 ## 기술 스택
 
-| 영역        | 사용                                                                                                                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 모노레포    | Yarn 4.19 workspaces, Turborepo 2.11                                                                                                                                                 |
-| 웹·백오피스 | Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler 1.0, Sass, TanStack Query 5, Tiptap 3, js-cookie                      |
-| API         | NestJS 12.6(esbuild 번들), OpenAPI 명세(@nestjs/swagger → openapi-typescript → openapi-fetch 0.17), JWT(jsonwebtoken), zod 4                                                         |
-| 데이터      | Drizzle ORM 0.45, PostgreSQL(postgres.js) / PGlite 0.5(개발·테스트·데모·오프라인 대체)                                                                                               |
-| 채점        | Web Worker + 워커 전용 CSP(`connect-src 'none'`), 사례별 시간 제한                                                                                                                   |
-| 품질        | TypeScript 7(타입 검사)·6(도구), ts-pattern 5.9(판별 유니온 exhaustive 분기), Biome 2.6, Stylelint 18, Steiger(FSD), Jest 30, Testing Library, Playwright 1.65 + axe, Storybook 10.6 |
-| 운영        | GitHub Actions CI, CodeRabbit(한국어 리뷰 설정), Vercel                                                                                                                              |
+| 영역        | 사용                                                                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 모노레포    | Yarn 4.19 workspaces, Turborepo 2.11                                                                                                                                                           |
+| 웹·백오피스 | Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler 1.0, Sass, TanStack Query 5, Tiptap 3(학습 노트), js-cookie                     |
+| 본문 렌더링 | unified 11 · remark(parse·gfm·math·cjk-friendly) · rehype(katex·pretty-code·slug·autolink-headings·sanitize·react), KaTeX 0.16(HTML+MathML), Shiki 4(JavaScript 정규식 엔진) — 서버에서만 실행 |
+| API         | NestJS 12.6(esbuild 번들), OpenAPI 명세(@nestjs/swagger → openapi-typescript → openapi-fetch 0.17), JWT(jsonwebtoken), zod 4                                                                   |
+| 데이터      | Drizzle ORM 0.45, PostgreSQL(postgres.js) / PGlite 0.5(개발·테스트·데모·오프라인 대체)                                                                                                         |
+| 채점        | Web Worker + 워커 전용 CSP(`connect-src 'none'`), 사례별 시간 제한                                                                                                                             |
+| 품질        | TypeScript 7(타입 검사)·6(도구), ts-pattern 5.9(판별 유니온 exhaustive 분기), Biome 2.6, Stylelint 18, Steiger(FSD), Jest 30, Testing Library, Playwright 1.65 + axe, Storybook 10.6           |
+| 운영        | GitHub Actions CI, CodeRabbit(한국어 리뷰 설정), Vercel                                                                                                                                        |
 
 ## 실행 방법
 
@@ -92,14 +94,15 @@ yarn dev:api        # (선택) NestJS API http://localhost:4000 → 웹을 API_U
 
 ## 서드파티 고지
 
-| 자료                                                    | 권리자                             | 라이선스                                                                                                                    | 출처                                                                            |
-| ------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Unravel 로고(아래로 향한 쉐브론, 로고·파비콘·OG 이미지) | thelastreviews 사이트 로고         | 사용 허락을 받아 사용([원본 SVG](packages/ui/src/brand/logo.svg), 다른 용도로 쓰지 않음)                                    | thelastreviews                                                                  |
-| Cinzel                                                  | The Cinzel Project Authors         | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-Cinzel.txt))                                                                  | [NDISCOVER/Cinzel](https://github.com/NDISCOVER/Cinzel)                         |
-| Cormorant Garamond                                      | The Cormorant Project Authors      | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-CormorantGaramond.txt))                                                       | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)         |
-| JetBrains Mono                                          | The JetBrains Mono Project Authors | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-JetBrainsMono.txt))                                                           | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)           |
-| Geist · Geist Mono(백오피스)                            | Vercel, basement.studio            | SIL OFL 1.1 ([사본](apps/admin/src/_app/styles/fonts/OFL-Geist.txt))                                                        | [npm geist 1.9.2](https://www.npmjs.com/package/geist)                          |
-| 백오피스 디자인 레퍼런스(레이아웃·타이포·색·모션)       | Flyshare, Marc Fleischer(독일)     | 사용 허락을 받아 직접 구현, 코드·이미지·3D 모델·사진·문구는 쓰지 않음(하늘·유리 로고·새 떼·카드 표지는 CSS·SVG로 직접 그림) | [CSS Design Awards](https://www.cssdesignawards.com/sites/flyshare/50687/)      |
-| 디자인 레퍼런스(구도·연출·색감)                         | Event Horizon, Cleanly(프랑스)     | 사용 허락을 받아 직접 구현, 코드·이미지·영상·글꼴 파일·문구·로고는 쓰지 않음                                                | [CSS Design Awards](https://www.cssdesignawards.com/sites/event-horizon/49186/) |
+| 자료                                                    | 권리자                              | 라이선스                                                                                                                    | 출처                                                                            |
+| ------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Unravel 로고(아래로 향한 쉐브론, 로고·파비콘·OG 이미지) | thelastreviews 사이트 로고          | 사용 허락을 받아 사용([원본 SVG](packages/ui/src/brand/logo.svg), 다른 용도로 쓰지 않음)                                    | thelastreviews                                                                  |
+| Cinzel                                                  | The Cinzel Project Authors          | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-Cinzel.txt))                                                                  | [NDISCOVER/Cinzel](https://github.com/NDISCOVER/Cinzel)                         |
+| Cormorant Garamond                                      | The Cormorant Project Authors       | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-CormorantGaramond.txt))                                                       | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)         |
+| JetBrains Mono                                          | The JetBrains Mono Project Authors  | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-JetBrainsMono.txt))                                                           | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)           |
+| KaTeX CSS·글꼴(수식)                                    | Khan Academy and other contributors | MIT (npm `katex` 0.16에서 빌드 결과에 함께 묶여 같은 주소로 제공)                                                           | [KaTeX/KaTeX](https://github.com/KaTeX/KaTeX)                                   |
+| Geist · Geist Mono(백오피스)                            | Vercel, basement.studio             | SIL OFL 1.1 ([사본](apps/admin/src/_app/styles/fonts/OFL-Geist.txt))                                                        | [npm geist 1.9.2](https://www.npmjs.com/package/geist)                          |
+| 백오피스 디자인 레퍼런스(레이아웃·타이포·색·모션)       | Flyshare, Marc Fleischer(독일)      | 사용 허락을 받아 직접 구현, 코드·이미지·3D 모델·사진·문구는 쓰지 않음(하늘·유리 로고·새 떼·카드 표지는 CSS·SVG로 직접 그림) | [CSS Design Awards](https://www.cssdesignawards.com/sites/flyshare/50687/)      |
+| 디자인 레퍼런스(구도·연출·색감)                         | Event Horizon, Cleanly(프랑스)      | 사용 허락을 받아 직접 구현, 코드·이미지·영상·글꼴 파일·문구·로고는 쓰지 않음                                                | [CSS Design Awards](https://www.cssdesignawards.com/sites/event-horizon/49186/) |
 
 문제·해설·시드 데이터·화면 문구는 Unravel이 직접 만들었습니다. npm 의존성의 라이선스는 각 패키지를 따릅니다.

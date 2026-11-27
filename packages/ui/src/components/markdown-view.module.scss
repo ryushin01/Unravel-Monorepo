@@ -1,0 +1,181 @@
+@use "../styles/tokens" as *;
+
+// 마크다운 파이프라인이 내는 클래스(codeBlock·codeLang·codeScroll·line·headingAnchor·srOnly)는
+// CSS 모듈 밖 이름이라 :global로 잡는다. KaTeX 클래스는 katex.min.css가 맡는다.
+
+.prose {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  line-height: 1.75;
+  color: $cream;
+
+  > * {
+    min-width: 0;
+    margin: 0;
+  }
+
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: 0.6rem;
+    font-family: $font-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: $prose-accent;
+    letter-spacing: 0.02em;
+  }
+
+  ul,
+  ol {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1.3rem;
+    margin: 0;
+  }
+
+  li > p {
+    margin: 0;
+  }
+
+  li::marker {
+    color: $ember;
+  }
+
+  blockquote {
+    padding-left: 1rem;
+    margin: 0;
+    font-family: $font-serif;
+    font-style: italic;
+    color: $muted;
+    border-left: 2px solid $red;
+  }
+
+  a {
+    color: $prose-accent;
+    text-underline-offset: 0.2em;
+  }
+
+  a:focus-visible {
+    @include focus-ring;
+  }
+
+  :not(pre) > code {
+    padding: 0.05rem 0.35rem;
+    font-family: $font-mono;
+    font-size: 0.88em;
+    color: $code-fg;
+    background: $tint;
+    border-radius: $radius;
+  }
+
+  // 표(입출력 예시 등): 좁은 화면에서는 표만 가로로 스크롤한다.
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 0.92rem;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.45rem 0.8rem;
+    text-align: left;
+    border: 1px solid $line;
+  }
+
+  th {
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $muted;
+    letter-spacing: 0.04em;
+  }
+
+  // 블록 수식: 넓으면 가로로 스크롤
+  :global(.katex-display) {
+    margin: 0;
+    overflow: auto hidden;
+  }
+
+  :global(.katex) {
+    font-size: 1.08em;
+  }
+
+  :global(.srOnly) {
+    @include visually-hidden;
+  }
+
+  :global(.headingAnchor) {
+    display: inline-block;
+    min-width: 24px;
+    min-height: 24px;
+    margin-left: 0.4rem;
+    font-family: $font-mono;
+    font-size: 0.85em;
+    color: $dim;
+    text-align: center;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  :is(h2, h3, h4, h5, h6):hover :global(.headingAnchor),
+  :global(.headingAnchor):focus-visible {
+    color: $prose-accent;
+    opacity: 1;
+  }
+
+  :global(.codeBlock) {
+    display: grid;
+    margin: 0;
+    overflow: hidden;
+    background: $ink;
+    border: 1px solid $line;
+    border-radius: $radius-lg;
+  }
+
+  :global(.codeLang) {
+    padding: 0.35rem 1rem;
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    color: $muted;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid $line;
+  }
+
+  :global(.codeScroll) {
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: $cream;
+  }
+
+  :global(.codeScroll):focus-visible {
+    @include focus-ring;
+
+    outline-offset: -2px;
+  }
+
+  pre {
+    margin: 0;
+    font-family: $font-mono;
+  }
+
+  pre code {
+    display: grid;
+  }
+
+  :global(.line) {
+    min-height: 1lh;
+  }
+
+  // Shiki 두 테마 색: 화면의 color-scheme(유저 웹 dark, 백오피스 light)에 맞는 쪽을 고른다.
+  pre span[style] {
+    color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+}

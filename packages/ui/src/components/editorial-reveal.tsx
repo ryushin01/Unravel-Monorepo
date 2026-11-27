@@ -1,14 +1,20 @@
 "use client";
 
-import { type Editorial, languageLabel } from "@unravel/domain";
-import { useEffect, useId, useRef, useState } from "react";
+import { type Editorial, type Language, languageLabel } from "@unravel/domain";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
 import styles from "./editorial-reveal.module.scss";
-import { RichTextView } from "./rich-text";
-import { ScrollRegion } from "./scroll-region";
+import { MarkdownView } from "./markdown-view";
+
+/** 모범 답안 해설: 글은 서버에서 미리 그린 요소(접근 방법·핵심 아이디어·강조한 모범 답안 코드)로 받는다. */
+export type EditorialView = Omit<Editorial, "approach" | "keyIdea" | "modelAnswers"> & {
+  approach: ReactNode;
+  keyIdea: ReactNode;
+  modelAnswers: { language: Language; content: ReactNode }[];
+};
 
 export type EditorialRevealProps = {
-  editorial: Editorial;
+  editorial: EditorialView;
   /** 정답을 맞혔으면 확인 없이 바로 펼칠 수 있다. */
   solved?: boolean;
   /** 이전에 펼쳐 본 적이 있으면 펼친 채로 시작한다. */
@@ -108,12 +114,12 @@ export function EditorialReveal({
         <Heading ref={title} tabIndex={-1} className={styles.label}>
           접근 방법
         </Heading>
-        <RichTextView doc={editorial.approach} headingOffset={3} />
+        <MarkdownView>{editorial.approach}</MarkdownView>
       </section>
 
       <section className={styles.part}>
         <Heading className={styles.label}>핵심 아이디어</Heading>
-        <RichTextView doc={editorial.keyIdea} headingOffset={3} />
+        <MarkdownView>{editorial.keyIdea}</MarkdownView>
       </section>
 
       <section className={styles.part}>
@@ -149,14 +155,7 @@ export function EditorialReveal({
       {editorial.modelAnswers.map((answer) => (
         <section key={answer.language} className={styles.part}>
           <Heading className={styles.label}>모범 답안 · {languageLabel[answer.language]}</Heading>
-          <ScrollRegion
-            label={`모범 답안 ${languageLabel[answer.language]} 코드`}
-            className={styles.code}
-          >
-            <pre>
-              <code>{answer.code}</code>
-            </pre>
-          </ScrollRegion>
+          <MarkdownView>{answer.content}</MarkdownView>
         </section>
       ))}
 

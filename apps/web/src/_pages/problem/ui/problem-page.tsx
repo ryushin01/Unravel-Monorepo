@@ -1,6 +1,7 @@
 import { isAppError } from "@unravel/core";
 import { formatMemoryLimit, formatTimeLimit, stableStringify } from "@unravel/domain";
-import { Badge, LevelBadge, Panel, RichTextView } from "@unravel/ui";
+import { renderProblem } from "@unravel/markdown";
+import { Badge, LevelBadge, MarkdownView, Panel } from "@unravel/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -45,6 +46,8 @@ export async function problemMetadata({ params }: { params: Params }): Promise<M
 async function ProblemBody({ params }: { params: Params }) {
   const { slug } = await params;
   const [problem, user] = await Promise.all([loadProblem(slug), getSession()]);
+  // 마크다운은 서버에서 그려(remark·rehype·KaTeX·Shiki) React 요소로 넘긴다. 사용자 번들에는 파이프라인이 없다.
+  const rendered = await renderProblem(problem);
   const isLearner = user?.role === "learner";
   const token = isLearner ? await sessionToken() : null;
   const [note, statuses] = isLearner
@@ -99,7 +102,7 @@ async function ProblemBody({ params }: { params: Params }) {
           <h2 id="statement-title" className={styles.sectionTitle}>
             문제
           </h2>
-          <RichTextView doc={problem.statement} headingOffset={1} />
+          <MarkdownView>{rendered.statement}</MarkdownView>
         </section>
 
         <section aria-labelledby="examples-title" className={styles.section}>
@@ -136,8 +139,8 @@ async function ProblemBody({ params }: { params: Params }) {
           <h2 id="steps-title" className={styles.sectionTitle}>
             단계별 해설
           </h2>
-          <StepsPanel slug={problem.slug} steps={problem.steps} />
-          {problem.editorial ? (
+          <StepsPanel slug={problem.slug} steps={rendered.steps} />
+          {rendered.editorial ? (
             <p className={styles.hint}>
               단계를 다 펼쳤다면 <a href="#editorial-title">모범 답안 해설</a>로 이어서 접근
               방법·복잡도·흔한 실수를 정리해 보세요.
@@ -145,12 +148,12 @@ async function ProblemBody({ params }: { params: Params }) {
           ) : null}
         </section>
 
-        {problem.editorial ? (
+        {rendered.editorial ? (
           <section aria-labelledby="editorial-title" className={styles.section}>
             <h2 id="editorial-title" className={styles.sectionTitle}>
               모범 답안 해설
             </h2>
-            <EditorialPanel slug={problem.slug} editorial={problem.editorial} solved={solved} />
+            <EditorialPanel slug={problem.slug} editorial={rendered.editorial} solved={solved} />
           </section>
         ) : null}
 
