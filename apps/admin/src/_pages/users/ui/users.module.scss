@@ -1,27 +1,52 @@
 @use "@unravel/ui/styles/tokens" as *;
 
+.tableCard {
+  padding: 0.5rem 1rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
 .table {
   width: 100%;
+  min-width: 44rem;
   font-size: 0.875rem;
   border-collapse: collapse;
 
   th,
   td {
-    padding: 0.7rem 0.6rem;
+    padding: 0.85rem 0.6rem;
     text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid $line;
+    vertical-align: middle;
+    border-bottom: 1px solid rgb(0 0 0 / 8%);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
   }
 
   thead th {
-    @include hud-label;
+    font-family: $font-mono;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: var(--fs-tr-caps);
+    color: $muted;
+    text-transform: uppercase;
   }
 
   tbody th {
     font-weight: 500;
   }
-}
 
+  tbody tr {
+    transition: background var(--fs-dur-micro) var(--fs-ease);
+
+    &:hover {
+      background: rgb(255 255 255 / 70%);
+    }
+  }
+}
 
 .srOnly {
   @include visually-hidden;

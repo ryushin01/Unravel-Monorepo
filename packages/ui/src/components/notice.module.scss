@@ -10,7 +10,7 @@
   padding: 0.55rem 1rem;
   font-size: 0.8125rem;
   color: $muted;
-  background: linear-gradient(90deg, rgb(122 20 10 / 45%), rgb(18 11 9 / 60%));
+  background: $banner-bg;
   border-bottom: 1px solid $line;
 }
 
@@ -56,9 +56,10 @@
   gap: 1rem;
   align-content: start;
   padding: clamp(1rem, 2.5vw, 1.5rem);
-  background: linear-gradient(180deg, rgb(26 16 13 / 70%), rgb(12 7 6 / 70%));
+  background: $panel-bg;
   border: 1px solid $line;
   border-radius: $radius-lg;
+  box-shadow: $panel-shadow;
 }
 
 .panelHeader {

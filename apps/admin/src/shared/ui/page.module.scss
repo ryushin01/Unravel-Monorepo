@@ -3,10 +3,14 @@
 .container,
 .wide {
   display: grid;
-  gap: 1.5rem;
-  width: min(100% - 2rem, 72rem);
-  padding-block: 2rem 5rem;
+  gap: 3rem;
+  width: min(100% - 4rem, 88rem);
+  padding-block: 0 4rem;
   margin-inline: auto;
+
+  @media (width <= 48rem) {
+    width: min(100% - 2rem, 88rem);
+  }
 }
 
 .wide {
@@ -14,45 +18,144 @@
 }
 
 .header {
-  position: relative;
   display: grid;
-  gap: 0.6rem;
-  padding-block: 2.5rem 1.5rem;
-  border-bottom: 1px solid $line;
+  gap: 1rem;
+  justify-items: center;
+  padding-block: 8rem 2rem;
+  text-align: center;
 }
 
 .kicker {
-  @include hud-label;
-
-  color: $ember;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-caps);
+  color: $muted;
+  text-transform: uppercase;
 }
 
+// 레퍼런스 brk__t: 48px, 자간 -0.02em
 .title {
-  font-family: $font-serif;
-  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  max-width: 20ch;
+  font-size: clamp(2.2rem, 5vw, 3rem);
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 24px rgb(255 45 18 / 25%);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #000;
+  text-wrap: balance;
 }
 
 .lead {
-  max-width: 44rem;
-  font-family: $font-serif;
-  font-size: 1.15rem;
-  font-style: italic;
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.65;
   color: $muted;
+  text-wrap: pretty;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 0.6rem;
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+
+.section {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+// 레퍼런스 u-kicker: Geist Mono 16px 700, 자간 0.16em, 대문자
+.sectionTitle {
+  font-family: $font-mono;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: var(--fs-tr-caps);
+  text-transform: uppercase;
+}
+
+.sectionActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.card {
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: #f2f2f2;
+  border-radius: 24px;
+  box-shadow: var(--fs-card-shadow);
+  transition:
+    transform var(--fs-dur-micro) var(--fs-ease),
+    box-shadow var(--fs-dur-micro) var(--fs-ease);
+}
+
+.statement {
+  display: grid;
+  gap: 1.6rem;
+  justify-items: center;
+  padding-block: clamp(5rem, 16vh, 10rem);
+  text-align: center;
+}
+
+.statementText {
+  max-width: 22ch;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: #000;
+  text-wrap: balance;
+}
+
+.statementWord {
+  display: inline;
+}
+
+// 스크롤 연동: 화면에 들어오며 회색(#6e6e6e)에서 검정으로 차오른다.
+@supports (animation-timeline: view()) {
+  .statementWord {
+    color: #6e6e6e;
+    animation: fill-in linear both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 45%;
+  }
+}
+
+.statementBy {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-caps);
+  color: $muted;
+  text-transform: uppercase;
 }
 
 .loading {
-  @include hud-label;
-
-  padding: 3rem 0;
+  padding: 8rem 0 3rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-caps);
+  color: $muted;
   text-align: center;
+  text-transform: uppercase;
+}
+
+@keyframes fill-in {
+  to {
+    color: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statementWord {
+    color: #000;
+    animation: none;
+  }
 }

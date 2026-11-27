@@ -2,33 +2,62 @@
 
 .list {
   display: grid;
+  gap: 0.6rem;
   padding: 0;
   margin: 0;
   list-style: none;
-  border-top: 1px solid $line;
 }
 
+// 접었다 펴는 카드(레퍼런스 u-card): 연회색, 24px 둥근 모서리, 펼치면 살짝 그림자가 짙어진다.
 .item {
-  padding: 0.4rem 0;
-  border-bottom: 1px solid $line;
+  background: #f2f2f2;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  transition: box-shadow var(--fs-dur-micro) var(--fs-ease);
+
+  &:has(details[open]) {
+    box-shadow: var(--fs-card-shadow);
+  }
+
+  details {
+    padding: 0 1rem;
+
+    > * + * {
+      margin-top: 0.8rem;
+    }
+  }
+
+  details[open] {
+    padding-bottom: 1rem;
+  }
 
   summary {
-    min-height: 44px;
-    padding: 0.6rem 0.3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+    align-items: center;
+    min-height: 56px;
+    padding: 0.6rem 0.2rem;
     cursor: pointer;
+    list-style-position: inside;
   }
+}
+
+.summaryMain {
+  flex: 1 1 16rem;
 }
 
 .code {
   max-height: 20rem;
-  padding: 0.8rem;
+  padding: 0.9rem 1rem;
   overflow: auto;
   font-size: 0.8125rem;
-  background: $ink;
-  border: 1px solid $line;
+  background: #fff;
+  border-radius: 16px;
 }
 
 .muted {
-  font-size: 0.8125rem;
-  color: $dim;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $muted;
 }

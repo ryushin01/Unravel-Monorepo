@@ -1,0 +1,93 @@
+// 백오피스 테마: CSS Design Awards 'Flyshare'(2026-11-13 Special Kudos)의 밝은 하늘·흰 카드·노치 메뉴·
+// 모노 대문자 라벨·붉은 점 강조를 사용 허락을 받아 따라 만들었다. 코드·이미지는 가져오지 않았고,
+// 글꼴은 무료 글꼴 Geist·Geist Mono(SIL OFL 1.1, npm geist 1.9.2)를 저장소에 두어 오프라인에서도 쓴다.
+// @unravel/ui의 토큰(--u-*)을 덮어써 공용 컴포넌트를 밝은 테마로 바꾸고, 백오피스 전용 값은 --fs-*에 둔다.
+// 색 대비(흰 바탕 / #f2f2f2 카드): 글자 #000 21:1, 보조 #6e6e6e 5.1:1 / 4.6:1,
+// 붉은 글자 #d70015 5.4:1 / 4.8:1(레퍼런스 #e11c16은 카드 위 4.3:1이라 같은 계열에서 한 단계 진하게 보정).
+
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-variable.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-mono-variable.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+
+  // 공용 토큰 덮어쓰기
+  --u-ink: #fff;
+  --u-ink-2: #f2f2f2;
+  --u-surface: #f2f2f2;
+  --u-surface-2: #e9e9e9;
+  --u-line: rgb(0 0 0 / 10%);
+  --u-line-strong: #828282; // 입력칸 테두리 3.8:1
+  --u-cream: #000;
+  --u-muted: #6e6e6e;
+  --u-dim: #666;
+  --u-ember: #d70015;
+  --u-ember-soft: #ff3b30; // 초점 외곽선(비텍스트 3.5:1)
+  --u-red: #ff3b30;
+  --u-red-deep: #e11c16;
+  --u-glow: #ff3b30;
+  --u-ok: #1a7f37;
+  --u-warn: #8a5a00;
+  --u-amber: #8a5a00;
+  --u-title-pink: #000;
+  --u-hud-blue: #000;
+  --u-hud-label: #6e6e6e;
+  --u-danger: #c4170f;
+  --u-radius: 12px;
+  --u-radius-lg: 24px;
+  --u-font-display: geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-serif: geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-sans: geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", menlo, monospace;
+  --u-button-bg: #fff;
+  --u-button-bg-hover: #f2f2f2;
+  --u-button-glow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 8%);
+  --u-button-primary-bg: #000;
+  --u-button-primary-fg: #fff;
+  --u-button-primary-border: #000;
+  --u-button-primary-hover-bg: #1a1a1a;
+  --u-danger-line: #c4170f;
+  --u-quiet-hover-bg: rgb(0 0 0 / 5%);
+  --u-radius-control: 999px;
+  --u-bracket-opacity: 0;
+  --u-control-bg: #fff;
+  --u-panel-bg: #f2f2f2;
+  --u-panel-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 28px rgb(0 0 0 / 7%);
+  --u-banner-bg: #f2f2f2;
+  --u-tint: rgb(255 255 255 / 80%); // 인라인 코드 칩: 카드 위에서도 붉은 글자 4.5:1 이상
+  --u-code-fg: #d70015;
+  --u-tint-strong: rgb(0 0 0 / 10%);
+  --u-caps-transform: uppercase;
+
+  // 백오피스 전용(레퍼런스의 계산된 값)
+  --fs-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fs-dur: 700ms;
+  --fs-dur-micro: 240ms;
+  --fs-card-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 28px rgb(0 0 0 / 7%);
+  --fs-card-shadow-hover: 0 2px 4px rgb(0 0 0 / 5%), 0 18px 40px rgb(0 0 0 / 12%);
+  --fs-glow-halo: 0 0 10px rgb(255 59 48 / 85%), 0 0 34px rgb(255 59 48 / 32%);
+  --fs-sky-top: #b9d3f0;
+  --fs-sky-mid: #d6e6f8;
+  --fs-sky-low: #eef4fb;
+  --fs-tr-caps: 0.16em;
+  --fs-tr-ctl: 0.14em;
+}
+
+body {
+  font-family: var(--u-font-sans);
+  letter-spacing: -0.005em;
+}
+

@@ -1,0 +1,78 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+// 떠 있는 알약(레퍼런스 u-seg): 흰 바탕, 부드러운 그림자, 안쪽 칸은 연회색 알약.
+.dock {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 40;
+  padding: 4px;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 4%),
+    0 10px 30px rgb(0 0 0 / 12%);
+  transform: translateX(-50%);
+  animation: dock-in var(--fs-dur) var(--fs-ease) both;
+}
+
+.list {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-ctl);
+  color: #000;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: #f2f2f2;
+  border-radius: 999px;
+  transition: background var(--fs-dur-micro) var(--fs-ease);
+
+  &:hover {
+    color: #000;
+    background: #e6e6e6;
+  }
+}
+
+.account {
+  display: flex;
+  gap: 0.2rem;
+  align-items: center;
+  padding-left: 0.8rem;
+}
+
+.who {
+  font-size: 0.8125rem;
+  color: $muted;
+  white-space: nowrap;
+
+  @media (width <= 30rem) {
+    @include visually-hidden;
+  }
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

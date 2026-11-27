@@ -1,35 +1,56 @@
 @use "@unravel/ui/styles/tokens" as *;
 
-.wrap {
-  position: relative;
-  min-height: 80dvh;
-}
-
-.scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.7;
-}
-
-.grid {
+.cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 1.5rem;
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  width: min(100%, 46rem);
+  text-align: left;
+}
+
+// 하늘 위에 뜬 흰 카드(레퍼런스 u-card, 24px 둥근 모서리)
+.card {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  padding: 1.5rem;
+  background: rgb(255 255 255 / 92%);
+  border-radius: 24px;
+  box-shadow: var(--fs-card-shadow);
+  backdrop-filter: blur(14px);
+  animation: rise var(--fs-dur) var(--fs-ease) 200ms both;
+}
+
+.cardTitle {
+  font-family: $font-mono;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: var(--fs-tr-caps);
+  text-transform: uppercase;
 }
 
 .lead {
-  margin-bottom: 1rem;
   color: $muted;
 }
 
 .hint {
-  margin-top: 1rem;
   font-size: 0.8125rem;
-  color: $dim;
+  color: $muted;
+}
+
+.notice {
+  width: min(100%, 46rem);
+  margin-top: 1rem;
+  text-align: left;
 }
 
 .error {
   color: $danger;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }

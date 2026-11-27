@@ -1,5 +1,45 @@
 @use "@unravel/ui/styles/tokens" as *;
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.stat {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+
+  &:hover {
+    box-shadow: var(--fs-card-shadow-hover);
+    transform: translateY(-3px);
+  }
+}
+
+.statLabel {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-caps);
+  text-transform: uppercase;
+}
+
+.statValue {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statNote {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
 .chart {
   margin: 0;
 }
@@ -7,11 +47,11 @@
 .bars {
   display: grid;
   grid-template-columns: repeat(14, 1fr);
-  gap: 0.4rem;
+  gap: 0.5rem;
   align-items: end;
-  height: 12rem;
-  padding-bottom: 1.4rem;
-  border-bottom: 1px solid $line;
+  height: 13rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid rgb(0 0 0 / 10%);
 }
 
 .barCol {
@@ -26,23 +66,26 @@
   display: flex;
   align-items: flex-end;
   min-height: 2px;
-  background: rgb(216 54 31 / 40%);
-  border-top: 1px solid $ember;
+  overflow: hidden;
+  background: #d9d9d9;
+  border-radius: 8px 8px 2px 2px;
+  transform-origin: bottom;
+  animation: grow var(--fs-dur) var(--fs-ease) both;
 }
 
 .barAccepted {
   width: 100%;
   background: $red;
-  box-shadow: 0 0 10px rgb(255 45 18 / 40%);
+  box-shadow: var(--fs-glow-halo);
 }
 
 .barLabel {
   position: absolute;
-  bottom: -1.3rem;
+  bottom: -1.5rem;
   left: 50%;
   font-family: $font-mono;
   font-size: 0.6875rem;
-  color: $dim;
+  color: $muted;
   transform: translateX(-50%);
 }
 
@@ -50,9 +93,12 @@
   display: flex;
   gap: 0.5rem;
   align-items: center;
-  margin-top: 0.8rem;
-  font-size: 0.8125rem;
+  margin-top: 1rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-ctl);
   color: $muted;
+  text-transform: uppercase;
 }
 
 .keyAll,
@@ -60,7 +106,8 @@
   display: inline-block;
   width: 0.8rem;
   height: 0.8rem;
-  background: rgb(216 54 31 / 40%);
+  background: #d9d9d9;
+  border-radius: 3px;
 }
 
 .keyOk {
@@ -70,17 +117,60 @@
 
 .recent {
   display: grid;
-  gap: 0.5rem;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
+.recentItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+  padding: 0.75rem 0.25rem;
+  border-bottom: 1px solid rgb(0 0 0 / 8%);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.recentMain {
+  flex: 1 1 16rem;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  letter-spacing: var(--fs-tr-ctl);
+  color: #000;
+  text-decoration: none;
+  text-transform: uppercase;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow: var(--fs-card-shadow);
+
+  &:hover {
+    color: #000;
+    background: #f2f2f2;
+  }
+}
+
 .muted {
   font-size: 0.8125rem;
-  color: $dim;
+  color: $muted;
 }
 
 .srOnly {
   @include visually-hidden;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
 }

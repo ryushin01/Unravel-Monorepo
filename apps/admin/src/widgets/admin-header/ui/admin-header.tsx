@@ -1,48 +1,40 @@
-import { Logo } from "@unravel/ui";
-import Link from "next/link";
 import { Suspense } from "react";
-import { LogoutButton } from "@/features/auth";
-import { getSession } from "@/shared/api/index.server";
-import { webUrl } from "@/shared/config";
 import styles from "./admin-header.module.scss";
+import { LinkList, NavLinks } from "./nav-links";
 
-async function Account() {
-  const user = await getSession();
-  if (user?.role !== "admin") return null;
-  return (
-    <div className={styles.account}>
-      <span className={styles.who}>{user.name}</span>
-      <LogoutButton />
-    </div>
-  );
-}
-
+/**
+ * 위쪽 가운데에 매달린 노치 메뉴(레퍼런스의 상단 탭). 얇은 띠에서 사다리꼴 탭이 내려오고,
+ * 지금 화면 아래에 붉은 점이 빛난다. 계정·유저 웹 링크는 아래쪽 독(AdminDock)에 둔다.
+ */
 export function AdminHeader() {
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.home}>
-        <Logo suffix="BACKOFFICE" />
-      </Link>
-      <nav aria-label="백오피스 메뉴" className={styles.nav}>
-        <Link href="/" className={styles.link}>
-          대시보드
-        </Link>
-        <Link href="/problems" className={styles.link}>
-          문제
-        </Link>
-        <Link href="/users" className={styles.link}>
-          사용자
-        </Link>
-        <Link href="/submissions" className={styles.link}>
-          제출
-        </Link>
-        <a href={webUrl} className={styles.link}>
-          유저 웹
-        </a>
-        <Suspense>
-          <Account />
-        </Suspense>
-      </nav>
+      <div className={styles.strip} aria-hidden="true" />
+      <div className={styles.notch}>
+        <svg
+          className={styles.wingLeft}
+          viewBox="0 0 48 56"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M0 0H48V56H42C38 56 36 53 33 47L18 11C15 4 10 0 3 0Z" />
+        </svg>
+        <nav aria-label="백오피스 메뉴" className={styles.nav}>
+          <Suspense fallback={<LinkList pathname={null} />}>
+            <NavLinks />
+          </Suspense>
+        </nav>
+        <svg
+          className={styles.wingRight}
+          viewBox="0 0 48 56"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M0 0H48V56H42C38 56 36 53 33 47L18 11C15 4 10 0 3 0Z" />
+        </svg>
+      </div>
     </header>
   );
 }

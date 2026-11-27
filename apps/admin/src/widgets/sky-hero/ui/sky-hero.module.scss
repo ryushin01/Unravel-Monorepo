@@ -1,0 +1,245 @@
+@use "@unravel/ui/styles/tokens" as *;
+
+// 하늘 장면(레퍼런스 hero): 아래 모서리만 32px 둥근 연회색 판 위에 하늘을 깐다.
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: min(78dvh, 46rem);
+  padding: 5rem 1rem 6.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f2f2f2;
+  border-radius: 0 0 32px 32px;
+}
+
+.tall {
+  min-height: max(100dvh, 40rem);
+  padding-bottom: 7.5rem;
+
+  .glass {
+    top: 22%;
+    width: min(18rem, 50vw);
+  }
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70% 55% at 66% 22%, rgb(255 255 255 / 85%), transparent 60%),
+    linear-gradient(
+      180deg,
+      var(--fs-sky-top) 0%,
+      var(--fs-sky-mid) 48%,
+      var(--fs-sky-low) 82%,
+      #f6f7f9 100%
+    );
+}
+
+// 해: 하얗게 번지는 빛
+.sun {
+  position: absolute;
+  top: 18%;
+  left: 64%;
+  width: 7rem;
+  height: 7rem;
+  background: radial-gradient(circle, #fff 0 18%, rgb(255 255 255 / 60%) 34%, transparent 70%);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+// 구름: 흐린 흰 타원이 천천히 흘러간다.
+.cloud {
+  position: absolute;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 85%), rgb(255 255 255 / 0%));
+  border-radius: 50%;
+  filter: blur(18px);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.c1 {
+  top: 58%;
+  left: -8%;
+  width: 46%;
+  height: 26%;
+}
+
+.c2 {
+  top: 66%;
+  right: -6%;
+  width: 52%;
+  height: 30%;
+  animation-duration: 32s;
+  animation-direction: alternate-reverse;
+}
+
+.c3 {
+  top: 12%;
+  left: 8%;
+  width: 30%;
+  height: 18%;
+  opacity: 0.7;
+  animation-duration: 38s;
+}
+
+.c4 {
+  top: 76%;
+  left: 30%;
+  width: 44%;
+  height: 22%;
+  animation-duration: 30s;
+}
+
+.birds {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  width: min(9rem, 30vw);
+  overflow: visible;
+  transform: translateX(-56%);
+  animation: flock 14s ease-in-out infinite alternate;
+}
+
+.bird {
+  fill: none;
+  stroke: #4a5566;
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flap 900ms ease-in-out infinite alternate;
+}
+
+// 유리 로고: 반투명 면, 하늘빛 테두리, 흰 반사광. 천천히 떠 있다.
+.glass {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: min(23rem, 62vw);
+  overflow: visible;
+  filter: drop-shadow(0 18px 30px rgb(80 120 170 / 22%));
+  transform: translateX(-50%);
+  animation: float 9s var(--fs-ease) infinite alternate;
+}
+
+.glassBody {
+  backdrop-filter: blur(6px);
+}
+
+.glassShine {
+  opacity: 0.85;
+  stroke-dasharray: 900 2600;
+  animation: shine 7s ease-in-out infinite;
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  align-self: end;
+  justify-items: center;
+  text-align: center;
+}
+
+.title {
+  margin-bottom: 0.4rem;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: var(--fs-tr-caps);
+  color: #000;
+  text-transform: uppercase;
+}
+
+.line,
+.sub {
+  max-width: 34rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.line {
+  color: #000;
+}
+
+.sub {
+  color: #555;
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
+  animation: word-in var(--fs-dur) var(--fs-ease) both;
+}
+
+.extra {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-top: 1.6rem;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(6%);
+  }
+}
+
+@keyframes flock {
+  to {
+    transform: translate(-44%, -10px);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleY(0.55);
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translate(-50%, 0) rotate(-1deg);
+  }
+
+  to {
+    transform: translate(-50%, -12px) rotate(1deg);
+  }
+}
+
+@keyframes shine {
+  0% {
+    stroke-dashoffset: 3500;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .birds,
+  .bird,
+  .glass,
+  .glassShine,
+  .word {
+    animation: none;
+  }
+}
