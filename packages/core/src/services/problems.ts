@@ -17,6 +17,23 @@ import { requireActor } from "./auth";
 
 type ProblemRow = typeof problems.$inferSelect;
 
+/**
+ * 목록에 필요한 열만 고른다. 숨은 테스트·해설 같은 큰 jsonb 열을 읽지 않아, 큰 입력이 많은 문제가 늘어도
+ * 목록·피드·사이트맵이 느려지지 않는다(1.6.2 부하 측정에서 찾은 병목).
+ */
+export const summaryColumns = {
+  id: problems.id,
+  slug: problems.slug,
+  title: problems.title,
+  level: problems.level,
+  tags: problems.tags,
+  summary: problems.summary,
+  published: problems.published,
+  updatedAt: problems.updatedAt,
+};
+
+type SummaryRow = Pick<ProblemRow, keyof typeof summaryColumns>;
+
 /** DB 값이 범위를 벗어나면 입문으로 본다. */
 function levelOf(value: number): Level {
   return toLevel(value) ?? 1;
@@ -40,7 +57,7 @@ async function submissionCounts(db: Db): Promise<Map<string, { total: number; ac
 }
 
 export function toSummary(
-  row: ProblemRow,
+  row: SummaryRow,
   counts: Map<string, { total: number; accepted: number }>,
 ): ProblemSummary {
   const count = counts.get(row.id);
@@ -102,7 +119,7 @@ function matches(summary: ProblemSummary, filter: ProblemFilter): boolean {
 export async function listProblems(db: Db, filter: unknown = {}): Promise<ProblemSummary[]> {
   const parsed = validate(problemFilterSchema, filter);
   const [rows, counts] = await Promise.all([
-    db.select().from(problems).where(eq(problems.published, true)),
+    db.select(summaryColumns).from(problems).where(eq(problems.published, true)),
     submissionCounts(db),
   ]);
   return rows

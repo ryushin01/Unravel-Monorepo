@@ -94,6 +94,19 @@ type FakeWorker = {
   terminate: () => void;
 };
 
+/** Node 24에는 전역 ErrorEvent가 없어 워커 오류 이벤트를 직접 만든다. */
+class FakeErrorEvent extends Event implements ErrorEvent {
+  readonly message: string;
+  readonly filename = "";
+  readonly lineno = 0;
+  readonly colno = 0;
+  readonly error: unknown = null;
+  constructor(message: string) {
+    super("error");
+    this.message = message;
+  }
+}
+
 /** 진짜 Worker 대신 같은 코어를 비동기로 부르는 가짜 워커 */
 function fakeWorker({ hang = false } = {}) {
   const scope: {
@@ -156,5 +169,80 @@ describe("실행기", () => {
     expect(results.map((r) => r.status)).toEqual(["timeout", "passed"]);
     expect(created[0]?.terminated).toBe(true);
     expect(created).toHaveLength(2);
+  });
+  it("사용자 코드 예외는 오류로, 읽을 수 없는 응답과 워커 오류도 오류로 알려 준다", async () => {
+    const thrown = await runCases({
+      code: "function solution() { throw new Error('엉킴') }",
+      cases: [{ args: [], expected: 1 }],
+      createWorker: () => fakeWorker(),
+    });
+    expect(thrown[0]).toMatchObject({ status: "error", message: expect.stringContaining("엉킴") });
+
+    // 워커가 모르는 모양으로 답하면 채점기 응답을 읽지 못했다고 알린다.
+    const garbled = await runCases({
+      code: "function solution() { return 1 }",
+      cases: [{ args: [], expected: 1 }],
+      createWorker: () => {
+        const worker: FakeWorker = {
+          terminated: false,
+          onmessage: null,
+          onerror: null,
+          postMessage: () =>
+            setTimeout(() => worker.onmessage?.(new MessageEvent("message", { data: "?" })), 0),
+          terminate: () => {
+            worker.terminated = true;
+          },
+        };
+        return worker;
+      },
+    });
+    expect(garbled[0]).toMatchObject({
+      status: "error",
+      message: "채점기 응답을 읽지 못했습니다.",
+    });
+
+    // 워커 자체 오류(문법 오류 등)는 워커를 끝내고 다음 사례는 새 워커에서 돌린다.
+    const created: FakeWorker[] = [];
+    const crashed = await runCases({
+      code: "function solution(n) { return n }",
+      cases: [
+        { args: [1], expected: 1 },
+        { args: [2], expected: 2 },
+      ],
+      createWorker: () => {
+        const broken = created.length === 0;
+        const worker: FakeWorker = broken
+          ? {
+              terminated: false,
+              onmessage: null,
+              onerror: null,
+              postMessage: () => setTimeout(() => worker.onerror?.(new FakeErrorEvent("")), 0),
+              terminate: () => {
+                worker.terminated = true;
+              },
+            }
+          : fakeWorker();
+        created.push(worker);
+        return worker;
+      },
+    });
+    expect(crashed.map((r) => r.status)).toEqual(["error", "passed"]);
+    expect(crashed[0]?.message).toBe("실행 중 오류가 났습니다.");
+    expect(created[0]?.terminated).toBe(true);
+  });
+
+  it("취소 신호가 오면 남은 사례를 돌리지 않는다", async () => {
+    const controller = new AbortController();
+    const results = await runCases({
+      code: "function solution(n) { return n }",
+      cases: [
+        { args: [1], expected: 1 },
+        { args: [2], expected: 2 },
+      ],
+      createWorker: () => fakeWorker(),
+      signal: controller.signal,
+      onCase: () => controller.abort(),
+    });
+    expect(results).toHaveLength(1);
   });
 });

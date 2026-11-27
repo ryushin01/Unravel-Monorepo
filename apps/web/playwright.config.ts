@@ -8,6 +8,11 @@ const webFallback = 3412;
 const adminFallback = 3413;
 const unreachable = "http://127.0.0.1:9";
 
+// 시각 회귀(visual.spec.ts)는 글꼴 렌더링이 같은 Linux(CI)에서만 돈다. 기준 이미지가 없을 때 CI는
+// VISUAL_UPDATE=missing으로 처음 이미지를 만들어 아티팩트로 올린다.
+const linux = process.platform === "linux";
+const visualUpdate = process.env.VISUAL_UPDATE === "missing" ? "missing" : "none";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -16,10 +21,16 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   timeout: 60_000,
   use: { baseURL: `http://localhost:${web}`, trace: "retain-on-failure", locale: "ko-KR" },
+  // 기준 이미지는 운영체제 이름 없이 프로젝트별 폴더에 둔다(Linux 기준만 있음).
+  snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
+  updateSnapshots: visualUpdate,
+  expect: {
+    toHaveScreenshot: { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01 },
+  },
   projects: [
     {
       name: "e2e",
-      testIgnore: ["offline.spec.ts", "storybook.spec.ts"],
+      testIgnore: ["offline.spec.ts", "storybook.spec.ts", "visual.spec.ts"],
       use: { ...devices["Desktop Chrome"] },
     },
     { name: "mobile", testMatch: ["responsive.spec.ts"], use: { ...devices["Pixel 7"] } },
@@ -29,6 +40,23 @@ export default defineConfig({
       testMatch: ["storybook.spec.ts"],
       use: { ...devices["Desktop Chrome"], contextOptions: { reducedMotion: "reduce" } },
     },
+    ...(linux
+      ? [
+          {
+            name: "visual-desktop",
+            testMatch: ["visual.spec.ts"],
+            use: {
+              ...devices["Desktop Chrome"],
+              contextOptions: { reducedMotion: "reduce" as const },
+            },
+          },
+          {
+            name: "visual-mobile",
+            testMatch: ["visual.spec.ts"],
+            use: { ...devices["Pixel 7"], contextOptions: { reducedMotion: "reduce" as const } },
+          },
+        ]
+      : []),
   ],
   webServer: [
     {

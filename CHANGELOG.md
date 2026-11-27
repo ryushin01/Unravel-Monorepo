@@ -2,6 +2,25 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.6.2] - 2026-11-27
+
+### 추가
+
+- 커버리지 기준(Jest 내장, V8): 로직 계층(채점·마크다운 파이프라인·도메인)과 core 게이트웨이 네 파일은 80% 미만이면 실패, 나머지 패키지는 지금 측정값을 기준선으로 걸었습니다. CI가 패키지별 커버리지 표를 `$GITHUB_STEP_SUMMARY`에 씁니다.
+- 테스트: HTTP 게이트웨이(openapi-fetch) 전 경로와 오류 변환, 환경 변수별 게이트웨이 선택과 API·DB 대체, 채점 실행기의 오류·응답 이상·워커 오류·취소.
+- 시각 회귀(Playwright `toHaveScreenshot`): 유저 웹·백오피스 주요 화면(데스크톱·모바일)과 Storybook 모든 스토리. 기준 이미지는 CI(ubuntu)에서 만든 것만 둡니다.
+- 접근성: 공개 문제 50개마다 설명·모든 단계·모범 답안 해설을 axe로 검사(`a11y.spec.ts`).
+- 성능: size-limit(클라이언트 JS·CSS, brotli, 지금 측정값), Lighthouse CI(유저 웹 3쪽·백오피스 로그인, 결과는 파일로만), 로컬 전용 NestJS API 부하 측정 `yarn perf:api`(autocannon).
+- `yarn check`(= `check:static` + `check:e2e`): CI와 같은 검사를 로컬에서 한 번에 돌립니다. CI가 같은 스크립트를 부릅니다.
+
+### 바뀜
+
+- CI: Yarn·Turborepo 로컬 캐시·`.next/cache`·Playwright 브라우저 캐시, 문서만 바뀐 PR은 무거운 단계 건너뛰기, 빌드 한 번을 번들 크기·E2E·Lighthouse가 다시 씀, 실패할 때만 리포트·차이 이미지·Lighthouse 결과를 올림(7일 보관). 이전 실행 취소(`concurrency`)는 그대로입니다.
+
+### 수정
+
+- 문제 목록(유저 웹·피드·사이트맵·백오피스)이 숨은 테스트·해설 같은 큰 jsonb 열까지 읽어 느리던 것을, 목록에 필요한 열만 읽게 고쳤습니다. 로컬 부하 측정에서 `GET /problems`가 초당 3건 → 300건 이상으로 빨라졌습니다.
+
 ## [1.6.1] - 2026-11-27
 
 ### 수정

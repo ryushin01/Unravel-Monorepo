@@ -1,12 +1,13 @@
 {
   "name": "@unravel/config",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "type": "module",
   "exports": {
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./tsconfig.next.json": "./tsconfig.next.json",
-    "./security-headers": "./security-headers.mjs"
+    "./security-headers": "./security-headers.mjs",
+    "./jest-coverage": "./jest-coverage.mjs"
   },
   "bin": {
     "tsc7": "./bin/tsc7.mjs"

@@ -1,6 +1,6 @@
 {
   "name": "unravel",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "description": "엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스",
   "packageManager": "yarn@4.19.0",
@@ -24,13 +24,23 @@
     "build-storybook": "yarn workspace @unravel/ui build-storybook",
     "db:generate": "yarn workspace @unravel/core db:generate",
     "db:migrate": "yarn workspace @unravel/core db:migrate",
-    "check": "yarn lint && yarn typecheck && yarn test",
-    "brand": "node scripts/render-brand.mjs"
+    "check": "yarn check:static && yarn check:e2e",
+    "brand": "node scripts/render-brand.mjs",
+    "size": "size-limit",
+    "perf:lighthouse": "node scripts/lighthouse.mjs",
+    "perf:api": "node scripts/api-load.mjs",
+    "coverage:summary": "node scripts/coverage-summary.mjs",
+    "check:static": "yarn lint && yarn typecheck && yarn test && yarn coverage:summary",
+    "check:e2e": "NEXT_PUBLIC_DEMO=1 yarn build && yarn size && yarn test:e2e && yarn perf:lighthouse"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
+    "@size-limit/file": "^14.3.0",
+    "autocannon": "^9.0.0",
     "postcss": "^8",
+    "size-limit": "^14.3.0",
     "stylelint": "^18.1.0",
     "stylelint-config-standard-scss": "^18.0.0",
     "turbo": "^2.11.13",

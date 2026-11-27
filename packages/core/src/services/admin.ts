@@ -12,7 +12,7 @@ import type { Db } from "../db/client";
 import { assessments, companies, problems, submissions, users } from "../db/schema";
 import { AppError, validate } from "../errors";
 import { requireActor } from "./auth";
-import { submissionCounts, toFull, toSummary } from "./problems";
+import { submissionCounts, summaryColumns, toFull, toSummary } from "./problems";
 import { querySubmissions } from "./submissions";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -65,7 +65,7 @@ export async function adminListProblems(
 ): Promise<ProblemSummary[]> {
   requireActor(actor, "admin");
   const [rows, counts] = await Promise.all([
-    db.select().from(problems).orderBy(asc(problems.level), asc(problems.title)),
+    db.select(summaryColumns).from(problems).orderBy(asc(problems.level), asc(problems.title)),
     submissionCounts(db),
   ]);
   return rows.map((row) => toSummary(row, counts));

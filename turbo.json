@@ -2,6 +2,7 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
   "globalEnv": [],
+  "globalPassThroughEnv": ["GITHUB_STEP_SUMMARY", "CHROME_PATH"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -29,7 +30,7 @@
     "test:e2e": {
       "dependsOn": ["build", "@unravel/admin#build"],
       "cache": false,
-      "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"]
+      "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH", "VISUAL_UPDATE"]
     },
     "dev": {
       "cache": false,

@@ -36,3 +36,4 @@ playwright/.cache/
 .idea/
 .data/
 *.log
+.lighthouseci/

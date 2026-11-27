@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.6.2",
+    date: "2026-11-27",
+    summary:
+      "추가: 커버리지 기준(Jest 내장, V8): 로직 계층(채점·마크다운 파이프라인·도메인)과 core 게이트웨이 네 파일은 80% 미만이면 실패, 나머지 패키지는 지금 측정값을 기준선으로 걸었습니다. 테스트: HTTP 게이트웨이(openapi-fetch) 전 경로와 오류 변환, 환경 변수별 게이트웨이 선택과 API·DB 대체, 채점 실행기의 오류·응답 이상·워커 오류·취소. / 바뀜: CI: Yarn·Turborepo 로컬 캐시·.next/cache·Playwright 브라우저 캐시, 문서만 바뀐 PR은 무거운 단계 건너뛰기, 빌드 한 번을 번들 크기·E2E·Lighthouse가 다시 씀, 실패할 때만 리포트·차이 이미지·Light… / 수정: 문제 목록(유저 웹·피드·사이트맵·백오피스)이 숨은 테스트·해설 같은 큰 jsonb 열까지 읽어 느리던 것을, 목록에 필요한 열만 읽게 고쳤습니다.",
+  },
+  {
     version: "1.6.1",
     date: "2026-11-27",
     summary:
