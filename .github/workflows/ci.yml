@@ -77,10 +77,15 @@ jobs:
     timeout-minutes: 40
     env:
       CI: "true"
-      # 시각 회귀 기준 이미지가 아직 없으면 처음 한 번 만든다(아래에서 아티팩트로 올림).
-      VISUAL_UPDATE: ${{ hashFiles('apps/web/e2e/__screenshots__/**') == '' && 'missing' || 'none' }}
     steps:
       - uses: actions/checkout@v5
+      # 시각 회귀 기준 이미지가 아직 없으면 처음 한 번 만든다(아래에서 아티팩트로 올림).
+      - run: |
+          if [ -n "$(find apps/web/e2e/__screenshots__ -name '*.png' 2>/dev/null | head -1)" ]; then
+            echo "VISUAL_UPDATE=none" >> "$GITHUB_ENV"
+          else
+            echo "VISUAL_UPDATE=missing" >> "$GITHUB_ENV"
+          fi
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
