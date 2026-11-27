@@ -56,7 +56,9 @@ const adminScreens = [
 ] as const;
 
 test("백오피스 화면: 로그인·대시보드·문제 관리·문제 편집", async ({ page }) => {
+  // 서버를 띄운 뒤 첫 방문만 하늘 장면이 늦게 그려지는 일이 있어(CI에서 3% 차이), 한 번 들렀다가 다시 연다.
   await page.goto(`${ADMIN}/login`);
+  await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await settle(page);
   await expect(page).toHaveScreenshot("admin-login.png");
