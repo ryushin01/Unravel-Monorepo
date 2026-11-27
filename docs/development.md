@@ -62,7 +62,16 @@ packages/
 - 새 공개 화면을 더하면 `buildSitemap`에 넣을지, 로그인이 필요하면 `robots.ts`의 `DISALLOWED_PATHS`에 넣을지 정합니다. 페이지가 `alternates`를 정하면 부모의 피드 링크를 덮으므로 `pageAlternates(경로)`를 씁니다.
 - 해설 단계의 흐름은 `@unravel/domain`의 제너레이터(`stepReveal`, 감싼 `createStepRevealer`)가 정하고 `StepReveal`이 그립니다.
 
+## 품질 검사(`yarn check`)
+
+- `yarn check` = `yarn check:static`(린트·타입·단위 테스트와 커버리지 기준·커버리지 표) + `yarn check:e2e`(빌드 → `yarn size` → `yarn test:e2e` → `yarn perf:lighthouse`). CI의 두 작업이 같은 스크립트를 부릅니다.
+- 커버리지: Jest 내장(V8). 공통 설정은 `@unravel/config/jest-coverage`. judge·markdown·domain과 core 게이트웨이 네 파일은 80% 미만이면 실패하고, 나머지 패키지는 1.6.2 측정값이 기준선입니다(값은 각 `jest.config.mjs` 주석). 기준선은 올리기만 하고 내리지 않습니다. `yarn coverage:summary`가 표를 만들고 CI는 `$GITHUB_STEP_SUMMARY`에 붙입니다.
+- 번들 크기: `.size-limit.json`(brotli, 1.6.2 측정값). Lighthouse CI: `lighthouse/`(데스크톱 설정, 카테고리 점수 최솟값은 1.6.2 CI 측정값), 결과는 `.lighthouseci/`에 파일로만 남습니다.
+- API 부하: `yarn build` 뒤 `yarn perf:api`가 메모리 PGlite API를 3430 포트에 띄워 autocannon으로 잽니다(로컬 전용, 운영 DB·주소에 쓰지 않음).
+- 시각 회귀: `e2e/visual.spec.ts`(유저 웹·백오피스 주요 화면 데스크톱·모바일, Storybook 모든 스토리). 글꼴 렌더링이 운영체제마다 달라 Linux(CI)에서만 돌고 macOS에서는 건너뜁니다. 기준 이미지(`e2e/__screenshots__/`)가 없으면 CI가 `VISUAL_UPDATE=missing`으로 만들어 `visual-baseline` 아티팩트로 올리므로, 화면을 일부러 바꿨다면 기준 이미지 폴더를 지운 채 푸시해 새 아티팩트를 받아 커밋합니다.
+- 접근성: 모든 화면·상태를 axe로 봅니다(`web`·`admin`·`offline`·`a11y`(공개 문제 50개 × 설명·모든 단계·모범 답안 해설)·`storybook`). Storybook a11y 애드온은 `a11y.test: "error"`라 위반이 있으면 실패합니다.
+
 ## E2E
 
-- `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기)을 돌립니다.
+- `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기), `a11y`(e2e 프로젝트 안, 문제 50개 axe), Linux에서는 `visual-desktop`·`visual-mobile`(시각 회귀)을 돌립니다.
 - 포트 3410~3413을 씁니다. 다른 프로젝트 서버를 끄지 않습니다.
