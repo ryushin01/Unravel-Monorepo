@@ -1,14 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { codeBlock, doc, h, p, t } from "@unravel/domain";
 import { useState } from "react";
-import { sampleEditorial } from "../stories/fixtures";
+import { sampleEditorial, sampleStatement } from "../stories/fixtures";
 import { VerdictBadge } from "./badge";
 import { CaseResults } from "./case-results";
 import { CodeEditor } from "./code-editor";
 import { EditorialReveal } from "./editorial-reveal";
 import { TextField } from "./field";
-import { RichTextView } from "./rich-text";
+import { MarkdownView } from "./markdown-view";
 import { StepReveal } from "./step-reveal";
 
 describe("TextField", () => {
@@ -22,8 +21,8 @@ describe("TextField", () => {
 
 describe("StepReveal", () => {
   const steps = [
-    { title: "읽기", body: doc(p("첫 단계")) },
-    { title: "코드", body: doc(p("둘째 단계")) },
+    { title: "읽기", content: <p>첫 단계</p> },
+    { title: "코드", content: <p>둘째 단계</p> },
   ];
 
   it("한 단계씩 펼치고 새 단계 제목으로 초점을 옮긴다", async () => {
@@ -90,17 +89,21 @@ describe("CodeEditor", () => {
   });
 });
 
-describe("RichTextView", () => {
-  it("허용한 서식을 의미 있는 요소로 그린다", () => {
-    render(
-      <RichTextView
-        doc={doc(h(2, "입력"), p("굵게 ", t("강조", "bold")), codeBlock("return 1;"))}
-        headingOffset={1}
-      />,
+describe("MarkdownView", () => {
+  it("서버 파이프라인 결과를 제목·표·수식(MathML)·이름 있는 코드 영역으로 보여 준다", () => {
+    render(<MarkdownView>{sampleStatement}</MarkdownView>);
+    expect(screen.getByRole("heading", { level: 3, name: /입력/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "‘입력’ 제목으로 바로 가는 링크" })).toHaveAttribute(
+      "href",
+      "#md-story-statement-입력",
     );
-    expect(screen.getByRole("heading", { level: 3, name: "입력" })).toBeInTheDocument();
-    expect(screen.getByText("강조").closest("strong")).not.toBeNull();
-    expect(screen.getByRole("region", { name: "코드 예시" })).toHaveTextContent("return 1;");
+    expect(screen.getByRole("table", { hidden: true })).toHaveTextContent("돌려줄 값");
+    // jsdom은 MathML 요소의 계산된 스타일을 못 구하므로 숨김 판정 없이(hidden) 찾는다. 브라우저 검사는 E2E axe가 맡는다.
+    expect(screen.getAllByRole("math", { hidden: true }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "JavaScript 코드", hidden: true })).toHaveTextContent(
+      'return rope.split("-").filter(Boolean).length;',
+    );
+    expect(screen.getByText("JavaScript", { selector: "figcaption" })).toBeVisible();
   });
 });
 
@@ -175,7 +178,7 @@ describe("EditorialReveal", () => {
       expect(screen.getByRole("heading", { name })).toBeVisible();
     }
     expect(screen.getByText("O(n)")).toBeVisible();
-    expect(screen.getByRole("region", { name: "모범 답안 JavaScript 코드" })).toHaveTextContent(
+    expect(screen.getByRole("region", { name: "JavaScript 코드" })).toHaveTextContent(
       "function solution(lengths, k)",
     );
     expect(onOpenChange).toHaveBeenLastCalledWith(true);

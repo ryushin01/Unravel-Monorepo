@@ -1,4 +1,4 @@
-import { codeBlock, doc, h, p, t, ul } from "@unravel/domain";
+import { codeBlock, doc, h, md, p, t, ul } from "./markdown";
 import { c, editorial, type SeedProblem, starter, step } from "./shared";
 
 // Lv.1 입문
@@ -41,6 +41,18 @@ export const level1Problems: SeedProblem[] = [
       ),
       h(3, "출력"),
       p("길이가 k 이상인 실 길이의 합. 쓸 수 있는 실이 없으면 0입니다."),
+      // 1.5.0: 마크다운 표로 입력에 따른 결과를 한눈에 보여 준다.
+      md(
+        [
+          "### 한눈에 보기",
+          "",
+          "| 실 길이 | k | 쓸 수 있나 |",
+          "| ---: | ---: | :---: |",
+          "| 3 | 5 | 아니요 |",
+          "| 5 | 5 | 예(같아도 포함) |",
+          "| 8 | 5 | 예 |",
+        ].join("\n"),
+      ),
     ),
     starterCode: starter("lengths, k", "0"),
     examples: [c([[3, 8, 5, 10], 5], 23), c([[1, 2], 3], 0)],
@@ -77,7 +89,8 @@ export const level1Problems: SeedProblem[] = [
         codeBlock(
           "function solution(lengths, k) {\n  let sum = 0;\n  for (const length of lengths) {\n    if (length >= k) sum += length;\n  }\n  return sum;\n}",
         ),
-        p("배열을 한 번 훑으므로 시간은 O(n), 추가 공간은 O(1)입니다."),
+        // 1.5.0: 마크다운 수식(KaTeX)으로 복잡도를 적는다.
+        md("배열을 한 번 훑으므로 시간은 $O(n)$, 추가 공간은 $O(1)$입니다."),
       ),
       step(
         "놓치기 쉬운 경우",

@@ -1,13 +1,16 @@
 "use client";
 
-import { createStepRevealer, type RevealState, type Step } from "@unravel/domain";
-import { useEffect, useRef, useState } from "react";
+import { createStepRevealer, type RevealState } from "@unravel/domain";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "./button";
-import { RichTextView } from "./rich-text";
+import { MarkdownView } from "./markdown-view";
 import styles from "./step-reveal.module.scss";
 
+/** 단계 제목과 서버에서 미리 그린 본문 */
+export type StepView = { title: string; content: ReactNode };
+
 export type StepRevealProps = {
-  steps: Step[];
+  steps: StepView[];
   /** 처음에 펼쳐 둘 단계 수(이전에 본 만큼) */
   initialRevealed?: number;
   onRevealChange?: (count: number) => void;
@@ -40,7 +43,7 @@ export function StepReveal({
     }
   }, [moveFocus]);
 
-  const update = (state: RevealState) => {
+  const update = (state: RevealState<StepView>) => {
     setView(state);
     onRevealChange?.(state.revealed);
     setMoveFocus(state.revealed > 0);
@@ -76,7 +79,7 @@ export function StepReveal({
               <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
               {step.title}
             </Heading>
-            <RichTextView doc={step.body} headingOffset={2} />
+            <MarkdownView>{step.content}</MarkdownView>
           </article>
         ))}
       </div>

@@ -1,4 +1,4 @@
-import type { CaseResult, Editorial, RichDoc, Step, TestCase } from "@unravel/domain";
+import type { CaseResult, ContentDoc, Editorial, RichDoc, Step, TestCase } from "@unravel/domain";
 import {
   boolean,
   index,
@@ -48,7 +48,8 @@ export const problems = pgTable(
     level: integer("level").notNull(),
     tags: jsonb("tags").$type<string[]>().notNull(),
     summary: text("summary").notNull(),
-    statement: jsonb("statement").$type<RichDoc>().notNull(),
+    /** 마크다운({ type: "markdown" }) 또는 1.4.0까지의 Tiptap JSON. 둘 다 jsonb라 마이그레이션이 필요 없다. */
+    statement: jsonb("statement").$type<ContentDoc>().notNull(),
     starterCode: text("starter_code").notNull(),
     examples: jsonb("examples").$type<TestCase[]>().notNull(),
     hiddenTests: jsonb("hidden_tests").$type<TestCase[]>().notNull(),

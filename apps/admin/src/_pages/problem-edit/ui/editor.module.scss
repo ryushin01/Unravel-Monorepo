@@ -87,3 +87,45 @@
   box-shadow: var(--fs-card-shadow);
   backdrop-filter: blur(12px);
 }
+
+// 마크다운 입력칸과 미리보기: 넓은 화면에서는 나란히, 좁으면 위아래로
+.markdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.markdownInput {
+  min-height: 12rem;
+  font-family: $font-mono;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.preview {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  background: $ink;
+  border: 1px dashed $line-strong;
+  border-radius: $radius-lg;
+}
+
+.previewTitle {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $muted;
+  letter-spacing: 0.08em;
+}
+
+.previewEmpty {
+  color: $muted;
+}
+
+.previewError {
+  color: $danger;
+}

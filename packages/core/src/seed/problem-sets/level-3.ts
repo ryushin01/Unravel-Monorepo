@@ -1,4 +1,4 @@
-import { codeBlock, doc, h, p, t, ul } from "@unravel/domain";
+import { codeBlock, doc, h, p, t, ul } from "./markdown";
 import { c, editorial, type SeedProblem, starter, step } from "./shared";
 
 // Lv.3 중급

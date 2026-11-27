@@ -1,4 +1,10 @@
-import { problemInputSchema, stableStringify, type TestCase } from "@unravel/domain";
+import {
+  markdownCodeBlocks,
+  problemInputSchema,
+  stableStringify,
+  type TestCase,
+  toMarkdownSource,
+} from "@unravel/domain";
 import { createJudgeCore } from "@unravel/judge";
 import type { SeedProblem } from "./shared";
 
@@ -23,12 +29,8 @@ function expectAllPass(code: string, problem: SeedProblem): number {
 /** 해설 단계에 실린 코드 블록 가운데 solution 함수 전체가 있는 것(힙 예시는 건너뜀). */
 function stepSolutions(problem: SeedProblem): string[] {
   return problem.steps
-    .flatMap((s) => s.body.content)
-    .flatMap((n) =>
-      n.type === "codeBlock"
-        ? [(n.content ?? []).map((c) => (c.type === "text" ? c.text : "")).join("")]
-        : [],
-    )
+    .flatMap((s) => markdownCodeBlocks(toMarkdownSource(s.body)))
+    .map((block) => block.code)
     .filter((code) => code.startsWith("function solution") && !code.includes("MinHeap"));
 }
 
@@ -59,6 +61,13 @@ export function checkProblemSet(name: string, problems: SeedProblem[], { publish
     });
 
     if (!published) return;
+
+    it.each(table)("%s: 본문이 마크다운이고, 해설 단계에서 코드 블록을 찾는다", (_slug, p) => {
+      const bodies = [p.statement, ...p.steps.map((s) => s.body)];
+      expect(bodies.map((c) => c.type)).not.toContain("doc");
+      const blocks = p.steps.flatMap((s) => markdownCodeBlocks(toMarkdownSource(s.body)));
+      expect(blocks.length).toBeGreaterThan(0);
+    });
 
     it.each(table)("%s: 예시 2개 이상, 숨은 테스트 5개 이상(경계값 포함)", (_slug, problem) => {
       expect(problem.examples.length).toBeGreaterThanOrEqual(2);

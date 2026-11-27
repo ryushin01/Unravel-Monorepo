@@ -1,0 +1,5 @@
+{
+  "extends": "@unravel/config/tsconfig.base.json",
+  "compilerOptions": { "types": ["jest", "node"] },
+  "include": ["src"]
+}

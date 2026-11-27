@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.5.0",
+    date: "2026-11-27",
+    summary:
+      '추가: 문제 설명·단계별 해설·모범 답안 해설을 마크다운으로 쓰고 서버에서 그립니다. 백오피스 문제 편집기: 문제 설명·단계 본문·접근 방법·핵심 아이디어를 마크다운으로 입력하고, 입력이 멈추면 유저 웹과 같은 파이프라인으로 그린 미리보기를 옆에 보여 줍니다(운영자만 부를 수 있는 서버 액션). / 바뀜: 본문 형식: statement·단계 body·해설 approach·keyIdea가 { type: "markdown", source }와 예전 Tiptap JSON({ type: "doc" })을 함께 받습니다(contentDocSchema). 시드 30문제와 해설을 마크다운으로 바꿨습니다(시드 도우미 doc()이 변환, 글자 속 기호는 이스케이프). / 제거: RichTextView(@unravel/ui)와 스토리.',
+  },
+  {
     version: "1.4.0",
     date: "2026-11-27",
     summary:

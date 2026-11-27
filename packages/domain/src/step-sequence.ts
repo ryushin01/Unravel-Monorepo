@@ -1,14 +1,15 @@
-import type { Step } from "./problem";
-
 /** 해설 단계 진행 상태. 화면은 이 값만 보고 그린다. */
-export type RevealState = {
+/** 단계는 제목만 있으면 된다(본문은 서버에서 미리 그린 React 요소일 수도 있다). */
+export type RevealStep = { title: string };
+
+export type RevealState<S extends RevealStep = RevealStep> = {
   /** 지금까지 펼친 단계 수 */
   revealed: number;
   total: number;
   /** 펼쳐진 단계(앞에서부터) */
-  visible: readonly Step[];
+  visible: readonly S[];
   /** 다음에 펼칠 단계. 모두 펼쳤으면 null */
-  next: Step | null;
+  next: S | null;
   done: boolean;
 };
 
@@ -19,7 +20,7 @@ function clamp(value: number, total: number): number {
   return Math.min(Math.max(Math.trunc(value), 0), total);
 }
 
-function snapshot(steps: readonly Step[], revealed: number): RevealState {
+function snapshot<S extends RevealStep>(steps: readonly S[], revealed: number): RevealState<S> {
   return {
     revealed,
     total: steps.length,
@@ -34,10 +35,10 @@ function snapshot(steps: readonly Step[], revealed: number): RevealState {
  * `yield`가 현재 상태를 돌려주고, 다음 `next(명령)`이 들어오면 상태를 바꿔 다시 `yield`한다.
  * 한 번 펼친 단계는 접히지 않고, 되돌리기는 `"reset"`뿐이다(StepReveal의 규칙).
  */
-export function* stepReveal(
-  steps: readonly Step[],
+export function* stepReveal<S extends RevealStep>(
+  steps: readonly S[],
   initialRevealed = 0,
-): Generator<RevealState, never, RevealCommand | undefined> {
+): Generator<RevealState<S>, never, RevealCommand | undefined> {
   let revealed = clamp(initialRevealed, steps.length);
   while (true) {
     const command: RevealCommand | undefined = yield snapshot(steps, revealed);
@@ -49,7 +50,7 @@ export function* stepReveal(
 }
 
 /** 제너레이터를 화면 코드에서 쓰기 쉽게 감싼다. 첫 `yield`까지 미리 돌려 두고, 명령마다 새 상태를 돌려준다. */
-export function createStepRevealer(steps: readonly Step[], initialRevealed = 0) {
+export function createStepRevealer<S extends RevealStep>(steps: readonly S[], initialRevealed = 0) {
   const flow = stepReveal(steps, initialRevealed);
   let state = flow.next().value;
   const send = (command: RevealCommand) => {
@@ -57,7 +58,7 @@ export function createStepRevealer(steps: readonly Step[], initialRevealed = 0) 
     return state;
   };
   return {
-    get state(): RevealState {
+    get state(): RevealState<S> {
       return state;
     },
     advance: () => send("next"),
@@ -66,4 +67,6 @@ export function createStepRevealer(steps: readonly Step[], initialRevealed = 0) 
   };
 }
 
-export type StepRevealer = ReturnType<typeof createStepRevealer>;
+export type StepRevealer<S extends RevealStep = RevealStep> = ReturnType<
+  typeof createStepRevealer<S>
+>;

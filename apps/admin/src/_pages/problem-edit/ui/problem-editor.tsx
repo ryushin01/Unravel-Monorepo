@@ -3,18 +3,17 @@
 import {
   DEFAULT_MEMORY_LIMIT_MB,
   DEFAULT_TIME_LIMIT_MS,
-  doc,
   type Editorial,
   formatTimeLimit,
   LEVELS,
   levelLabel,
   type ModelAnswer,
+  markdown,
   type ProblemFull,
-  p,
-  type RichDoc,
   summarize,
   type TestCase,
   testCaseSchema,
+  toMarkdownSource,
   verdictLabel,
 } from "@unravel/domain";
 import { runCases } from "@unravel/judge";
@@ -27,14 +26,15 @@ import {
   TextAreaField,
   TextField,
 } from "@unravel/ui";
-import { RichTextEditor } from "@unravel/ui/editor";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { saveProblemAction } from "../api/problem-actions";
 import styles from "./editor.module.scss";
+import { MarkdownField } from "./markdown-field";
 
-type StepDraft = { key: string; title: string; body: RichDoc };
+/** 단계 본문은 마크다운 원문으로 편집한다(옛 Tiptap JSON은 불러올 때 마크다운으로 바꿈). */
+type StepDraft = { key: string; title: string; body: string };
 
 const casesSchema = z.array(testCaseSchema);
 
@@ -67,11 +67,11 @@ const blank: ProblemFull = {
   published: false,
   acceptedCount: 0,
   submissionCount: 0,
-  statement: doc(p("")),
+  statement: markdown(""),
   starterCode: "function solution() {\n  // 여기에 풀이를 작성하세요.\n  return null;\n}\n",
   examples: [{ args: [1], expected: 1 }],
   hiddenTests: [],
-  steps: [{ title: "문제 다시 읽기", body: doc(p("")) }],
+  steps: [{ title: "문제 다시 읽기", body: markdown("") }],
   hiddenCount: 0,
   referenceSolution: "function solution(x) {\n  return x;\n}\n",
   timeLimitMs: DEFAULT_TIME_LIMIT_MS,
@@ -84,8 +84,8 @@ const javascriptAnswer = (code: string): ModelAnswer => ({ language: "javascript
 
 /** 해설을 새로 쓸 때의 빈 틀 */
 const blankEditorial = (reference: string): Editorial => ({
-  approach: doc(p("")),
-  keyIdea: doc(p("")),
+  approach: markdown(""),
+  keyIdea: markdown(""),
   timeComplexity: "O(n)",
   spaceComplexity: "O(1)",
   complexityNote: "",
@@ -103,20 +103,20 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
   const [tags, setTags] = useState(source.tags.join(", "));
   const [summary, setSummary] = useState(source.summary);
   const [published, setPublished] = useState(source.published);
-  const [statement, setStatement] = useState<RichDoc>(source.statement);
+  const [statement, setStatement] = useState(toMarkdownSource(source.statement));
   const [starterCode, setStarterCode] = useState(source.starterCode);
   const [examples, setExamples] = useState(pretty(source.examples));
   const [hidden, setHidden] = useState(pretty(source.hiddenTests));
   const [steps, setSteps] = useState<StepDraft[]>(
-    source.steps.map((s) => ({ key: newKey(), ...s })),
+    source.steps.map((s) => ({ key: newKey(), title: s.title, body: toMarkdownSource(s.body) })),
   );
   const [reference, setReference] = useState(source.referenceSolution);
   const [timeLimit, setTimeLimit] = useState(String(source.timeLimitMs));
   const [memoryLimit, setMemoryLimit] = useState(String(source.memoryLimitMb));
   const [hasEditorial, setHasEditorial] = useState(source.editorial !== null);
   const startEditorial = source.editorial ?? blankEditorial(source.referenceSolution);
-  const [approach, setApproach] = useState<RichDoc>(startEditorial.approach);
-  const [keyIdea, setKeyIdea] = useState<RichDoc>(startEditorial.keyIdea);
+  const [approach, setApproach] = useState(toMarkdownSource(startEditorial.approach));
+  const [keyIdea, setKeyIdea] = useState(toMarkdownSource(startEditorial.keyIdea));
   const [timeComplexity, setTimeComplexity] = useState(startEditorial.timeComplexity);
   const [spaceComplexity, setSpaceComplexity] = useState(startEditorial.spaceComplexity);
   const [complexityNote, setComplexityNote] = useState(startEditorial.complexityNote);
@@ -149,18 +149,22 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
           .map((t) => t.trim())
           .filter(Boolean),
         summary,
-        statement,
+        // 1.5.0부터 본문은 마크다운으로 저장한다.
+        statement: markdown(statement),
         starterCode,
         examples: ex.ok ? ex.value : [],
         hiddenTests: hi.ok ? hi.value : [],
-        steps: steps.map(({ title: stepTitle, body }) => ({ title: stepTitle, body })),
+        steps: steps.map(({ title: stepTitle, body }) => ({
+          title: stepTitle,
+          body: markdown(body),
+        })),
         referenceSolution: reference,
         timeLimitMs: Number(timeLimit),
         memoryLimitMb: Number(memoryLimit),
         editorial: hasEditorial
           ? {
-              approach,
-              keyIdea,
+              approach: markdown(approach),
+              keyIdea: markdown(keyIdea),
               timeComplexity,
               spaceComplexity,
               complexityNote,
@@ -304,12 +308,14 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
 
       <Panel title="문제 설명" id="statement">
         <div id="field-statement">
-          <RichTextEditor
+          <MarkdownField
             label="설명"
             value={statement}
             onChange={setStatement}
-            error={errors.statement}
-            hint="입력·출력·제한을 소제목(소제목 버튼)으로 나눠 적습니다."
+            error={errors["statement.source"] ?? errors.statement}
+            hint="입력·출력·제한을 ### 소제목으로 나눠 적습니다."
+            headingOffset={1}
+            rows={14}
           />
         </div>
         <CodeEditor label="시작 코드" value={starterCode} onChange={setStarterCode} minRows={6} />
@@ -386,12 +392,14 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
                 }
                 error={errors[`steps.${index}.title`]}
               />
-              <RichTextEditor
+              <MarkdownField
                 label={`${index + 1}단계 본문`}
                 value={step.body}
                 onChange={(body) =>
                   setSteps((prev) => prev.map((s) => (s.key === step.key ? { ...s, body } : s)))
                 }
+                error={errors[`steps.${index}.body.source`] ?? errors[`steps.${index}.body`]}
+                headingOffset={2}
               />
               <div className={styles.stepActions}>
                 <Button
@@ -426,7 +434,7 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
           onClick={() =>
             setSteps((prev) => [
               ...prev,
-              { key: newKey(), title: `${prev.length + 1}단계`, body: doc(p("")) },
+              { key: newKey(), title: `${prev.length + 1}단계`, body: "" },
             ])
           }
           disabled={steps.length >= 10}
@@ -446,17 +454,19 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
         </label>
         {hasEditorial ? (
           <div id="field-editorial" className={styles.editorial}>
-            <RichTextEditor
+            <MarkdownField
               label="접근 방법"
               value={approach}
               onChange={setApproach}
-              error={errors["editorial.approach"]}
+              error={errors["editorial.approach.source"] ?? errors["editorial.approach"]}
+              headingOffset={3}
             />
-            <RichTextEditor
+            <MarkdownField
               label="핵심 아이디어"
               value={keyIdea}
               onChange={setKeyIdea}
-              error={errors["editorial.keyIdea"]}
+              error={errors["editorial.keyIdea.source"] ?? errors["editorial.keyIdea"]}
+              headingOffset={3}
             />
             <div className={styles.grid}>
               <TextField

@@ -1,6 +1,7 @@
 export * from "./admin";
 export type { paths as ApiPaths } from "./api-paths.generated";
 export * from "./assessment";
+export * from "./content";
 export * from "./judge";
 export * from "./note";
 export * from "./problem";

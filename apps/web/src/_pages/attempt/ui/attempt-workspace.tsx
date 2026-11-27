@@ -1,15 +1,22 @@
 "use client";
 
 import type { AttemptView } from "@unravel/domain";
-import { LevelBadge, RichTextView } from "@unravel/ui";
+import { LevelBadge, MarkdownView } from "@unravel/ui";
 import { useRouter } from "next/navigation";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Countdown, FinishButton } from "@/features/attempt";
 import { SolveWorkspace } from "@/features/solve";
 import styles from "./attempt.module.scss";
 
 /** 응시 화면: 문제 탭, 남은 시간, 문제별 최고 점수, 제출 마치기 */
-export function AttemptWorkspace({ view }: { view: AttemptView }) {
+/** statements: 서버에서 미리 그린 문제 설명(문제 주소 이름별) */
+export function AttemptWorkspace({
+  view,
+  statements,
+}: {
+  view: AttemptView;
+  statements: Record<string, ReactNode>;
+}) {
   const [index, setIndex] = useState(0);
   const [expired, setExpired] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -88,7 +95,7 @@ export function AttemptWorkspace({ view }: { view: AttemptView }) {
           <section className={styles.statement} aria-label="문제 설명">
             <h2 className={styles.title}>{problem.title}</h2>
             <LevelBadge level={problem.level} />
-            <RichTextView doc={problem.statement} headingOffset={1} />
+            <MarkdownView>{statements[problem.slug]}</MarkdownView>
           </section>
           <SolveWorkspace
             slug={problem.slug}

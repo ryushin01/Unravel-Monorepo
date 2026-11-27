@@ -10,6 +10,7 @@
       "!**/storybook-static",
       "!**/public/storybook",
       "!**/drizzle/meta",
+      "!**/*.generated.json",
       "!.yarn",
       "!**/*.scss"
     ]

@@ -14,6 +14,7 @@ $muted: var(--u-muted); // 10.2:1
 $dim: var(--u-dim); // 6.1:1
 $ember: var(--u-ember); // 7.1:1, 작은 강조 글자
 $ember-soft: var(--u-ember-soft);
+$prose-accent: var(--u-prose-accent); // 본문(마크다운) 소제목·링크 글자. 유저 웹은 ember-soft, 백오피스는 ember
 $red: var(--u-red); // 넓은 면·원반
 $red-deep: var(--u-red-deep);
 $glow: var(--u-glow);

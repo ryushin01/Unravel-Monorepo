@@ -1,7 +1,6 @@
 "use client";
 
-import type { Editorial } from "@unravel/domain";
-import { EditorialReveal } from "@unravel/ui";
+import { EditorialReveal, type EditorialView } from "@unravel/ui";
 import { useEffect, useState } from "react";
 import { readNumber, writeNumber } from "@/shared/lib";
 
@@ -12,7 +11,7 @@ export function EditorialPanel({
   solved,
 }: {
   slug: string;
-  editorial: Editorial;
+  editorial: EditorialView;
   solved: boolean;
 }) {
   const [initial, setInitial] = useState<boolean | null>(null);

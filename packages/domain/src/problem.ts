@@ -1,6 +1,6 @@
 import { z } from "zod";
+import { contentDocSchema } from "./content";
 import { testCaseSchema } from "./judge";
-import { richDocSchema } from "./rich-text";
 
 /** 난이도 5단계: 입문 → 초급 → 중급 → 상급 → 최상급 */
 export const LEVELS = [1, 2, 3, 4, 5] as const;
@@ -65,8 +65,8 @@ export type ModelAnswer = z.infer<typeof modelAnswerSchema>;
 
 /** 모범 답안 해설: 접근 방법 · 핵심 아이디어 · 시간·공간 복잡도 · 흔한 실수 · 언어별 모범 답안 */
 export const editorialSchema = z.object({
-  approach: richDocSchema,
-  keyIdea: richDocSchema,
+  approach: contentDocSchema,
+  keyIdea: contentDocSchema,
   timeComplexity: z.string().trim().min(1, "시간 복잡도를 입력해 주세요.").max(40),
   spaceComplexity: z.string().trim().min(1, "공간 복잡도를 입력해 주세요.").max(40),
   complexityNote: z.string().trim().max(400),
@@ -87,7 +87,7 @@ export type Editorial = z.infer<typeof editorialSchema>;
 
 export const stepSchema = z.object({
   title: z.string().trim().min(1, "단계 제목을 입력해 주세요.").max(60),
-  body: richDocSchema,
+  body: contentDocSchema,
 });
 
 export type Step = z.infer<typeof stepSchema>;
@@ -110,7 +110,7 @@ export type ProblemSummary = z.infer<typeof problemSummarySchema>;
 
 /** 학습자에게 보여 주는 문제. 숨은 테스트는 빠져 있다. */
 export const problemDetailSchema = problemSummarySchema.extend({
-  statement: richDocSchema,
+  statement: contentDocSchema,
   starterCode: z.string(),
   examples: z.array(testCaseSchema),
   steps: z.array(stepSchema),
@@ -152,7 +152,7 @@ export const problemInputSchema = z.object({
   level: levelSchema,
   tags: z.array(z.string().trim().min(1).max(20)).max(6),
   summary: z.string().trim().min(5, "한 줄 소개는 5자 이상입니다.").max(140),
-  statement: richDocSchema,
+  statement: contentDocSchema,
   starterCode: z.string().max(5_000),
   examples: z.array(testCaseSchema).min(1, "예시 테스트가 1개 이상 필요합니다.").max(10),
   hiddenTests: z.array(testCaseSchema).max(40),
