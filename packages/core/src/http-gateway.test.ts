@@ -226,8 +226,15 @@ describe("HTTP 게이트웨이(openapi-fetch)", () => {
     expect(await http.me(token)).toMatchObject({ email: seedAccounts.learner.email });
     expect(await http.me(null)).toBeNull();
     expect(await http.me("invalid.token.value")).toBeNull();
-    // 데모 모드가 아니면 둘러보기 로그인은 업무 오류로 거절된다(본문의 문구를 그대로 받는다).
-    await expect(http.demoLogin("company")).rejects.toThrow("데모 모드에서만");
+    // 둘러보기 로그인은 데모 모드에서만 된다. CI 환경 값과 상관없이 데모 모드를 켜고 확인한 뒤 되돌린다.
+    const saved = process.env.NEXT_PUBLIC_DEMO;
+    process.env.NEXT_PUBLIC_DEMO = "1";
+    try {
+      expect((await http.demoLogin("company")).user.role).toBe("company");
+    } finally {
+      if (saved === undefined) delete process.env.NEXT_PUBLIC_DEMO;
+      else process.env.NEXT_PUBLIC_DEMO = saved;
+    }
 
     expect((await http.listProblems()).length).toBe(50);
     const level3 = await http.listProblems({ level: 3, q: "", tag: undefined });
