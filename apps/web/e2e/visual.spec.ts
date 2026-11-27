@@ -49,13 +49,13 @@ for (const screen of webScreens) {
   });
 }
 
+// 사용자 화면은 제목이 가로로 흐르는 띠(스크롤 위치에 따라 움직임)라 픽셀 비교에서 뺀다(axe·E2E는 그대로).
 const adminScreens = [
   { name: "admin-dashboard", path: "/" },
   { name: "admin-problems", path: "/problems" },
-  { name: "admin-users", path: "/users" },
 ] as const;
 
-test("백오피스 화면: 로그인·대시보드·문제 관리·사용자·문제 편집", async ({ page }) => {
+test("백오피스 화면: 로그인·대시보드·문제 관리·문제 편집", async ({ page }) => {
   await page.goto(`${ADMIN}/login`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await settle(page);
