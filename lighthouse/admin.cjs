@@ -7,7 +7,7 @@ module.exports = {
       startServerCommand: "yarn workspace @unravel/admin next start -p 3421",
       startServerReadyPattern: "Ready in",
       url: ["http://localhost:3421/login"],
-      numberOfRuns: 1,
+      numberOfRuns: 3,
       settings: { preset: "desktop", chromeFlags: "--no-sandbox --headless=new" },
     },
     assert: { assertions: assertions.admin },

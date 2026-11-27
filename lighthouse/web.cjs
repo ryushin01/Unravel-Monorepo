@@ -11,7 +11,7 @@ module.exports = {
         "http://localhost:3420/problems",
         "http://localhost:3420/problems/long-threads",
       ],
-      numberOfRuns: 1,
+      numberOfRuns: 3,
       settings: { preset: "desktop", chromeFlags: "--no-sandbox --headless=new" },
     },
     assert: { assertions: assertions.web },
