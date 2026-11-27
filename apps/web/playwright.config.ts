@@ -16,6 +16,8 @@ const visualUpdate = process.env.VISUAL_UPDATE === "missing" ? "missing" : "none
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // CI(ubuntu 4코어)는 기본값(코어의 절반, 2개)보다 하나 더 돌려 시간을 줄인다. 로컬은 기본값.
+  workers: process.env.CI ? 3 : undefined,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
