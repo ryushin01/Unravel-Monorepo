@@ -59,12 +59,12 @@ test.describe("문제", () => {
     await page.getByRole("button", { name: "찾기" }).click();
     await expect(page).toHaveURL(/level=3/);
     const items = page.getByRole("list", { name: "문제 목록" }).getByRole("listitem");
-    await expect(items).toHaveCount(6);
+    await expect(items).toHaveCount(10);
     await expect(items.first()).toContainText("Lv.3 중급");
 
     await page.getByLabel("난이도").selectOption("5");
     await page.getByRole("button", { name: "찾기" }).click();
-    await expect(items).toHaveCount(6);
+    await expect(items).toHaveCount(10);
     await expect(items.first()).toContainText("Lv.5 최상급");
   });
 

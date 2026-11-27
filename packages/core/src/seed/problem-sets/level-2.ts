@@ -1,3 +1,5 @@
+import { markdown } from "@unravel/domain";
+import { bigInputs } from "./big-inputs";
 import { codeBlock, doc, h, p, t, ul } from "./markdown";
 import { c, editorial, type SeedProblem, starter, step } from "./shared";
 
@@ -582,5 +584,321 @@ export const level2Problems: SeedProblem[] = [
     }),
     referenceSolution:
       "function solution(sizes, n) {\n  return sizes.reduceRight((acc, s) => { acc.count += Math.floor(acc.left / s); acc.left %= s; return acc; }, { count: 0, left: n }).count;\n}\n",
+  },
+  // 1.6.0: 처음부터 마크다운으로 쓴 문제(표·수식·코드 블록). 큰 입력은 big-inputs.ts.
+  {
+    slug: "thread-window",
+    title: "목표 길이를 채우는 가장 짧은 구간",
+    level: 2,
+    publishedAt: "2026-11-20T00:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["슬라이딩 윈도", "투 포인터"],
+    summary: "연속한 실 조각을 이어 길이 합이 목표 이상이 되는 가장 짧은 구간을 찾습니다.",
+    statement: markdown(
+      "실패에서 감아 둔 실 조각 길이가 순서대로 적혀 있습니다. **연속한** 조각 몇 개를 이어 붙여 길이 합이 `target` 이상이 되게 할 때, 이어 붙이는 조각 수의 최솟값을 돌려주는 solution 함수를 완성하세요. 어떻게 해도 안 되면 0을 돌려줍니다.\n\n### 입력\n\n- `lengths`: 양의 정수 배열 (1개 이상 20,000개 이하, 각 값 1 이상 1,000 이하)\n- `target`: 목표 길이 (1 이상 $10^9$ 이하)\n\n### 출력\n\n가장 짧은 구간의 조각 수, 없으면 0\n\n### 예\n\n`[2, 3, 1, 2, 4, 3]`, target = 7 → `[4, 3]`이 합 7로 가장 짧아 답은 2입니다.",
+    ),
+    starterCode: starter("lengths, target", "0"),
+    examples: [c([[2, 3, 1, 2, 4, 3], 7], 2), c([[1, 1, 1], 5], 0)],
+    hiddenTests: [
+      c([[5], 5], 1),
+      c([[5], 6], 0),
+      c([[1, 2, 3, 4, 5], 15], 5),
+      c([[10, 1, 1, 1, 10], 10], 1),
+      c([[1, 4, 4], 4], 1),
+      c([[2, 2, 2, 2], 7], 4),
+      c([bigInputs.windowMany, 3000], 58),
+      c([bigInputs.windowMany, 999999], 0),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "구간은 **연속**해야 하고, 모든 값이 **양수**입니다. 양수라는 점이 '창을 늘리면 합이 커지고 줄이면 작아진다'를 보장합니다.",
+        ),
+      },
+      {
+        title: "완전 탐색과 한계",
+        body: markdown(
+          "모든 시작점에서 오른쪽으로 더해 보면 $O(n^2)$입니다. n이 20,000이면 2억 번이라 느립니다.",
+        ),
+      },
+      {
+        title: "창 늘리고 줄이기",
+        body: markdown(
+          "오른쪽 끝을 하나씩 늘려 합을 키우고, 합이 목표 이상인 동안 왼쪽 끝을 줄여 가장 짧은 길이를 기록합니다. 두 끝 모두 앞으로만 가므로 전체 이동은 $2n$번입니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(lengths, target) {\n  // 오른쪽 끝을 늘리며 합을 키우고, 목표 이상이 되면 왼쪽 끝을 줄여 가장 짧은 구간을 찾는다.\n  let best = 0;\n  let sum = 0;\n  let left = 0;\n  for (let right = 0; right < lengths.length; right++) {\n    sum += lengths[right];\n    while (sum >= target) {\n      const size = right - left + 1;\n      if (best === 0 || size < best) best = size;\n      sum -= lengths[left];\n      left++;\n    }\n  }\n  return best;\n}\n```\n\n시간 $O(n)$, 공간 $O(1)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 전체 합도 목표보다 작으면 0입니다.\n- 조각 하나만으로 목표 이상이면 답은 1입니다(`while`이 바로 줄여 줍니다).",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "투 포인터로 창 [left, right]를 유지합니다. right를 늘리며 합을 더하고, 합이 target 이상인 동안 left를 늘려 길이를 줄이며 최솟값을 갱신합니다.",
+      ),
+      keyIdea: markdown(
+        "값이 모두 양수라서 창의 합은 left를 늘리면 줄고 right를 늘리면 커집니다. 그래서 한 방향으로만 움직여도 모든 후보를 봅니다.",
+      ),
+      timeComplexity: "O(n)",
+      spaceComplexity: "O(1)",
+      complexityNote: "left·right가 각각 n번까지만 움직입니다.",
+      pitfalls: [
+        "목표에 닿았을 때 한 번만 줄이고 while이 아닌 if를 써서 더 짧은 구간을 놓칩니다.",
+        "답이 없을 때 Infinity를 그대로 돌려줍니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(lengths, target) {\n  // 오른쪽 끝을 늘리며 합을 키우고, 목표 이상이 되면 왼쪽 끝을 줄여 가장 짧은 구간을 찾는다.\n  let best = 0;\n  let sum = 0;\n  let left = 0;\n  for (let right = 0; right < lengths.length; right++) {\n    sum += lengths[right];\n    while (sum >= target) {\n      const size = right - left + 1;\n      if (best === 0 || size < best) best = size;\n      sum -= lengths[left];\n      left++;\n    }\n  }\n  return best;\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(lengths, target) {\n  let best = Infinity, sum = 0, left = 0;\n  for (let right = 0; right < lengths.length; right++) {\n    sum += lengths[right];\n    while (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= lengths[left++];\n    }\n  }\n  return best === Infinity ? 0 : best;\n}\n",
+  },
+  {
+    slug: "patch-islands",
+    title: "떨어진 천 조각 세기",
+    level: 2,
+    publishedAt: "2026-11-20T06:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["DFS", "BFS", "격자"],
+    summary: "상하좌우로 이어진 천 칸을 한 조각으로 볼 때 조각이 몇 개인지 셉니다.",
+    statement: markdown(
+      "격자 도안에서 `#`은 천 칸입니다. **상하좌우**로 맞닿은 천 칸은 한 조각입니다(대각선은 이어지지 않습니다). 천 조각이 모두 몇 개인지 돌려주는 solution 함수를 완성하세요.\n\n### 입력\n\n- `grid`: 길이가 같은 문자열 배열 (행·열 1개 이상 60개 이하, 글자는 `#` 또는 `.`)\n\n### 출력\n\n천 조각의 수\n\n### 예\n\n```text\n##..\n#..#\n..##\n```\n\n왼쪽 위 3칸과 오른쪽 아래 3칸, 두 조각입니다.",
+    ),
+    starterCode: starter("grid", "0"),
+    examples: [c([["##..", "#..#", "..##"]], 2), c([["...."]], 0)],
+    hiddenTests: [
+      c([["#"]], 1),
+      c([["#.#.#"]], 3),
+      c([["###", "#.#", "###"]], 1),
+      c([["#.", ".#"]], 2),
+      c([["..#..", ".###.", "..#..", "#...#"]], 3),
+      c([["#", ".", "#", "#"]], 2),
+      c([bigInputs.islandsGrid], 1440),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "칸들을 정점, 상하좌우로 맞닿은 천 칸 쌍을 간선으로 보면 **연결 요소의 개수**를 세는 문제입니다.",
+        ),
+      },
+      {
+        title: "한 조각 칠하기",
+        body: markdown(
+          "아직 안 본 천 칸에서 탐색(DFS 또는 BFS)을 시작해 이어진 칸을 모두 '봤음'으로 표시하면, 그 조각은 다시 세지 않습니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown("`#.`/`.#`은 대각선으로만 닿아 있어 조각이 2개입니다."),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          '```javascript\nfunction solution(grid) {\n  // 아직 안 본 천 칸을 만나면 조각 하나를 세고, 너비 우선 탐색으로 이어진 칸을 모두 \'봤음\'으로 칠한다.\n  const rows = grid.length;\n  const seen = new Set();\n  let pieces = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] !== "#" || seen.has(r + "," + c)) continue;\n      pieces++;\n      const queue = [[r, c]];\n      seen.add(r + "," + c);\n      for (let head = 0; head < queue.length; head++) {\n        const [y, x] = queue[head];\n        for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (ny < 0 || ny >= rows || grid[ny][nx] !== "#") continue;\n          const key = ny + "," + nx;\n          if (seen.has(key)) continue;\n          seen.add(key);\n          queue.push([ny, nx]);\n        }\n      }\n    }\n  }\n  return pieces;\n}\n```\n\n칸마다 큐에 한 번만 들어가므로 시간·공간 모두 $O(R \\times C)$입니다.',
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 큐에 넣을 때 바로 표시해야 같은 칸이 여러 번 들어가지 않습니다.\n- 격자 밖 좌표를 먼저 걸러 냅니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "격자를 한 칸씩 보며 아직 방문하지 않은 천 칸을 만나면 조각 수를 1 늘리고, 그 칸에서 너비 우선 탐색으로 이어진 천 칸을 모두 방문 처리합니다.",
+      ),
+      keyIdea: markdown(
+        "한 번의 탐색이 정확히 한 연결 요소를 칠합니다. 탐색을 시작한 횟수 = 조각 수입니다.",
+      ),
+      timeComplexity: "O(R × C)",
+      spaceComplexity: "O(R × C)",
+      complexityNote: "각 칸은 방문 표시가 되면 다시 큐에 들어가지 않습니다.",
+      pitfalls: [
+        "대각선까지 이웃으로 보아 조각을 적게 셉니다.",
+        "큐에서 꺼낼 때 방문 표시를 해서 같은 칸이 여러 번 들어가 느려집니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: 'function solution(grid) {\n  // 아직 안 본 천 칸을 만나면 조각 하나를 세고, 너비 우선 탐색으로 이어진 칸을 모두 \'봤음\'으로 칠한다.\n  const rows = grid.length;\n  const seen = new Set();\n  let pieces = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] !== "#" || seen.has(r + "," + c)) continue;\n      pieces++;\n      const queue = [[r, c]];\n      seen.add(r + "," + c);\n      for (let head = 0; head < queue.length; head++) {\n        const [y, x] = queue[head];\n        for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (ny < 0 || ny >= rows || grid[ny][nx] !== "#") continue;\n          const key = ny + "," + nx;\n          if (seen.has(key)) continue;\n          seen.add(key);\n          queue.push([ny, nx]);\n        }\n      }\n    }\n  }\n  return pieces;\n}\n',
+        },
+      ],
+    },
+    referenceSolution:
+      'function solution(grid) {\n  const seen = grid.map((row) => Array(row.length).fill(false));\n  let count = 0;\n  for (let r = 0; r < grid.length; r++)\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] !== "#" || seen[r][c]) continue;\n      count++;\n      const stack = [[r, c]];\n      seen[r][c] = true;\n      while (stack.length) {\n        const [y, x] = stack.pop();\n        for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n          const ny = y + dy, nx = x + dx;\n          if (ny >= 0 && ny < grid.length && nx >= 0 && nx < grid[ny].length && grid[ny][nx] === "#" && !seen[ny][nx]) {\n            seen[ny][nx] = true;\n            stack.push([ny, nx]);\n          }\n        }\n      }\n    }\n  return count;\n}\n',
+  },
+  {
+    slug: "anagram-spools",
+    title: "같은 글자 실패 묶기",
+    level: 2,
+    publishedAt: "2026-11-20T12:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["해시", "정렬", "문자열"],
+    summary: "글자 순서만 다른 이름표끼리 묶을 때 묶음이 몇 개인지 셉니다.",
+    statement: markdown(
+      "실패마다 이름표가 붙어 있습니다. 두 이름표가 **같은 글자를 같은 개수만큼** 쓰고 순서만 다르면 같은 묶음에 넣습니다(예: `loom`과 `mool`). 묶음이 몇 개인지 돌려주는 solution 함수를 완성하세요.\n\n### 입력\n\n- `words`: 영어 소문자 문자열 배열 (0개 이상 3,000개 이하, 각 0자 이상 20자 이하)\n\n### 출력\n\n묶음의 수\n\n### 예\n\n| 이름표 | 묶음 |\n| --- | --- |\n| loom, mool | 1 |\n| silk, kils | 2 |\n| spin | 3 |",
+    ),
+    starterCode: starter("words", "words.length"),
+    examples: [c([["loom", "mool", "silk", "kils", "spin"]], 3), c([["a", "b", "a"]], 2)],
+    hiddenTests: [
+      c([[]], 0),
+      c([["knot"]], 1),
+      c([["ab", "ba", "abb", "bab", "bba", "a"]], 3),
+      c([["", ""]], 1),
+      c([["abc", "acb", "bca", "cab", "cba", "bac"]], 1),
+      c([["aa", "a", "aaa"]], 3),
+      c([bigInputs.anagramMany], 120),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "두 단어가 같은 묶음인지는 '글자를 정렬한 결과가 같은가'로 판단할 수 있습니다.",
+        ),
+      },
+      {
+        title: "대표값 만들기",
+        body: markdown(
+          "단어의 글자를 정렬한 문자열을 **대표값(키)**으로 쓰면, 같은 묶음은 같은 키를 갖습니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown(
+          "`loom` → `lmoo`, `mool` → `lmoo`, `silk` → `ikls`. 서로 다른 키가 몇 개인지가 답입니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          '```javascript\nfunction solution(words) {\n  // 글자를 정렬한 문자열이 같으면 같은 묶음이다. 그 문자열을 열쇠로 묶음 수를 센다.\n  const groups = new Set();\n  for (const word of words) {\n    const key = word.split("").sort().join("");\n    groups.add(key);\n  }\n  return groups.size;\n}\n```\n\n단어 n개, 길이 최대 L이면 시간 $O(n \\cdot L \\log L)$, 공간 $O(n \\cdot L)$입니다.',
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 빈 배열이면 0, 빈 문자열끼리는 같은 묶음입니다.\n- 글자 종류만 같고 개수가 다르면(`aa`와 `a`) 다른 묶음입니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "단어마다 글자를 정렬한 문자열을 키로 만들어 Set에 넣고, Set의 크기를 돌려줍니다.",
+      ),
+      keyIdea: markdown(
+        "순서를 무시한 비교는 '정렬한 결과 비교'로 바꿀 수 있습니다. 키가 같으면 같은 묶음입니다.",
+      ),
+      timeComplexity: "O(n · L log L)",
+      spaceComplexity: "O(n · L)",
+      complexityNote: "단어마다 길이 L 정렬, 키는 최대 n개 저장합니다.",
+      pitfalls: [
+        "글자 종류만 비교해 개수가 다른 단어를 같은 묶음으로 봅니다.",
+        "모든 쌍을 비교해 O(n²)으로 느려집니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: 'function solution(words) {\n  // 글자를 정렬한 문자열이 같으면 같은 묶음이다. 그 문자열을 열쇠로 묶음 수를 센다.\n  const groups = new Set();\n  for (const word of words) {\n    const key = word.split("").sort().join("");\n    groups.add(key);\n  }\n  return groups.size;\n}\n',
+        },
+      ],
+    },
+    referenceSolution:
+      'function solution(words) {\n  return new Set(words.map((w) => [...w].sort().join(""))).size;\n}\n',
+  },
+  {
+    slug: "pattern-subsets",
+    title: "목표 길이 고르기",
+    level: 2,
+    publishedAt: "2026-11-20T18:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["백트래킹", "재귀"],
+    summary: "실 조각 몇 개를 골라 길이 합이 목표와 같아지는 방법의 수를 셉니다.",
+    statement: markdown(
+      "길이가 적힌 실 조각이 있습니다. 조각을 **몇 개 골라**(순서는 상관없음, 각 조각은 한 번만) 길이 합이 정확히 `target`이 되게 하는 방법의 수를 돌려주는 solution 함수를 완성하세요. 길이가 같아도 다른 조각이면 다른 방법입니다.\n\n### 입력\n\n- `lengths`: 양의 정수 배열 (1개 이상 18개 이하, 각 값 1 이상 100 이하)\n- `target`: 목표 길이 (1 이상 1,000 이하)\n\n### 출력\n\n방법의 수\n\n### 예\n\n`[2, 3, 5, 7]`, target = 10 → `{3, 7}`, `{2, 3, 5}` 두 가지입니다.",
+    ),
+    starterCode: starter("lengths, target", "0"),
+    examples: [c([[2, 3, 5, 7], 10], 2), c([[4, 6], 3], 0)],
+    hiddenTests: [
+      c([[1], 1], 1),
+      c([[1], 2], 0),
+      c([[1, 1, 1, 1], 2], 6),
+      c([[5, 5, 5], 10], 3),
+      c([[2, 4, 6, 8, 10], 12], 3),
+      c([[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 55], 1),
+      c([bigInputs.subsetBig, 50], 1198),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "조각마다 '고른다 / 안 고른다' 두 갈래라 경우는 최대 $2^{18} = 262{,}144$가지입니다. 모두 따져 볼 수 있는 크기입니다.",
+        ),
+      },
+      {
+        title: "갈래 그리기",
+        body: markdown(
+          "앞에서부터 조각 하나씩 정하며 내려가는 재귀(백트래킹)를 씁니다. 끝까지 정했을 때 합이 목표와 같으면 1을 셉니다.",
+        ),
+      },
+      {
+        title: "가지치기",
+        body: markdown(
+          "길이가 모두 양수라 지금까지의 합이 목표를 넘으면 더 내려가도 줄지 않습니다. 그 갈래는 바로 그만둡니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(lengths, target) {\n  // 실 하나마다 '넣는다/안 넣는다'를 정하며 내려간다(백트래킹). 길이가 모두 양수라 합이 넘치면 그 갈래는 버린다.\n  let count = 0;\n  function choose(index, sum) {\n    if (sum > target) return;\n    if (index === lengths.length) {\n      if (sum === target) count++;\n      return;\n    }\n    choose(index + 1, sum + lengths[index]);\n    choose(index + 1, sum);\n  }\n  choose(0, 0);\n  return count;\n}\n```\n\n최악 시간 $O(2^n)$, 재귀 깊이만큼 공간 $O(n)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 같은 길이의 조각도 서로 다른 조각이라 따로 셉니다(`[1, 1, 1, 1]`, 2 → 6가지).\n- 아무것도 고르지 않은 경우는 합이 0이라 target ≥ 1이면 세지 않습니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "재귀 함수 choose(index, sum)가 index번째 조각을 넣는 갈래와 빼는 갈래로 나뉘어 내려가고, 끝에서 sum이 target과 같으면 개수를 늘립니다.",
+      ),
+      keyIdea: markdown(
+        "모든 값이 양수이므로 sum > target이면 그 아래 갈래는 모두 실패합니다(가지치기).",
+      ),
+      timeComplexity: "O(2^n)",
+      spaceComplexity: "O(n)",
+      complexityNote: "n ≤ 18이라 2^n은 약 26만으로 충분히 빠릅니다. 재귀 깊이는 n입니다.",
+      pitfalls: [
+        "같은 값을 하나로 합쳐 세어 방법 수를 줄입니다.",
+        "합이 넘친 갈래를 끝까지 내려가 불필요하게 느려집니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(lengths, target) {\n  // 실 하나마다 '넣는다/안 넣는다'를 정하며 내려간다(백트래킹). 길이가 모두 양수라 합이 넘치면 그 갈래는 버린다.\n  let count = 0;\n  function choose(index, sum) {\n    if (sum > target) return;\n    if (index === lengths.length) {\n      if (sum === target) count++;\n      return;\n    }\n    choose(index + 1, sum + lengths[index]);\n    choose(index + 1, sum);\n  }\n  choose(0, 0);\n  return count;\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(lengths, target) {\n  let count = 0;\n  const go = (i, sum) => {\n    if (i === lengths.length) { if (sum === target) count++; return; }\n    go(i + 1, sum);\n    go(i + 1, sum + lengths[i]);\n  };\n  go(0, 0);\n  return count;\n}\n",
   },
 ];

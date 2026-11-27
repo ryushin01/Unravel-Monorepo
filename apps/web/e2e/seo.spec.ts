@@ -37,7 +37,8 @@ test.describe("피드·사이트맵·robots", () => {
       expect(item.description).not.toBe("");
     }
     expect(new Set(parsed.items.map((item) => item.guid)).size).toBe(parsed.items.length);
-    expect(parsed.items.some((item) => item.link.endsWith(`/problems/${SLUG}`))).toBe(true);
+    // 피드는 최신순 50건까지라 가장 최근에 더한 문제가 들어 있다(오래된 문제는 50건 밖으로 밀릴 수 있다).
+    expect(parsed.items.some((item) => item.link.endsWith("/problems/xor-spools"))).toBe(true);
     expect(parsed.items.some((item) => item.title.includes("릴리스"))).toBe(true);
     // 공개 문제의 해설 본문과 참고 풀이·숨은 테스트는 피드에 없다.
     expect(xml).not.toMatch(/referenceSolution|hiddenTests|function solution/);
