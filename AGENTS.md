@@ -14,7 +14,7 @@
 - Yarn 4.19 workspaces(`nodeLinker: node-modules`) + Turborepo 2. Node.js 24 이상(`.node-version`).
 - `apps/web`(포트 3000)·`apps/admin`(3001): Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler, Sass 모듈, TanStack Query(제출 기록), js-cookie(편집기 설정), Tiptap 3(노트·문제 편집).
 - `apps/api`(4000): NestJS 12 REST API. esbuild로 한 파일로 묶고, 주입은 `@Inject(토큰)`으로 적어 데코레이터 메타데이터 없이 동작합니다.
-- `packages/core`: Drizzle ORM 스키마·마이그레이션(`drizzle/`, `src/db/migrations.generated.ts`), 서비스(권한·검증은 여기서만), JWT(jsonwebtoken)·scrypt, 시드, 게이트웨이(로컬·HTTP·대체). `packages/domain`: zod 스키마·타입. `packages/judge`: 채점 워커와 실행기. `packages/ui`: 디자인 토큰·컴포넌트·Storybook 10·저장소 안 글꼴. `packages/config`: tsconfig·`tsc7`·보안 헤더.
+- `packages/core`: Drizzle ORM 스키마·마이그레이션(`drizzle/`, `src/db/migrations.generated.ts`), 서비스(권한·검증은 여기서만), JWT(jsonwebtoken)·scrypt, 시드, 게이트웨이(로컬·HTTP·대체). `packages/domain`: zod 스키마·타입. 판별 유니온 분기는 ts-pattern `match(...).exhaustive()`로 씁니다(단순 `if` 하나는 그대로). `packages/judge`: 채점 워커와 실행기. `packages/ui`: 디자인 토큰·컴포넌트·Storybook 10·저장소 안 글꼴. `packages/config`: tsconfig·`tsc7`·보안 헤더.
 - 데이터 흐름: 화면 → `Gateway` 한 창구. `API_URL`이 있으면 NestJS API, 없으면 같은 프로세스에서 서비스(PostgreSQL 또는 메모리 PGlite)를 바로 부릅니다(`packages/core/src/env-gateway.ts`).
 - Feature-Sliced Design v2.1. 층은 `_app → _pages → widgets → features → entities → shared`이고 슬라이스 밖에서는 `index.ts`(서버 전용은 `index.server.ts`)로만 가져옵니다. 한 페이지에서만 쓰는 UI·Server Action은 그 페이지 슬라이스(`ui`·`api`)에 둡니다. `src/app`의 라우트 파일은 다시 내보내기만 합니다. Steiger(`yarn lint`)가 검사합니다.
 - 채점은 서버에서 하지 않습니다. 사용자 코드는 브라우저의 Web Worker(`/judge/worker.js`, 네트워크를 막는 따로 된 CSP)에서만 실행합니다. 규칙은 `docs/judge.md`.

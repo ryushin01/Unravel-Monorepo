@@ -1,5 +1,6 @@
 import type { RichDoc, RichMark, RichNode } from "@unravel/domain";
 import type { ReactNode } from "react";
+import { match } from "ts-pattern";
 import styles from "./rich-text.module.scss";
 import { ScrollRegion } from "./scroll-region";
 
@@ -18,32 +19,32 @@ function renderChildren(nodes: RichNode[] | undefined, headingOffset: number): R
 }
 
 function renderNode(node: RichNode, key: number, headingOffset: number): ReactNode {
-  switch (node.type) {
-    case "text":
-      return withMarks(node.text, node.marks, key);
-    case "hardBreak":
-      return <br key={key} />;
-    case "paragraph":
-      return <p key={key}>{renderChildren(node.content, headingOffset)}</p>;
-    case "heading": {
-      const level = Math.min(6, node.attrs.level + headingOffset);
+  // 노드 종류가 늘면 exhaustive()가 그리지 않은 종류를 타입 오류로 알려 준다.
+  return match(node)
+    .with({ type: "text" }, (n) => withMarks(n.text, n.marks, key))
+    .with({ type: "hardBreak" }, () => <br key={key} />)
+    .with({ type: "paragraph" }, (n) => <p key={key}>{renderChildren(n.content, headingOffset)}</p>)
+    .with({ type: "heading" }, (n) => {
+      const level = Math.min(6, n.attrs.level + headingOffset);
       const Tag = level <= 2 ? "h2" : level === 3 ? "h3" : level === 4 ? "h4" : "h5";
-      return <Tag key={key}>{renderChildren(node.content, headingOffset)}</Tag>;
-    }
-    case "bulletList":
-      return <ul key={key}>{renderChildren(node.content, headingOffset)}</ul>;
-    case "orderedList":
-      return (
-        <ol key={key} start={node.attrs?.start}>
-          {renderChildren(node.content, headingOffset)}
-        </ol>
-      );
-    case "listItem":
-      return <li key={key}>{renderChildren(node.content, headingOffset)}</li>;
-    case "blockquote":
-      return <blockquote key={key}>{renderChildren(node.content, headingOffset)}</blockquote>;
-    case "codeBlock": {
-      const code = (node.content ?? [])
+      return <Tag key={key}>{renderChildren(n.content, headingOffset)}</Tag>;
+    })
+    .with({ type: "bulletList" }, (n) => (
+      <ul key={key}>{renderChildren(n.content, headingOffset)}</ul>
+    ))
+    .with({ type: "orderedList" }, (n) => (
+      <ol key={key} start={n.attrs?.start}>
+        {renderChildren(n.content, headingOffset)}
+      </ol>
+    ))
+    .with({ type: "listItem" }, (n) => (
+      <li key={key}>{renderChildren(n.content, headingOffset)}</li>
+    ))
+    .with({ type: "blockquote" }, (n) => (
+      <blockquote key={key}>{renderChildren(n.content, headingOffset)}</blockquote>
+    ))
+    .with({ type: "codeBlock" }, (n) => {
+      const code = (n.content ?? [])
         .map((child) => (child.type === "text" ? child.text : ""))
         .join("");
       return (
@@ -54,10 +55,8 @@ function renderNode(node: RichNode, key: number, headingOffset: number): ReactNo
           </pre>
         </ScrollRegion>
       );
-    }
-    default:
-      return null;
-  }
+    })
+    .exhaustive();
 }
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "@unravel/judge",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -13,7 +13,8 @@
     "test": "NODE_OPTIONS=--experimental-vm-modules jest"
   },
   "dependencies": {
-    "@unravel/domain": "workspace:*"
+    "@unravel/domain": "workspace:*",
+    "ts-pattern": "^5.9.2"
   },
   "devDependencies": {
     "@swc/core": "^1.16.22",

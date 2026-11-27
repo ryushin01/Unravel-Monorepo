@@ -1,5 +1,13 @@
 import { assessmentInputSchema, inviteCodeSchema, scoreOf } from "./assessment";
-import { isSameValue, stableStringify, summarize } from "./judge";
+import {
+  caseStatusLabel,
+  caseStatusSchema,
+  isSameValue,
+  stableStringify,
+  summarize,
+  verdictLabel,
+  verdictSchema,
+} from "./judge";
 import { parseProblemFilter } from "./problem";
 import { doc, p, parseRichDoc, plainText, t, ul } from "./rich-text";
 
@@ -83,5 +91,18 @@ describe("입력 검증", () => {
     expect(scoreOf({ a: { passed: 5, total: 5 }, b: { passed: 1, total: 2 } }, 2)).toBe(75);
     expect(scoreOf({ a: { passed: 5, total: 5 } }, 3)).toBe(33);
     expect(scoreOf({}, 0)).toBe(0);
+  });
+});
+
+describe("판정 문구", () => {
+  it("판정마다 예전과 같은 문구를 돌려준다", () => {
+    expect(
+      ["accepted", "wrong", "error", "timeout"].map((v) => verdictLabel(verdictSchema.parse(v))),
+    ).toEqual(["정답", "오답", "실행 오류", "시간 초과"]);
+    expect(
+      ["passed", "failed", "error", "timeout"].map((v) =>
+        caseStatusLabel(caseStatusSchema.parse(v)),
+      ),
+    ).toEqual(["통과", "실패", "실행 오류", "시간 초과"]);
   });
 });

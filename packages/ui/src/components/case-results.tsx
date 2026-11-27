@@ -1,21 +1,23 @@
-import { type CaseResult, type CaseStatus, stableStringify, type TestCase } from "@unravel/domain";
+import {
+  type CaseResult,
+  type CaseStatus,
+  caseStatusLabel,
+  stableStringify,
+  type TestCase,
+} from "@unravel/domain";
+import { match } from "ts-pattern";
 import { Badge } from "./badge";
 import styles from "./case-results.module.scss";
 import { ScrollRegion } from "./scroll-region";
 
-const statusLabel: Record<CaseStatus, string> = {
-  passed: "통과",
-  failed: "실패",
-  error: "실행 오류",
-  timeout: "시간 초과",
-};
-
-const tone: Record<CaseStatus, "ok" | "danger" | "warn"> = {
-  passed: "ok",
-  failed: "danger",
-  error: "warn",
-  timeout: "warn",
-};
+/** 사례 판정별 색. 판정 종류가 늘면 exhaustive()가 빠진 경우를 타입 오류로 알려 준다. */
+function caseTone(status: CaseStatus): "ok" | "danger" | "warn" {
+  return match<CaseStatus, "ok" | "danger" | "warn">(status)
+    .with("passed", () => "ok")
+    .with("failed", () => "danger")
+    .with("error", "timeout", () => "warn")
+    .exhaustive();
+}
 
 export type CaseRow = {
   /** 숨은 테스트면 입력·기대값을 보여 주지 않는다. */
@@ -72,7 +74,7 @@ export function CaseResults({ rows, caption }: { rows: CaseRow[]; caption: strin
               <td>
                 {result ? (
                   <span className={styles.verdict}>
-                    <Badge tone={tone[result.status]}>{statusLabel[result.status]}</Badge>
+                    <Badge tone={caseTone(result.status)}>{caseStatusLabel(result.status)}</Badge>
                     <span className={styles.time}>{result.durationMs.toFixed(1)}ms</span>
                   </span>
                 ) : (

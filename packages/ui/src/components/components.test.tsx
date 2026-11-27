@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { codeBlock, doc, h, p, t } from "@unravel/domain";
 import { useState } from "react";
+import { VerdictBadge } from "./badge";
 import { CaseResults } from "./case-results";
 import { CodeEditor } from "./code-editor";
 import { TextField } from "./field";
@@ -120,5 +121,24 @@ describe("CaseResults", () => {
     expect(table).toHaveTextContent("비공개");
     expect(table).not.toHaveTextContent("999");
     expect(screen.getAllByRole("row")).toHaveLength(3);
+  });
+});
+
+describe("VerdictBadge", () => {
+  it("판정 문구를 그대로 보여 준다", () => {
+    render(
+      <ul>
+        <li>
+          <VerdictBadge verdict="accepted" />
+        </li>
+        <li>
+          <VerdictBadge verdict="timeout" />
+        </li>
+      </ul>,
+    );
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "정답",
+      "시간 초과",
+    ]);
   });
 });

@@ -1,4 +1,5 @@
 import { type CaseResult, stableStringify, type TestCase } from "@unravel/domain";
+import { match } from "ts-pattern";
 import type { WorkerResponse } from "./core";
 
 export const DEFAULT_CASE_TIMEOUT_MS = 2_000;
@@ -65,22 +66,29 @@ export async function runCases(options: RunOptions): Promise<CaseResult[]> {
             });
             return;
           }
-          if (!data.ok) {
-            resolve({
-              status: "error",
-              message: data.message,
-              durationMs: data.durationMs,
-              logs: data.logs,
-            });
-            return;
-          }
-          const passed = data.actual === stableStringify(testCase.expected);
-          resolve({
-            status: passed ? "passed" : "failed",
-            actual: data.actual,
-            durationMs: data.durationMs,
-            logs: data.logs,
-          });
+          resolve(
+            match(data)
+              .with(
+                { ok: false },
+                (failure): CaseResult => ({
+                  status: "error",
+                  message: failure.message,
+                  durationMs: failure.durationMs,
+                  logs: failure.logs,
+                }),
+              )
+              .with(
+                { ok: true },
+                (success): CaseResult => ({
+                  status:
+                    success.actual === stableStringify(testCase.expected) ? "passed" : "failed",
+                  actual: success.actual,
+                  durationMs: success.durationMs,
+                  logs: success.logs,
+                }),
+              )
+              .exhaustive(),
+          );
         };
         current.onerror = (event) => {
           clearTimeout(timer);

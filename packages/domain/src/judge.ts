@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import { z } from "zod";
 
 // 채점 규칙: 사용자 코드의 solution(...args)을 부르고, 돌려준 값을 기대값과 JSON 기준으로 깊이 비교한다.
@@ -80,9 +81,22 @@ export function summarize(results: CaseResult[]): {
   return { verdict, passed, total: results.length, durationMs };
 }
 
-export const verdictLabel: Record<Verdict, string> = {
-  accepted: "정답",
-  wrong: "오답",
-  error: "실행 오류",
-  timeout: "시간 초과",
-};
+/** 판정을 화면 문구로 바꾼다. 판정 종류가 늘면 exhaustive()가 타입 검사에서 빠진 경우를 알려 준다. */
+export function verdictLabel(verdict: Verdict): string {
+  return match(verdict)
+    .with("accepted", () => "정답")
+    .with("wrong", () => "오답")
+    .with("error", () => "실행 오류")
+    .with("timeout", () => "시간 초과")
+    .exhaustive();
+}
+
+/** 사례 하나의 판정 문구. */
+export function caseStatusLabel(status: CaseStatus): string {
+  return match(status)
+    .with("passed", () => "통과")
+    .with("failed", () => "실패")
+    .with("error", () => "실행 오류")
+    .with("timeout", () => "시간 초과")
+    .exhaustive();
+}
