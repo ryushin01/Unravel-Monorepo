@@ -11,6 +11,8 @@ export type CodeEditorProps = {
   fontSize?: number;
   readOnly?: boolean;
   minRows?: number;
+  /** 오류 문구. 있으면 aria-invalid와 설명으로 이어진다. */
+  error?: string;
 };
 
 const INDENT = "  ";
@@ -26,6 +28,7 @@ export function CodeEditor({
   fontSize = 14,
   readOnly = false,
   minRows = 14,
+  error,
 }: CodeEditorProps) {
   const id = useId();
   const area = useRef<HTMLTextAreaElement>(null);
@@ -91,7 +94,8 @@ export function CodeEditor({
           autoComplete="off"
           autoCorrect="off"
           readOnly={readOnly}
-          aria-describedby={`${id}-help`}
+          aria-describedby={error ? `${id}-error ${id}-help` : `${id}-help`}
+          aria-invalid={error ? true : undefined}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           onBlur={() => setTabEscapes(false)}
@@ -100,6 +104,11 @@ export function CodeEditor({
           }}
         />
       </div>
+      {error ? (
+        <p id={`${id}-error`} className={styles.error}>
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

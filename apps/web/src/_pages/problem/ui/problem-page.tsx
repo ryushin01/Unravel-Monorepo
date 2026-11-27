@@ -1,5 +1,5 @@
 import { isAppError } from "@unravel/core";
-import { stableStringify } from "@unravel/domain";
+import { formatMemoryLimit, formatTimeLimit, stableStringify } from "@unravel/domain";
 import { Badge, LevelBadge, Panel, RichTextView } from "@unravel/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -11,6 +11,7 @@ import { api, getSession, sessionToken } from "@/shared/api/index.server";
 import { breadcrumbJsonLd, learningResourceJsonLd, pageAlternates, percent } from "@/shared/lib";
 import { JsonLd, Loading } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
+import { EditorialPanel } from "./editorial-panel";
 import { NoteEditor } from "./note-editor";
 import styles from "./problem.module.scss";
 import { StepsPanel } from "./steps-panel";
@@ -45,7 +46,11 @@ async function ProblemBody({ params }: { params: Params }) {
   const { slug } = await params;
   const [problem, user] = await Promise.all([loadProblem(slug), getSession()]);
   const isLearner = user?.role === "learner";
-  const note = isLearner ? await api().getNote(await sessionToken(), slug) : null;
+  const token = isLearner ? await sessionToken() : null;
+  const [note, statuses] = isLearner
+    ? await Promise.all([api().getNote(token, slug), api().problemStatuses(token)])
+    : [null, null];
+  const solved = statuses?.[slug] === "solved";
 
   const path = `/problems/${problem.slug}`;
 
@@ -82,6 +87,10 @@ async function ProblemBody({ params }: { params: Params }) {
             <span className={styles.rate}>
               제출 {problem.submissionCount} · 정답률{" "}
               {percent(problem.acceptedCount, problem.submissionCount)}
+            </span>
+            <span className={styles.rate}>
+              시간 제한 {formatTimeLimit(problem.timeLimitMs)}(사례마다) · 메모리{" "}
+              {formatMemoryLimit(problem.memoryLimitMb)}
             </span>
           </p>
         </header>
@@ -128,7 +137,22 @@ async function ProblemBody({ params }: { params: Params }) {
             단계별 해설
           </h2>
           <StepsPanel slug={problem.slug} steps={problem.steps} />
+          {problem.editorial ? (
+            <p className={styles.hint}>
+              단계를 다 펼쳤다면 <a href="#editorial-title">모범 답안 해설</a>로 이어서 접근
+              방법·복잡도·흔한 실수를 정리해 보세요.
+            </p>
+          ) : null}
         </section>
+
+        {problem.editorial ? (
+          <section aria-labelledby="editorial-title" className={styles.section}>
+            <h2 id="editorial-title" className={styles.sectionTitle}>
+              모범 답안 해설
+            </h2>
+            <EditorialPanel slug={problem.slug} editorial={problem.editorial} solved={solved} />
+          </section>
+        ) : null}
 
         {note ? (
           <section aria-labelledby="note-title" className={styles.section}>
@@ -157,6 +181,7 @@ async function ProblemBody({ params }: { params: Params }) {
             starterCode={problem.starterCode}
             examples={problem.examples}
             hiddenCount={problem.hiddenCount}
+            timeLimitMs={problem.timeLimitMs}
             canSubmit={isLearner}
             loginHref={`/login?next=${encodeURIComponent(`/problems/${problem.slug}`)}`}
           />

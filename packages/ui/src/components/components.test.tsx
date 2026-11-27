@@ -2,9 +2,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { codeBlock, doc, h, p, t } from "@unravel/domain";
 import { useState } from "react";
+import { sampleEditorial } from "../stories/fixtures";
 import { VerdictBadge } from "./badge";
 import { CaseResults } from "./case-results";
 import { CodeEditor } from "./code-editor";
+import { EditorialReveal } from "./editorial-reveal";
 import { TextField } from "./field";
 import { RichTextView } from "./rich-text";
 import { StepReveal } from "./step-reveal";
@@ -140,5 +142,53 @@ describe("VerdictBadge", () => {
       "정답",
       "시간 초과",
     ]);
+  });
+});
+
+describe("EditorialReveal", () => {
+  it("풀지 않았으면 스포일러 경고를 보여 주고, 한 번 더 확인해야 펼친다", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = jest.fn();
+    render(<EditorialReveal editorial={sampleEditorial} onOpenChange={onOpenChange} />);
+    expect(screen.getByText(/스포일러 주의/)).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "접근 방법" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "해설 보기" }));
+    expect(screen.queryByRole("heading", { name: "접근 방법" })).not.toBeInTheDocument();
+    const confirm = screen.getByRole("button", { name: "네, 해설을 봅니다" });
+    expect(confirm).toHaveFocus();
+    expect(confirm).toHaveAccessibleDescription(/스포일러 주의/);
+
+    await user.click(screen.getByRole("button", { name: "아직 안 볼래요" }));
+    expect(screen.getByRole("button", { name: "해설 보기" })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "해설 보기" }));
+    await user.click(screen.getByRole("button", { name: "네, 해설을 봅니다" }));
+    expect(screen.getByRole("heading", { name: "접근 방법" })).toHaveFocus();
+    for (const name of [
+      "접근 방법",
+      "핵심 아이디어",
+      "시간·공간 복잡도",
+      "흔한 실수",
+      "모범 답안 · JavaScript",
+    ]) {
+      expect(screen.getByRole("heading", { name })).toBeVisible();
+    }
+    expect(screen.getByText("O(n)")).toBeVisible();
+    expect(screen.getByRole("region", { name: "모범 답안 JavaScript 코드" })).toHaveTextContent(
+      "function solution(lengths, k)",
+    );
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+
+    await user.click(screen.getByRole("button", { name: "해설 접기" }));
+    expect(screen.queryByRole("heading", { name: "접근 방법" })).not.toBeInTheDocument();
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("정답을 맞혔으면 확인 없이 바로 펼친다", async () => {
+    const user = userEvent.setup();
+    render(<EditorialReveal editorial={sampleEditorial} solved />);
+    await user.click(screen.getByRole("button", { name: "모범 답안 해설 펼치기" }));
+    expect(screen.getByRole("heading", { name: "접근 방법" })).toHaveFocus();
   });
 });

@@ -1,9 +1,9 @@
 "use server";
 
-import type { TestCase } from "@unravel/domain";
+import type { JudgeCases } from "@unravel/domain";
 import { type ActionResult, api, runAction, sessionToken } from "@/shared/api/index.server";
 
-export async function reviewCasesAction(slug: string): Promise<ActionResult<TestCase[]>> {
+export async function reviewCasesAction(slug: string): Promise<ActionResult<JudgeCases>> {
   const token = await sessionToken();
   return runAction(() => api().getJudgeCases(token, slug));
 }

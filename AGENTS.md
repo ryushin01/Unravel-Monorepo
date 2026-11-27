@@ -42,7 +42,7 @@
 - E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 다른 프로젝트가 쓰는 포트(3100번대)를 피했습니다.
 - CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(lint·typecheck·test)와 `e2e`(build·Playwright)를 동시에 돌립니다.
 - 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
-- 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제는 `problems.test.ts`가 참고 풀이·해설 코드로 기대값을 다시 확인합니다.
+- 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제는 난이도별 파일(`packages/core/src/seed/problem-sets/level-*.ts`)에 두고, `level-*.test.ts`가 참고 풀이·모범 답안·해설 코드로 기대값과 시간 제한을 다시 확인합니다. 워커 출력은 500자까지라 기대값은 짧게 둡니다.
 
 ## 5. 코드 스타일
 

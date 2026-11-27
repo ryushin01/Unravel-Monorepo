@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.3.0",
+    date: "2026-11-27",
+    summary:
+      "추가: 난이도를 3단계에서 5단계(입문·초급·중급·상급·최상급)로 늘렸습니다. 시드 문제를 12개에서 30개(난이도마다 6개)로 늘렸습니다. / 바뀜: getJudgeCases(GET /problems/{slug}/cases)가 사례 배열 대신 { cases, timeLimitMs }를 돌려줍니다. 시드 문제를 난이도별 파일(packages/core/src/seed/problem-sets/)로 나누고, 문제마다 고정 공개 시각(publishedAt)을 적어 피드·사이트맵 날짜를 정합니다(기존 12문제의 날짜는 그대로).",
+  },
+  {
     version: "1.2.2",
     date: "2026-11-27",
     summary:

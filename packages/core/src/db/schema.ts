@@ -1,4 +1,4 @@
-import type { CaseResult, RichDoc, Step, TestCase } from "@unravel/domain";
+import type { CaseResult, Editorial, RichDoc, Step, TestCase } from "@unravel/domain";
 import {
   boolean,
   index,
@@ -54,6 +54,12 @@ export const problems = pgTable(
     hiddenTests: jsonb("hidden_tests").$type<TestCase[]>().notNull(),
     steps: jsonb("steps").$type<Step[]>().notNull(),
     referenceSolution: text("reference_solution").notNull().default(""),
+    /** 사례 하나의 시간 제한(밀리초). */
+    timeLimitMs: integer("time_limit_ms").notNull().default(2000),
+    /** 안내용 메모리 제한(MB). 브라우저 워커는 메모리를 잴 수 없어 채점에는 쓰지 않는다(docs/judge.md). */
+    memoryLimitMb: integer("memory_limit_mb").notNull().default(256),
+    /** 모범 답안 해설. 없으면 null. */
+    editorial: jsonb("editorial").$type<Editorial>(),
     published: boolean("published").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

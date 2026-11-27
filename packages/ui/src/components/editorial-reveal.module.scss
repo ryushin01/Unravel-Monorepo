@@ -1,0 +1,118 @@
+@use "../styles/tokens" as *;
+
+.gate {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed $warn;
+  border-radius: $radius-lg;
+}
+
+.warning {
+  line-height: 1.7;
+  color: $cream;
+
+  strong {
+    margin-right: 0.3rem;
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    color: $warn;
+    letter-spacing: 0.06em;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.root {
+  display: grid;
+  gap: 1.2rem;
+  animation: rise 600ms $ease-out both;
+}
+
+.part {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid $line;
+}
+
+.label {
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $ember-soft;
+  letter-spacing: 0.08em;
+}
+
+.complexity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    margin: 0;
+    font-family: $font-mono;
+    color: $cream;
+  }
+}
+
+.note {
+  line-height: 1.7;
+  color: $muted;
+}
+
+.pitfalls {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.3rem;
+  margin: 0;
+  line-height: 1.7;
+
+  li::marker {
+    color: $ember;
+  }
+}
+
+.code {
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: $cream;
+  background: $ink;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+
+  pre {
+    margin: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+

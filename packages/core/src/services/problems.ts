@@ -1,4 +1,5 @@
 import {
+  type JudgeCases,
   type Level,
   type ProblemDetail,
   type ProblemFilter,
@@ -6,7 +7,7 @@ import {
   type ProblemSummary,
   problemFilterSchema,
   type SessionUser,
-  type TestCase,
+  toLevel,
 } from "@unravel/domain";
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
@@ -16,8 +17,9 @@ import { requireActor } from "./auth";
 
 type ProblemRow = typeof problems.$inferSelect;
 
-function toLevel(value: number): Level {
-  return value === 3 ? 3 : value === 2 ? 2 : 1;
+/** DB 값이 범위를 벗어나면 입문으로 본다. */
+function levelOf(value: number): Level {
+  return toLevel(value) ?? 1;
 }
 
 async function submissionCounts(db: Db): Promise<Map<string, { total: number; accepted: number }>> {
@@ -46,7 +48,7 @@ export function toSummary(
     id: row.id,
     slug: row.slug,
     title: row.title,
-    level: toLevel(row.level),
+    level: levelOf(row.level),
     tags: row.tags,
     summary: row.summary,
     published: row.published,
@@ -67,6 +69,9 @@ export function toDetail(
     examples: row.examples,
     steps: row.steps,
     hiddenCount: row.hiddenTests.length,
+    timeLimitMs: row.timeLimitMs,
+    memoryLimitMb: row.memoryLimitMb,
+    editorial: row.editorial ?? null,
   };
 }
 
@@ -130,10 +135,10 @@ export async function getJudgeCases(
   db: Db,
   actor: SessionUser | null,
   slug: string,
-): Promise<TestCase[]> {
+): Promise<JudgeCases> {
   requireActor(actor);
   const row = await findProblemRow(db, slug);
-  return [...row.examples, ...row.hiddenTests];
+  return { cases: [...row.examples, ...row.hiddenTests], timeLimitMs: row.timeLimitMs };
 }
 
 export async function problemStatuses(

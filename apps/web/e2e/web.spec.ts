@@ -59,8 +59,13 @@ test.describe("문제", () => {
     await page.getByRole("button", { name: "찾기" }).click();
     await expect(page).toHaveURL(/level=3/);
     const items = page.getByRole("list", { name: "문제 목록" }).getByRole("listitem");
-    await expect(items).toHaveCount(4);
-    await expect(items.first()).toContainText("Lv.3");
+    await expect(items).toHaveCount(6);
+    await expect(items.first()).toContainText("Lv.3 중급");
+
+    await page.getByLabel("난이도").selectOption("5");
+    await page.getByRole("button", { name: "찾기" }).click();
+    await expect(items).toHaveCount(6);
+    await expect(items.first()).toContainText("Lv.5 최상급");
   });
 
   test("로그인하지 않아도 예시를 브라우저 워커에서 실행한다", async ({ page }) => {
@@ -69,6 +74,28 @@ test.describe("문제", () => {
     await page.getByRole("button", { name: "예시 실행" }).click();
     await expect(page.getByText("예시 2개 가운데 1개 통과")).toBeVisible();
     await expect(page.getByRole("link", { name: "로그인하고 제출하기" })).toBeVisible();
+  });
+
+  test("모범 답안 해설은 스포일러 경고 뒤 한 번 더 확인해야 펼친다", async ({ page }) => {
+    await page.goto("/problems/count-knots");
+    await expect(page.getByText(/시간 제한 2초\(사례마다\) · 메모리 256MB/)).toBeVisible();
+    const editorial = page.getByRole("region", { name: "모범 답안 해설" });
+    await expect(editorial.getByText(/스포일러 주의/)).toBeVisible();
+    await expect(editorial.getByRole("heading", { name: "접근 방법" })).toHaveCount(0);
+    await editorial.getByRole("button", { name: "해설 보기" }).click();
+    await expect(editorial.getByRole("button", { name: "네, 해설을 봅니다" })).toBeFocused();
+    await expectNoAxeViolations(page);
+    await editorial.getByRole("button", { name: "네, 해설을 봅니다" }).click();
+    await expect(editorial.getByRole("heading", { name: "접근 방법" })).toBeFocused();
+    await expect(editorial.getByRole("heading", { name: "모범 답안 · JavaScript" })).toBeVisible();
+    await expect(
+      editorial.getByRole("region", { name: "모범 답안 JavaScript 코드" }),
+    ).toContainText("function solution(rope)");
+    await expectNoAxeViolations(page);
+
+    // 한 번 확인했으면 다시 와도 펼친 채로 보인다(이 브라우저에 기억).
+    await page.reload();
+    await expect(editorial.getByRole("heading", { name: "접근 방법" })).toBeVisible();
   });
 
   test("무한 반복은 시간 초과로 멈추고, 워커에서는 네트워크를 쓸 수 없다", async ({ page }) => {
@@ -101,6 +128,11 @@ test.describe("문제", () => {
 
     await page.getByRole("button", { name: /1단계 보기/ }).click();
     await expect(page.getByRole("heading", { name: /문제 다시 읽기/ })).toBeFocused();
+
+    // 정답을 맞혔으므로 모범 답안 해설은 확인 없이 펼친다.
+    const editorial = page.getByRole("region", { name: "모범 답안 해설" });
+    await editorial.getByRole("button", { name: "모범 답안 해설 펼치기" }).click();
+    await expect(editorial.getByRole("heading", { name: "접근 방법" })).toBeFocused();
 
     const note = page.getByRole("textbox", { name: "나의 노트" });
     await note.click();
@@ -150,6 +182,9 @@ test.describe("기업 코딩 테스트", () => {
       "aria-selected",
       "true",
     );
+    // 코딩 테스트 중에는 단계별 해설·모범 답안 해설이 없다.
+    await expect(learnerPage.getByRole("region", { name: "모범 답안 해설" })).toHaveCount(0);
+    await expect(learnerPage.getByText(/스포일러 주의/)).toHaveCount(0);
     await typeCode(learnerPage, LOOM_SOLUTION);
     await learnerPage.getByRole("button", { name: "제출하고 채점" }).click();
     await expect(learnerPage.getByText(/정답 — 8개 가운데 8개 통과/)).toBeVisible();

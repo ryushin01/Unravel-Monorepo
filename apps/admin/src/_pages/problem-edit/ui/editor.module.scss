@@ -39,6 +39,12 @@
   }
 }
 
+.editorial {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 .json {
   min-height: 10rem;
   font-family: $font-mono;

@@ -44,7 +44,7 @@ describe("구조화 데이터", () => {
       name: "긴 실",
       description: "설명",
       path: "/problems/long-threads",
-      level: 2,
+      level: 3,
       tags: ["배열", "투 포인터"],
       dateModified: "2026-11-02T00:00:00.000Z",
     });

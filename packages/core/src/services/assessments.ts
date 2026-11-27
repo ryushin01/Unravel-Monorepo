@@ -322,8 +322,12 @@ export async function getAttemptView(
   return {
     attempt: toAttempt(row.attempt, row.assessment, user, scoreOf(best, problemRows.length)),
     assessment: summary,
-    // 코딩 테스트 중에는 단계별 해설을 내려 주지 않는다.
-    problems: problemRows.map(({ problem }) => ({ ...toDetail(problem, counts), steps: [] })),
+    // 코딩 테스트 중에는 단계별 해설과 모범 답안 해설을 내려 주지 않는다.
+    problems: problemRows.map(({ problem }) => ({
+      ...toDetail(problem, counts),
+      steps: [],
+      editorial: null,
+    })),
     best,
   };
 }

@@ -1,4 +1,5 @@
 import {
+  LEVELS,
   type LearnerStats,
   NOTE_TEXT_LIMIT,
   type Note,
@@ -185,13 +186,12 @@ export async function getLearnerStats(db: Db, actor: SessionUser | null): Promis
     .where(eq(submissions.userId, user.id))
     .groupBy(submissions.problemId);
   const solvedIds = new Set(rows.filter((r) => r.solved).map((r) => r.problemId));
-  const levels = [1, 2, 3];
   return {
     solved: solvedIds.size,
     attempted: rows.length,
     submissions: rows.reduce((sum, r) => sum + Number(r.count), 0),
     totalProblems: published.length,
-    byLevel: levels.map((level) => ({
+    byLevel: LEVELS.map((level) => ({
       level,
       total: published.filter((p) => p.level === level).length,
       solved: published.filter((p) => p.level === level && solvedIds.has(p.id)).length,

@@ -73,3 +73,9 @@
     outline: none; // 바깥 .frame에 :focus-within 테두리를 그린다.
   }
 }
+
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: $danger;
+}
