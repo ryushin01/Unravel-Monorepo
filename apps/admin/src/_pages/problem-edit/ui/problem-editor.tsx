@@ -142,7 +142,7 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
     });
     const s = summarize(results);
     setMessage({
-      text: `참고 풀이 검증: ${verdictLabel[s.verdict]}, ${s.total}개 가운데 ${s.passed}개 통과${s.verdict === "accepted" ? "" : " — 기대값이나 풀이를 확인해 주세요"}.`,
+      text: `참고 풀이 검증: ${verdictLabel(s.verdict)}, ${s.total}개 가운데 ${s.passed}개 통과${s.verdict === "accepted" ? "" : " — 기대값이나 풀이를 확인해 주세요"}.`,
       tone: s.verdict === "accepted" ? "ok" : "danger",
     });
   };

@@ -2,6 +2,21 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.2.2] - 2026-11-27
+
+### 바뀜
+
+- 채점 결과 같은 판별 유니온 분기를 `ts-pattern` 5.9의 `match(...).with(...).exhaustive()`로 바꿨습니다. 판정·사례 상태·노드 종류가 늘었는데 분기를 빠뜨리면 타입 검사(`yarn typecheck`)에서 걸립니다. 화면 문구와 동작은 그대로입니다.
+  - `@unravel/domain`: 판정 문구 `verdictLabel`을 표(`Record`)에서 함수로 바꾸고, 사례 판정 문구 `caseStatusLabel`을 더했습니다.
+  - `@unravel/ui`: `VerdictBadge`의 판정별 색(`verdictTone`), 테스트 결과 표의 사례 판정 색·문구, Tiptap 문서를 그리는 `RichTextView`의 노드 분기.
+  - `@unravel/judge`: 채점 워커 응답(성공·실패)을 사례 결과로 바꾸는 처리.
+  - 유저 웹: 풀이 화면의 진행 단계(대기·채점 중·끝남)별 안내 문구.
+- 단순한 `if` 하나로 끝나는 곳(정답 여부로 색 고르기, 응답 `ok` 확인 등)은 그대로 두었습니다.
+
+### 추가
+
+- 테스트: 판정·사례 판정 문구가 예전과 같은지(domain), `VerdictBadge` 문구(ui).
+
 ## [1.2.1] - 2026-11-27
 
 ### 바뀜

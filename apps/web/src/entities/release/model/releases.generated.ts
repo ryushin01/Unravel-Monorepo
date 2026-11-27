@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.2.2",
+    date: "2026-11-27",
+    summary:
+      "바뀜: 채점 결과 같은 판별 유니온 분기를 ts-pattern 5.9의 match(...).with(...).exhaustive()로 바꿨습니다. 단순한 if 하나로 끝나는 곳(정답 여부로 색 고르기, 응답 ok 확인 등)은 그대로 두었습니다. / 추가: 테스트: 판정·사례 판정 문구가 예전과 같은지(domain), VerdictBadge 문구(ui).",
+  },
+  {
     version: "1.2.1",
     date: "2026-11-27",
     summary:

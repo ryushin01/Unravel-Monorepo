@@ -13,6 +13,7 @@ import {
 } from "@unravel/ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { match } from "ts-pattern";
 import {
   EDITOR_FONT_SIZES,
   readDraft,
@@ -142,7 +143,7 @@ export function SolveWorkspace({
     setPhase({
       kind: "done",
       tone: verdict === "accepted" ? "ok" : "danger",
-      message: `${verdictLabel[verdict]} — ${total}개 가운데 ${passed}개 통과. 제출 기록에 저장했습니다.`,
+      message: `${verdictLabel(verdict)} — ${total}개 가운데 ${passed}개 통과. 제출 기록에 저장했습니다.`,
     });
     await queryClient.invalidateQueries({ queryKey: ["submissions", slug] });
     onSubmitted?.();
@@ -150,6 +151,15 @@ export function SolveWorkspace({
   };
 
   const running = phase.kind === "running";
+  // 진행 단계가 늘면 exhaustive()가 안내 문구를 정하지 않은 단계를 타입 오류로 알려 준다.
+  const status = match<Phase, { tone: "info" | "ok" | "danger"; text: string | null }>(phase)
+    .with({ kind: "idle" }, () => ({ tone: "info", text: null }))
+    .with({ kind: "running" }, (p) => ({
+      tone: "info",
+      text: `${p.label} 중… ${p.done}/${p.total}`,
+    }))
+    .with({ kind: "done" }, (p) => ({ tone: p.tone, text: p.message }))
+    .exhaustive();
 
   return (
     <div className={styles.workspace}>
@@ -209,13 +219,7 @@ export function SolveWorkspace({
         ) : null}
       </div>
 
-      <StatusMessage tone={phase.kind === "done" ? phase.tone : "info"}>
-        {phase.kind === "running"
-          ? `${phase.label} 중… ${phase.done}/${phase.total}`
-          : phase.kind === "done"
-            ? phase.message
-            : null}
-      </StatusMessage>
+      <StatusMessage tone={status.tone}>{status.text}</StatusMessage>
 
       <CaseResults rows={rows} caption="테스트 결과" />
       <p className={styles.note}>

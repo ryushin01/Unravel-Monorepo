@@ -4385,6 +4385,7 @@ __metadata:
     "@types/jest": "npm:^30.0.0"
     "@unravel/config": "workspace:*"
     jest: "npm:^30.5.2"
+    ts-pattern: "npm:^5.9.2"
     zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
@@ -4399,6 +4400,7 @@ __metadata:
     "@unravel/config": "workspace:*"
     "@unravel/domain": "workspace:*"
     jest: "npm:^30.5.2"
+    ts-pattern: "npm:^5.9.2"
   languageName: unknown
   linkType: soft
 
@@ -4431,6 +4433,7 @@ __metadata:
     react-dom: "npm:^19.3.1"
     sass: "npm:^1.108.2"
     storybook: "npm:^10.6.8"
+    ts-pattern: "npm:^5.9.2"
     vite: "npm:^8.3.8"
   peerDependencies:
     react: ^19.3.1
@@ -4477,6 +4480,7 @@ __metadata:
     react-dom: "npm:^19.3.1"
     sass: "npm:^1.108.2"
     steiger: "npm:^0.10.0"
+    ts-pattern: "npm:^5.9.2"
     zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
@@ -10070,6 +10074,13 @@ __metadata:
   version: 2.3.0
   resolution: "ts-dedent@npm:2.3.0"
   checksum: 10c0/bfc3331e0740191c0134fb526e7f01e16657e50955c9395de14703c6ef17119c91651fa044cf558dc9c1dbb0fe1b2a74e303aeebcbd5e3b31acd14f72f545a54
+  languageName: node
+  linkType: hard
+
+"ts-pattern@npm:^5.9.2":
+  version: 5.9.2
+  resolution: "ts-pattern@npm:5.9.2"
+  checksum: 10c0/868adbb091dc86a6c0318a5f16535b60f8f32d2b4e20d931226b1111012e8f2cab7dd06dcb90c478e35f89c2f1c4163665e26b8798694977442358ccc5dea23f
   languageName: node
   linkType: hard
 

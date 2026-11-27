@@ -1,6 +1,6 @@
 {
   "name": "unravel",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스",
   "packageManager": "yarn@4.19.0",

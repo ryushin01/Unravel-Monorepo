@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-![version](https://img.shields.io/badge/version-1.2.1-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+![version](https://img.shields.io/badge/version-1.2.2-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -49,15 +49,15 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 
 ## 기술 스택
 
-| 영역        | 사용                                                                                                                                                            |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 모노레포    | Yarn 4.19 workspaces, Turborepo 2.11                                                                                                                            |
-| 웹·백오피스 | Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler 1.0, Sass, TanStack Query 5, Tiptap 3, js-cookie |
-| API         | NestJS 12.6(esbuild 번들), OpenAPI 명세(@nestjs/swagger → openapi-typescript → openapi-fetch 0.17), JWT(jsonwebtoken), zod 4                                    |
-| 데이터      | Drizzle ORM 0.45, PostgreSQL(postgres.js) / PGlite 0.5(개발·테스트·데모·오프라인 대체)                                                                          |
-| 채점        | Web Worker + 워커 전용 CSP(`connect-src 'none'`), 사례별 시간 제한                                                                                              |
-| 품질        | TypeScript 7(타입 검사)·6(도구), Biome 2.6, Stylelint 18, Steiger(FSD), Jest 30, Testing Library, Playwright 1.65 + axe, Storybook 10.6                         |
-| 운영        | GitHub Actions CI, CodeRabbit(한국어 리뷰 설정), Vercel                                                                                                         |
+| 영역        | 사용                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 모노레포    | Yarn 4.19 workspaces, Turborepo 2.11                                                                                                                                                 |
+| 웹·백오피스 | Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler 1.0, Sass, TanStack Query 5, Tiptap 3, js-cookie                      |
+| API         | NestJS 12.6(esbuild 번들), OpenAPI 명세(@nestjs/swagger → openapi-typescript → openapi-fetch 0.17), JWT(jsonwebtoken), zod 4                                                         |
+| 데이터      | Drizzle ORM 0.45, PostgreSQL(postgres.js) / PGlite 0.5(개발·테스트·데모·오프라인 대체)                                                                                               |
+| 채점        | Web Worker + 워커 전용 CSP(`connect-src 'none'`), 사례별 시간 제한                                                                                                                   |
+| 품질        | TypeScript 7(타입 검사)·6(도구), ts-pattern 5.9(판별 유니온 exhaustive 분기), Biome 2.6, Stylelint 18, Steiger(FSD), Jest 30, Testing Library, Playwright 1.65 + axe, Storybook 10.6 |
+| 운영        | GitHub Actions CI, CodeRabbit(한국어 리뷰 설정), Vercel                                                                                                                              |
 
 ## 실행 방법
 
