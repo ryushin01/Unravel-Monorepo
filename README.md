@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-![version](https://img.shields.io/badge/version-1.6.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+![version](https://img.shields.io/badge/version-1.6.1-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -85,8 +85,10 @@ yarn dev:api        # (선택) NestJS API http://localhost:4000 → 웹을 API_U
 
 - `.env` 없이 clone → install → dev/build만으로 학습자·기업·백오피스 화면이 모두 시드 데이터로 뜨고, 문제 풀이·채점·해설이 동작합니다(채점은 브라우저 안에서 하므로 네트워크가 필요 없습니다).
 - `API_URL`(NestJS)이 3초 안에 답하지 않거나 `DATABASE_URL`(PostgreSQL)에 3초 안에 닿지 않으면 메모리 PGlite 시드로 대신하고, 화면에 "오프라인 데이터로 표시 중" 안내(`role="status"`)를 띄웁니다. API는 1분 뒤 다시 시도하고, DB 대체는 서버가 다시 시작될 때까지 유지합니다.
-- 글꼴(유저 웹 Cinzel·Cormorant Garamond·JetBrains Mono, 백오피스 Geist·Geist Mono, 라틴 글자 woff2)과 로고·파비콘·OG 이미지는 저장소 안에 있고, 한글은 운영체제 글꼴을 씁니다.
-- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 막은 채 세 화면 축을 검사하고, 닿지 않는 API·DB로 띄운 서버에서 대체와 안내를 확인합니다.
+- 글꼴(유저 웹 Cinzel·Cormorant Garamond·JetBrains Mono, 백오피스 Geist·Geist Mono, 라틴 글자 woff2)과 로고·파비콘·OG 이미지, 수식 글꼴·CSS(KaTeX)는 저장소·빌드 결과 안에 있고, 한글은 운영체제 글꼴을 씁니다. 코드 강조(Shiki)와 수식 변환은 서버에서 미리 끝나 브라우저가 외부에서 받을 것이 없습니다.
+- Playwright `offline` 프로젝트가 두 환경에서 **모든 라우트와 주요 상태**를 돕니다. 두 환경 모두 브라우저의 localhost 밖 요청을 끊고, 화면마다 제목·내용·axe(WCAG 2.2 AA)를 확인합니다.
+  - 로컬 실행(`.env` 없음, 3410·3411): 첫 화면·문제 목록·거르기·문제(표·수식·코드·예시 실행·단계별 해설·모범 답안 해설)·로그인·피드·사이트맵·robots·없는 쪽·Storybook, 학습자 제출·채점·기록·노트·내 학습·초대 코드, 기업 테스트 만들기·응시·채점·결과·다시 채점, 백오피스 대시보드·문제 관리·편집(서버 미리보기·참고 풀이 검증)·새 문제·사용자·제출·다시 채점·없는 쪽
+  - 배포본에서 API·DB가 끊김(API에 닿지 않는 웹 3412, DB에 닿지 않는 백오피스 3413): 같은 화면을 돌며 모든 화면에 "오프라인 데이터로 표시 중" 안내가 뜨는지 확인합니다.
 
 ## 문서
 

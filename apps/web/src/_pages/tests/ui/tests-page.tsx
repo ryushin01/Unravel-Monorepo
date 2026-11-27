@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { InviteForm } from "@/features/attempt";
 import { getSession } from "@/shared/api/index.server";
 import { Container, PageHeader } from "@/shared/ui";
+import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./tests.module.scss";
 
 export const testsMetadata: Metadata = { title: "코딩 테스트 응시" };
@@ -50,6 +51,7 @@ export function TestsPage({ searchParams }: { searchParams: Search }) {
       />
       <Suspense>
         <TestsBody searchParams={searchParams} />
+        <DataNotice />
       </Suspense>
     </Container>
   );
