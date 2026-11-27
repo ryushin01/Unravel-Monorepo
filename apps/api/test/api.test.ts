@@ -1,7 +1,9 @@
+import { readFile } from "node:fs/promises";
 import type { INestApplication } from "@nestjs/common";
 import { createMemoryDb, type DbHandle, SEED_PASSWORD, seedAccounts } from "@unravel/core";
 import request from "supertest";
 import { createApp } from "../src/app";
+import { createOpenApiDocument } from "../src/openapi";
 
 let handle: DbHandle;
 let app: INestApplication;
@@ -71,5 +73,25 @@ describe("NestJS API", () => {
       .expect(200);
     expect(list.body.map((a: { inviteCode: string }) => a.inviteCode)).toContain("BYEOL1");
     await request(server()).get("/invites/byeol1").expect(200);
+  });
+});
+
+describe("OpenAPI 명세", () => {
+  it("커밋한 openapi.json이 지금 컨트롤러와 같다(다르면 yarn workspace @unravel/api openapi)", async () => {
+    const committed: unknown = JSON.parse(
+      await readFile(new URL("../openapi.json", import.meta.url), "utf8"),
+    );
+    expect(createOpenApiDocument(app)).toEqual(committed);
+  });
+
+  it("웹·게이트웨이가 부르는 경로와 매개변수를 담는다", () => {
+    const { paths } = createOpenApiDocument(app);
+    expect(paths["/submissions"]?.get?.parameters).toEqual([
+      expect.objectContaining({ name: "problem", in: "query", required: false }),
+    ]);
+    expect(paths["/problems/{slug}"]?.get?.parameters).toEqual([
+      expect.objectContaining({ name: "slug", in: "path", required: true }),
+    ]);
+    expect(Object.keys(paths)).toHaveLength(23);
   });
 });

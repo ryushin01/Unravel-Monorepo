@@ -4,15 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import { type Submission, submissionSchema } from "@unravel/domain";
 import { EmptyState, VerdictBadge } from "@unravel/ui";
 import { z } from "zod";
+import { apiClient } from "@/shared/api";
 import { formatDateTime } from "@/shared/lib";
 import styles from "./history.module.scss";
 
 async function fetchSubmissions(slug: string): Promise<Submission[]> {
-  const response = await fetch(`/api/submissions?problem=${encodeURIComponent(slug)}`, {
+  const { data, response } = await apiClient.GET("/submissions", {
+    params: { query: { problem: slug } },
     cache: "no-store",
   });
   if (!response.ok) throw new Error("제출 기록을 불러오지 못했습니다.");
-  return z.array(submissionSchema).parse(await response.json());
+  return z.array(submissionSchema).parse(data);
 }
 
 /** 이 문제의 내 제출 기록. 제출하면 solve 기능이 같은 키를 무효화해 다시 불러온다. */

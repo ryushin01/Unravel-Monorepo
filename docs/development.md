@@ -22,6 +22,9 @@ packages/
   - `DATABASE_URL` 있음 → 같은 프로세스에서 PostgreSQL. 3초 안에 닿지 않으면 메모리 PGlite로 대신(`connectWithFallback`).
   - 둘 다 없음 → 메모리 PGlite + 시드.
 - NestJS 컨트롤러도 같은 서비스(`@unravel/core`의 `auth`·`problems`·`submissions`·`assessments`·`admin`)를 부릅니다. 권한(`requireActor`)·검증(`validate`)은 서비스에만 둡니다.
+- HTTP 호출은 openapi-fetch(0.17.0)로 합니다. NestJS 컨트롤러에서 만든 OpenAPI 명세(`apps/api/openapi.json`, `@nestjs/swagger`)를 `openapi-typescript`가 `@unravel/domain`의 `ApiPaths` 타입(`api-paths.generated.ts`)으로 바꾸고, `createHttpGateway`와 웹 `apiClient`(`shared/api/client.ts`)가 `createClient<…>()`로 이 경로만 부릅니다. 응답은 지금처럼 zod 스키마로 검증합니다.
+  - 데코레이터 메타데이터를 쓰지 않으므로 경로·쿼리·본문 매개변수는 `@ApiParam`·`@ApiQuery`·`@ApiBody`로 적습니다. 컨트롤러를 고치면 `yarn workspace @unravel/api openapi`로 두 파일을 다시 만들어 함께 커밋합니다(API 테스트가 같은지 확인).
+  - 웹 브라우저가 부르는 `/api/submissions`는 Next 라우트 핸들러(`src/app/api/submissions/route.ts`)이며 NestJS `GET /submissions`와 같은 모양에 `/api`만 붙입니다. 그래서 웹 클라이언트는 `baseUrl: "/api"`로 명세 중 이 경로의 `get`만 골라 씁니다(같은 출처, CSP `connect-src 'self'`).
 - 오류는 `AppError(code, message, fieldErrors)`. 서버 액션은 `runAction()`으로 `{ ok, message, fieldErrors }`로 바꾸고, NestJS는 필터가 상태 코드로 바꿉니다.
 
 ## 인증

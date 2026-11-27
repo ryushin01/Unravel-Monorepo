@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.2.1",
+    date: "2026-11-27",
+    summary:
+      "바뀜: HTTP 호출을 Fetch API 직접 호출에서 openapi-fetch 0.17.0으로 바꿨습니다. / 추가: 테스트: 커밋한 명세와 컨트롤러가 같은지·담긴 매개변수(API), 게이트웨이가 만드는 주소·헤더·본문·오류 변환(core), 내 제출 기록의 표·빈 상태·401·형식 오류(웹, Testing Library).",
+  },
+  {
     version: "1.2.0",
     date: "2026-11-23",
     summary:
