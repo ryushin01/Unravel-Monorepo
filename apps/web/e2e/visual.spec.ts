@@ -10,6 +10,18 @@ import { ADMIN, adminLogin } from "./helpers";
 /** 시각 비교 전에 움직임과 글꼴을 멈춘다. */
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
+  // 들어올 때의 떠오르기 같은 끝이 있는 애니메이션이 끝난 뒤 찍는다(무한 반복 장식은 animations: "disabled"가 멈춤).
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3_000)),
+    ]),
+  );
   await page.addStyleTag({
     content: "*, *::before, *::after { caret-color: transparent !important; }",
   });
