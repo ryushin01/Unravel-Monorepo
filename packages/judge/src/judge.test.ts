@@ -94,6 +94,19 @@ type FakeWorker = {
   terminate: () => void;
 };
 
+/** Node 24에는 전역 ErrorEvent가 없어 워커 오류 이벤트를 직접 만든다. */
+class FakeErrorEvent extends Event implements ErrorEvent {
+  readonly message: string;
+  readonly filename = "";
+  readonly lineno = 0;
+  readonly colno = 0;
+  readonly error: unknown = null;
+  constructor(message: string) {
+    super("error");
+    this.message = message;
+  }
+}
+
 /** 진짜 Worker 대신 같은 코어를 비동기로 부르는 가짜 워커 */
 function fakeWorker({ hang = false } = {}) {
   const scope: {
@@ -203,8 +216,7 @@ describe("실행기", () => {
               terminated: false,
               onmessage: null,
               onerror: null,
-              postMessage: () =>
-                setTimeout(() => worker.onerror?.(new ErrorEvent("error", { message: "" })), 0),
+              postMessage: () => setTimeout(() => worker.onerror?.(new FakeErrorEvent("")), 0),
               terminate: () => {
                 worker.terminated = true;
               },
