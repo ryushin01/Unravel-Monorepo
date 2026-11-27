@@ -1,4 +1,5 @@
 import {
+  type ApiPaths,
   adminStatsSchema,
   assessmentDetailSchema,
   assessmentSummarySchema,
@@ -16,6 +17,7 @@ import {
   testCaseSchema,
   userRowSchema,
 } from "@unravel/domain";
+import createClient from "openapi-fetch";
 import { z } from "zod";
 import { AppError, type AppErrorCode } from "./errors";
 import type { Gateway } from "./gateway";
@@ -38,7 +40,10 @@ const codeByStatus: Record<number, AppErrorCode> = {
 
 type Token = string | null | undefined;
 
-/** NestJS API(apps/api)를 부르는 게이트웨이. 응답은 모두 zod로 검증한다. */
+/** openapi-fetch가 돌려주는 결과 중 이 게이트웨이가 쓰는 부분 */
+type ApiResult = { data?: unknown; error?: unknown; response: Response };
+
+/** NestJS API(apps/api)를 부르는 게이트웨이. 경로는 apps/api/openapi.json 명세의 타입으로 묶고, 응답은 모두 zod로 검증한다. */
 export const API_TIMEOUT_MS = 3_000;
 
 export function createHttpGateway(
@@ -48,45 +53,48 @@ export function createHttpGateway(
     timeoutMs = API_TIMEOUT_MS,
   }: { fetcher?: typeof fetch; timeoutMs?: number } = {},
 ): Gateway {
-  async function call<T>(
-    schema: z.ZodType<T>,
-    method: "GET" | "POST" | "PUT" | "PATCH",
-    path: string,
-    { token, body }: { token?: Token; body?: unknown } = {},
-  ): Promise<T> {
-    const response = await fetcher(new URL(path, baseUrl), {
-      method,
-      headers: {
-        Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      cache: "no-store",
-      // 닿지 않는 API를 오래 기다리지 않는다. 시간 초과는 resilient-gateway가 대체 데이터로 바꾼다.
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    const json: unknown = response.status === 204 ? null : await response.json().catch(() => null);
+  const client = createClient<ApiPaths>({
+    // 예전처럼 new URL(경로, baseUrl)과 같게 출처(origin)만 쓴다. API_URL 뒤의 경로는 붙이지 않는다.
+    baseUrl: new URL(baseUrl).origin,
+    fetch: (request) => fetcher(request),
+    headers: { Accept: "application/json" },
+  });
+
+  /** 요청마다 새로 만드는 공통 옵션. 토큰이 있을 때만 Authorization을 붙인다. */
+  const init = (
+    token?: Token,
+  ): { headers: Record<string, string>; cache: RequestCache; signal: AbortSignal } => ({
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: "no-store",
+    // 닿지 않는 API를 오래 기다리지 않는다. 시간 초과는 resilient-gateway가 대체 데이터로 바꾼다.
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+
+  async function parse<T>(schema: z.ZodType<T>, pending: Promise<ApiResult>): Promise<T> {
+    const { data, error, response } = await pending;
     if (!response.ok) {
-      const parsed = errorBodySchema.safeParse(json);
+      const parsed = errorBodySchema.safeParse(error);
       if (parsed.success)
         throw new AppError(parsed.data.code, parsed.data.message, parsed.data.fieldErrors);
       const code = codeByStatus[response.status];
       if (code) throw new AppError(code, "요청을 처리하지 못했습니다.");
-      throw new Error(`API 오류 ${response.status} ${path}`);
+      const url = response.url ? new URL(response.url) : null;
+      throw new Error(`API 오류 ${response.status} ${url ? url.pathname + url.search : ""}`.trim());
     }
-    return schema.parse(json);
+    return schema.parse(data ?? null);
   }
 
-  const q = (params: Record<string, unknown>) => {
-    const search = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  /** 빈 값은 보내지 않는다(예전 쿼리 문자열 규칙과 같음). */
+  const query = <K extends string>(
+    params: Partial<Record<K, unknown>>,
+  ): Partial<Record<K, string>> => {
+    const result: Partial<Record<K, string>> = {};
+    for (const key in params) {
+      const value = params[key];
+      if (value !== undefined && value !== null && value !== "") result[key] = String(value);
     }
-    const text = search.toString();
-    return text ? `?${text}` : "";
+    return result;
   };
-  const id = encodeURIComponent;
   const filterParams = (filter: unknown) => {
     const parsed = z
       .object({
@@ -99,12 +107,14 @@ export function createHttpGateway(
   };
 
   return {
-    login: (input) => call(authResultSchema, "POST", "/auth/login", { body: input }),
-    demoLogin: (role) => call(authResultSchema, "POST", "/auth/demo", { body: { role } }),
+    login: (input) =>
+      parse(authResultSchema, client.POST("/auth/login", { ...init(), body: input })),
+    demoLogin: (role) =>
+      parse(authResultSchema, client.POST("/auth/demo", { ...init(), body: { role } })),
     me: async (token) => {
       if (!token) return null;
       try {
-        return await call(sessionUserSchema, "GET", "/auth/me", { token });
+        return await parse(sessionUserSchema, client.GET("/auth/me", init(token)));
       } catch (error) {
         if (error instanceof AppError && error.code === "UNAUTHORIZED") return null;
         throw error;
@@ -112,56 +122,108 @@ export function createHttpGateway(
     },
 
     listProblems: (filter) =>
-      call(z.array(problemSummarySchema), "GET", `/problems${q(filterParams(filter))}`),
-    getProblem: (slug) => call(problemDetailSchema, "GET", `/problems/${id(slug)}`),
+      parse(
+        z.array(problemSummarySchema),
+        client.GET("/problems", { ...init(), params: { query: query(filterParams(filter)) } }),
+      ),
+    getProblem: (slug) =>
+      parse(
+        problemDetailSchema,
+        client.GET("/problems/{slug}", { ...init(), params: { path: { slug } } }),
+      ),
     getJudgeCases: (token, slug) =>
-      call(z.array(testCaseSchema), "GET", `/problems/${id(slug)}/cases`, { token }),
+      parse(
+        z.array(testCaseSchema),
+        client.GET("/problems/{slug}/cases", { ...init(token), params: { path: { slug } } }),
+      ),
     problemStatuses: (token) =>
       token
-        ? call(z.record(z.string(), z.enum(["solved", "tried"])), "GET", "/me/problem-statuses", {
-            token,
-          })
+        ? parse(
+            z.record(z.string(), z.enum(["solved", "tried"])),
+            client.GET("/me/problem-statuses", init(token)),
+          )
         : Promise.resolve({}),
 
     createSubmission: (token, input) =>
-      call(submissionSchema, "POST", "/submissions", { token, body: input }),
+      parse(submissionSchema, client.POST("/submissions", { ...init(token), body: input })),
     listMySubmissions: (token, slug) =>
-      call(z.array(submissionSchema), "GET", `/submissions${q({ problem: slug })}`, { token }),
-    getSubmission: (token, subId) =>
-      call(submissionDetailSchema, "GET", `/submissions/${id(subId)}`, { token }),
-    getLearnerStats: (token) => call(learnerStatsSchema, "GET", "/me/stats", { token }),
-    getNote: (token, slug) => call(noteSchema, "GET", `/problems/${id(slug)}/note`, { token }),
+      parse(
+        z.array(submissionSchema),
+        client.GET("/submissions", { ...init(token), params: { query: query({ problem: slug }) } }),
+      ),
+    getSubmission: (token, id) =>
+      parse(
+        submissionDetailSchema,
+        client.GET("/submissions/{id}", { ...init(token), params: { path: { id } } }),
+      ),
+    getLearnerStats: (token) => parse(learnerStatsSchema, client.GET("/me/stats", init(token))),
+    getNote: (token, slug) =>
+      parse(
+        noteSchema,
+        client.GET("/problems/{slug}/note", { ...init(token), params: { path: { slug } } }),
+      ),
     saveNote: (token, slug, body) =>
-      call(noteSchema, "PUT", `/problems/${id(slug)}/note`, { token, body: { body } }),
+      parse(
+        noteSchema,
+        client.PUT("/problems/{slug}/note", {
+          ...init(token),
+          params: { path: { slug } },
+          body: { body },
+        }),
+      ),
 
     listAssessments: (token) =>
-      call(z.array(assessmentSummarySchema), "GET", "/assessments", { token }),
+      parse(z.array(assessmentSummarySchema), client.GET("/assessments", init(token))),
     createAssessment: (token, input) =>
-      call(assessmentSummarySchema, "POST", "/assessments", { token, body: input }),
-    getAssessment: (token, aid) =>
-      call(assessmentDetailSchema, "GET", `/assessments/${id(aid)}`, { token }),
-    setAssessmentStatus: (token, aid, status) =>
-      call(assessmentSummarySchema, "PATCH", `/assessments/${id(aid)}`, {
-        token,
-        body: { status },
-      }),
-    getAssessmentByCode: (code) => call(assessmentSummarySchema, "GET", `/invites/${id(code)}`),
+      parse(assessmentSummarySchema, client.POST("/assessments", { ...init(token), body: input })),
+    getAssessment: (token, id) =>
+      parse(
+        assessmentDetailSchema,
+        client.GET("/assessments/{id}", { ...init(token), params: { path: { id } } }),
+      ),
+    setAssessmentStatus: (token, id, status) =>
+      parse(
+        assessmentSummarySchema,
+        client.PATCH("/assessments/{id}", {
+          ...init(token),
+          params: { path: { id } },
+          body: { status },
+        }),
+      ),
+    getAssessmentByCode: (code) =>
+      parse(
+        assessmentSummarySchema,
+        client.GET("/invites/{code}", { ...init(), params: { path: { code } } }),
+      ),
     startAttempt: (token, code) =>
-      call(attemptSchema, "POST", `/invites/${id(code)}/attempts`, { token }),
-    getAttemptView: (token, attemptId) =>
-      call(attemptViewSchema, "GET", `/attempts/${id(attemptId)}`, { token }),
-    finishAttempt: (token, attemptId) =>
-      call(attemptSchema, "POST", `/attempts/${id(attemptId)}/finish`, { token }),
+      parse(
+        attemptSchema,
+        client.POST("/invites/{code}/attempts", { ...init(token), params: { path: { code } } }),
+      ),
+    getAttemptView: (token, id) =>
+      parse(
+        attemptViewSchema,
+        client.GET("/attempts/{id}", { ...init(token), params: { path: { id } } }),
+      ),
+    finishAttempt: (token, id) =>
+      parse(
+        attemptSchema,
+        client.POST("/attempts/{id}/finish", { ...init(token), params: { path: { id } } }),
+      ),
 
-    adminStats: (token) => call(adminStatsSchema, "GET", "/admin/stats", { token }),
+    adminStats: (token) => parse(adminStatsSchema, client.GET("/admin/stats", init(token))),
     adminListProblems: (token) =>
-      call(z.array(problemSummarySchema), "GET", "/admin/problems", { token }),
-    adminGetProblem: (token, pid) =>
-      call(problemFullSchema, "GET", `/admin/problems/${id(pid)}`, { token }),
+      parse(z.array(problemSummarySchema), client.GET("/admin/problems", init(token))),
+    adminGetProblem: (token, id) =>
+      parse(
+        problemFullSchema,
+        client.GET("/admin/problems/{id}", { ...init(token), params: { path: { id } } }),
+      ),
     adminSaveProblem: (token, input) =>
-      call(problemFullSchema, "PUT", "/admin/problems", { token, body: input }),
-    adminListUsers: (token) => call(z.array(userRowSchema), "GET", "/admin/users", { token }),
+      parse(problemFullSchema, client.PUT("/admin/problems", { ...init(token), body: input })),
+    adminListUsers: (token) =>
+      parse(z.array(userRowSchema), client.GET("/admin/users", init(token))),
     adminListSubmissions: (token) =>
-      call(z.array(submissionDetailSchema), "GET", "/admin/submissions", { token }),
+      parse(z.array(submissionDetailSchema), client.GET("/admin/submissions", init(token))),
   };
 }

@@ -1,7 +1,7 @@
 /** @type {import('jest').Config} */
 export default {
   watchman: false,
-  testEnvironment: "jsdom",
+  testEnvironment: "<rootDir>/jest.environment.mjs",
   transform: {
     "^.+\\.(t|j)sx?$": ["@swc/jest", { jsc: { transform: { react: { runtime: "automatic" } } } }],
   },

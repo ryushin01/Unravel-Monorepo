@@ -2,6 +2,19 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.2.1] - 2026-11-27
+
+### 바뀜
+
+- HTTP 호출을 Fetch API 직접 호출에서 openapi-fetch 0.17.0으로 바꿨습니다. 동작(시간 초과 3초·오프라인 대체·오류 처리·zod 검증·`cache: "no-store"`·CSP)은 그대로입니다.
+  - NestJS API에서 OpenAPI 명세(`apps/api/openapi.json`)를 `@nestjs/swagger`로 만들고(`yarn workspace @unravel/api openapi`), `openapi-typescript`로 경로 타입 `ApiPaths`(`@unravel/domain`)를 만듭니다. 데코레이터 메타데이터를 쓰지 않으므로 경로·쿼리·본문 매개변수는 `@ApiParam`·`@ApiQuery`·`@ApiBody`로 적었습니다.
+  - `createHttpGateway`(`@unravel/core`)가 `createClient<ApiPaths>()`로 NestJS 경로를 부릅니다. 없는 경로나 빠진 경로 매개변수는 타입 오류가 납니다.
+  - 유저 웹의 내 제출 기록(TanStack Query)이 `apiClient`(`shared/api`)로 같은 출처 Next 라우트 핸들러 `GET /api/submissions`를 부릅니다. 이 핸들러는 NestJS `GET /submissions`와 같은 모양이라 명세 중 이 경로만 골라 씁니다.
+
+### 추가
+
+- 테스트: 커밋한 명세와 컨트롤러가 같은지·담긴 매개변수(API), 게이트웨이가 만드는 주소·헤더·본문·오류 변환(core), 내 제출 기록의 표·빈 상태·401·형식 오류(웹, Testing Library). 웹 Jest 환경에 Node의 Fetch API를 넣었습니다(`jest.environment.mjs`).
+
 ## [1.2.0] - 2026-11-23
 
 ### 추가

@@ -270,6 +270,55 @@ describe("오프라인 대체", () => {
     });
   });
 
+  it("명세의 경로로 요청을 만들고 토큰·쿼리·경로 매개변수를 예전과 같게 보낸다", async () => {
+    const { createHttpGateway } = await import("./http-gateway");
+    const seen: Request[] = [];
+    const recording: typeof fetch = async (input) => {
+      if (input instanceof Request) seen.push(input);
+      return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+    };
+    // API_URL 뒤의 경로는 예전(new URL(경로, baseUrl))처럼 쓰지 않는다.
+    const http = createHttpGateway("http://api.test/ignored/", { fetcher: recording });
+
+    await http.listMySubmissions("tok", "a b/c");
+    await http.listProblems({ q: "", level: 3 });
+    await expect(http.getProblem("x/y")).rejects.toThrow();
+
+    expect(seen.map((r) => r.url)).toEqual([
+      "http://api.test/submissions?problem=a%20b%2Fc",
+      "http://api.test/problems?level=3",
+      "http://api.test/problems/x%2Fy",
+    ]);
+    const [first, second] = seen;
+    expect(first?.method).toBe("GET");
+    expect(first?.headers.get("authorization")).toBe("Bearer tok");
+    expect(first?.headers.get("accept")).toBe("application/json");
+    expect(first?.cache).toBe("no-store");
+    expect(first?.signal).toBeInstanceOf(AbortSignal);
+    expect(second?.headers.has("authorization")).toBe(false);
+  });
+
+  it("본문이 있으면 JSON으로 보내고, 규격에 없는 오류 응답은 상태 코드로 AppError를 만든다", async () => {
+    const { createHttpGateway } = await import("./http-gateway");
+    const seen: { method: string; type: string | null; body: string }[] = [];
+    const forbidden: typeof fetch = async (input) => {
+      if (input instanceof Request)
+        seen.push({
+          method: input.method,
+          type: input.headers.get("content-type"),
+          body: await input.text(),
+        });
+      return new Response("막힘", { status: 403 });
+    };
+    const http = createHttpGateway("http://api.test", { fetcher: forbidden });
+    await expect(http.setAssessmentStatus("tok", "a1", "closed")).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(seen).toEqual([
+      { method: "PATCH", type: "application/json", body: JSON.stringify({ status: "closed" }) },
+    ]);
+  });
+
   it("PostgreSQL에 닿지 않으면 시드가 든 메모리 PGlite로 대신한다", async () => {
     const { connectWithFallback } = await import("./db/client");
     const fallback = await connectWithFallback("postgres://user:pw@127.0.0.1:9/none", 500);

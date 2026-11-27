@@ -1,6 +1,6 @@
 {
   "name": "@unravel/api",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,17 +8,20 @@
     "build": "node scripts/build.mjs",
     "start": "node dist/main.mjs",
     "typecheck": "tsc7 --noEmit",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "openapi": "tsx scripts/openapi.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",
     "@nestjs/common": "^12.6.0",
     "@nestjs/core": "^12.6.0",
     "@nestjs/platform-express": "^12.6.0",
+    "@nestjs/swagger": "^12.1.2",
     "@unravel/core": "workspace:*",
     "@unravel/domain": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
+    "openapi-fetch": "0.17.0",
     "postgres": "^4.1.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
@@ -34,6 +37,7 @@
     "@unravel/config": "workspace:*",
     "esbuild": "^0.28.2",
     "jest": "^30.5.2",
+    "openapi-typescript": "^7.13.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15"
   }

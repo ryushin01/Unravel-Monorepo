@@ -25,7 +25,7 @@
 - 시드 계정(개발용, 비밀번호 `unravel1234`): 학습자 `learner@unravel.dev`, 기업 `hiring@byeolbit.example`, 운영자 `ops@unravel.dev`. 데모 초대 코드 `BYEOL1`.
 - 환경 변수(이름만, `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `API_URL`, `NEXT_PUBLIC_DEMO`, `NEXT_PUBLIC_WEB_URL`, `NEXT_PUBLIC_ADMIN_URL`, `PORT`, `CORS_ORIGINS`
 - DB: `packages/core/src/db/schema.ts`를 고치면 `yarn db:generate`(SQL과 `migrations.generated.ts`를 함께 만듦)로 만들고 함께 커밋합니다. 운영 DB 반영은 `yarn db:migrate`.
-- 그 밖: `yarn storybook`(6006), `yarn build-storybook`
+- 그 밖: `yarn storybook`(6006), `yarn build-storybook`, `yarn workspace @unravel/api openapi`(NestJS 컨트롤러를 고치면 `apps/api/openapi.json`과 `ApiPaths` 타입을 다시 만들어 함께 커밋, HTTP 호출은 openapi-fetch 0.17.0)
 - `CHANGELOG.md`를 고치면 `yarn workspace @unravel/web releases`로 피드용 `releases.generated.ts`를 다시 만들어 함께 커밋합니다(테스트가 확인). 피드·사이트맵·robots는 `apps/web/src/_app/seo/`, 구조화 데이터·정식 주소는 `shared/lib/structured-data.ts`(`docs/development.md`)
 
 ## 4. 검사·테스트 명령
