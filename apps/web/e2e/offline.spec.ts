@@ -35,13 +35,16 @@ test.describe("오프라인", () => {
 
     await demoLogin(page, "학습자");
     await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-      12,
+      30,
     );
     await page.goto("/problems/balanced-stitches");
     await page.getByRole("button", { name: "예시 실행" }).click();
     await expect(page.getByText(/예시 2개 가운데/)).toBeVisible();
     await page.getByRole("button", { name: /1단계 보기/ }).click();
     await expect(page.getByRole("heading", { name: /문제 다시 읽기/ })).toBeVisible();
+    // 모범 답안 해설도 외부 요청 없이 펼친다(시드 학습자는 이 문제를 이미 맞혔다).
+    await page.getByRole("button", { name: "모범 답안 해설 펼치기" }).click();
+    await expect(page.getByRole("heading", { name: "접근 방법" })).toBeVisible();
     await page.goto("/me");
     await expect(page.getByRole("table", { name: "최근 제출" })).toBeVisible();
     await expectNoAxeViolations(page);
@@ -77,7 +80,7 @@ test.describe("오프라인", () => {
   test("NestJS API에 닿지 않으면 내장 시드로 보여 주고 안내한다", async ({ page }) => {
     await page.goto("http://localhost:3412/problems");
     await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-      12,
+      30,
     );
     await expect(
       page.getByRole("status").filter({ hasText: "오프라인 데이터로 표시 중" }),

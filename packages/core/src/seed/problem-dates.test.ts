@@ -39,7 +39,7 @@ describe("문제 수정 시각", () => {
     }
   });
 
-  it("문제마다 하루씩 달라 피드에서 순서가 정해진다", async () => {
+  it("문제마다 수정 시각이 달라 피드에서 순서가 정해진다", async () => {
     const list = await createLocalGateway(async () => first.db).listProblems();
     expect(new Set(list.map((p) => p.updatedAt)).size).toBe(list.length);
   });

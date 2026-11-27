@@ -5,6 +5,7 @@ import type {
   Attempt,
   AttemptView,
   AuthResult,
+  JudgeCases,
   LearnerStats,
   Note,
   ProblemDetail,
@@ -13,7 +14,6 @@ import type {
   SessionUser,
   Submission,
   SubmissionDetail,
-  TestCase,
   UserRow,
 } from "@unravel/domain";
 import type { Db } from "./db/client";
@@ -37,7 +37,7 @@ export interface Gateway {
 
   listProblems(filter?: unknown): Promise<ProblemSummary[]>;
   getProblem(slug: string): Promise<ProblemDetail>;
-  getJudgeCases(token: Token, slug: string): Promise<TestCase[]>;
+  getJudgeCases(token: Token, slug: string): Promise<JudgeCases>;
   problemStatuses(token: Token): Promise<Record<string, "solved" | "tried">>;
 
   createSubmission(token: Token, input: unknown): Promise<Submission>;

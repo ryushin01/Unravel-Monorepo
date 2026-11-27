@@ -67,11 +67,21 @@ describe("로그인", () => {
 });
 
 describe("문제와 제출", () => {
+  it("문제 상세에 시간·메모리 제한과 모범 답안 해설이 있다", async () => {
+    const problem = await gateway.getProblem("reweave-pattern");
+    expect(problem).toMatchObject({ level: 5, timeLimitMs: 3000, memoryLimitMb: 256 });
+    expect(problem.editorial?.timeComplexity).toBe("O(|a| × |b|)");
+    expect(problem.editorial?.modelAnswers.map((a) => a.language)).toEqual(["javascript"]);
+  });
+
   it("공개 문제만 보이고 필터가 동작한다", async () => {
     const all = await gateway.listProblems();
-    expect(all).toHaveLength(12);
+    expect(all).toHaveLength(30);
     expect(all.some((p) => p.slug === "spiral-embroidery")).toBe(false);
     expect((await gateway.listProblems({ level: 3 })).every((p) => p.level === 3)).toBe(true);
+    expect((await gateway.listProblems({ level: 5 })).map((p) => p.slug)).toContain(
+      "tallest-banner",
+    );
     expect((await gateway.listProblems({ q: "스택" })).map((p) => p.slug)).toContain(
       "balanced-stitches",
     );
@@ -88,7 +98,10 @@ describe("문제와 제출", () => {
       code: "UNAUTHORIZED",
     });
     const token = await login(seedAccounts.learner.email);
-    expect(await gateway.getJudgeCases(token, "count-knots")).toHaveLength(7);
+    expect(await gateway.getJudgeCases(token, "count-knots")).toMatchObject({
+      cases: { length: 7 },
+      timeLimitMs: 2000,
+    });
   });
 
   it("제출하면 서버가 사례별 결과로 판정을 다시 계산하고 기록한다", async () => {
@@ -163,6 +176,9 @@ describe("기업 코딩 테스트", () => {
     const view = await gateway.getAttemptView(learner, attempt.id);
     expect(view.problems.map((p) => p.slug)).toEqual(["long-threads", "count-knots"]);
     expect(view.problems.every((p) => p.steps.length === 0)).toBe(true);
+    // 코딩 테스트 중에는 모범 답안 해설도 내려 주지 않는다.
+    expect(view.problems.every((p) => p.editorial === null)).toBe(true);
+    expect(view.problems.map((p) => p.timeLimitMs)).toEqual([2000, 2000]);
 
     await gateway.createSubmission(learner, {
       problemSlug: "long-threads",
@@ -210,7 +226,7 @@ describe("백오피스", () => {
     await expect(gateway.adminStats(learner)).rejects.toMatchObject({ code: "FORBIDDEN" });
     const admin = await login(seedAccounts.admin.email);
     const stats = await gateway.adminStats(admin);
-    expect(stats.problems).toBe(13);
+    expect(stats.problems).toBe(31);
     expect(stats.recentDays).toHaveLength(14);
     expect((await gateway.adminListUsers(admin)).length).toBe(5);
   });

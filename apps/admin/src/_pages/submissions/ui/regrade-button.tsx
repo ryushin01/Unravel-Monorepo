@@ -33,7 +33,9 @@ export function RegradeButton({
       setRunning(false);
       return;
     }
-    const summary = summarize(await runCases({ code, cases: cases.data }));
+    const summary = summarize(
+      await runCases({ code, cases: cases.data.cases, timeoutMs: cases.data.timeLimitMs }),
+    );
     const same = summary.passed === recorded.passed && summary.total === recorded.total;
     setMessage({
       text: `다시 채점: ${verdictLabel(summary.verdict)}, ${summary.total}개 가운데 ${summary.passed}개 통과 — 기록과 ${same ? "같습니다" : "다릅니다"}.`,

@@ -1,4 +1,4 @@
-import { levelLabel } from "@unravel/domain";
+import { levelLabel, toLevel } from "@unravel/domain";
 import { EmptyState, Panel, Stat, StatList, VerdictBadge } from "@unravel/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,7 +39,7 @@ async function MeBody() {
           {stats.byLevel.map((level) => (
             <li key={level.level}>
               <span>
-                Lv.{level.level} {levelLabel[level.level === 3 ? 3 : level.level === 2 ? 2 : 1]}
+                Lv.{level.level} {levelLabel[toLevel(level.level) ?? 1]}
               </span>
               <meter
                 min={0}

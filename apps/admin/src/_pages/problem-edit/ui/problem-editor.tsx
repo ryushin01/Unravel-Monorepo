@@ -1,9 +1,14 @@
 "use client";
 
 import {
+  DEFAULT_MEMORY_LIMIT_MB,
+  DEFAULT_TIME_LIMIT_MS,
   doc,
+  type Editorial,
+  formatTimeLimit,
   LEVELS,
   levelLabel,
+  type ModelAnswer,
   type ProblemFull,
   p,
   type RichDoc,
@@ -69,8 +74,24 @@ const blank: ProblemFull = {
   steps: [{ title: "문제 다시 읽기", body: doc(p("")) }],
   hiddenCount: 0,
   referenceSolution: "function solution(x) {\n  return x;\n}\n",
+  timeLimitMs: DEFAULT_TIME_LIMIT_MS,
+  memoryLimitMb: DEFAULT_MEMORY_LIMIT_MB,
+  editorial: null,
   updatedAt: "",
 };
+
+const javascriptAnswer = (code: string): ModelAnswer => ({ language: "javascript", code });
+
+/** 해설을 새로 쓸 때의 빈 틀 */
+const blankEditorial = (reference: string): Editorial => ({
+  approach: doc(p("")),
+  keyIdea: doc(p("")),
+  timeComplexity: "O(n)",
+  spaceComplexity: "O(1)",
+  complexityNote: "",
+  pitfalls: [],
+  modelAnswers: [javascriptAnswer(reference)],
+});
 
 /** 문제·해설 편집기. 저장 전에 참고 풀이를 브라우저 워커에서 돌려 테스트가 맞는지 확인할 수 있다. */
 export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
@@ -90,6 +111,19 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
     source.steps.map((s) => ({ key: newKey(), ...s })),
   );
   const [reference, setReference] = useState(source.referenceSolution);
+  const [timeLimit, setTimeLimit] = useState(String(source.timeLimitMs));
+  const [memoryLimit, setMemoryLimit] = useState(String(source.memoryLimitMb));
+  const [hasEditorial, setHasEditorial] = useState(source.editorial !== null);
+  const startEditorial = source.editorial ?? blankEditorial(source.referenceSolution);
+  const [approach, setApproach] = useState<RichDoc>(startEditorial.approach);
+  const [keyIdea, setKeyIdea] = useState<RichDoc>(startEditorial.keyIdea);
+  const [timeComplexity, setTimeComplexity] = useState(startEditorial.timeComplexity);
+  const [spaceComplexity, setSpaceComplexity] = useState(startEditorial.spaceComplexity);
+  const [complexityNote, setComplexityNote] = useState(startEditorial.complexityNote);
+  const [pitfalls, setPitfalls] = useState(startEditorial.pitfalls.join("\n"));
+  const [modelAnswer, setModelAnswer] = useState(
+    startEditorial.modelAnswers.find((a) => a.language === "javascript")?.code ?? "",
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ text: string; tone: "ok" | "danger" | "info" } | null>(
     null,
@@ -121,6 +155,22 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
         hiddenTests: hi.ok ? hi.value : [],
         steps: steps.map(({ title: stepTitle, body }) => ({ title: stepTitle, body })),
         referenceSolution: reference,
+        timeLimitMs: Number(timeLimit),
+        memoryLimitMb: Number(memoryLimit),
+        editorial: hasEditorial
+          ? {
+              approach,
+              keyIdea,
+              timeComplexity,
+              spaceComplexity,
+              complexityNote,
+              pitfalls: pitfalls
+                .split("\n")
+                .map((line) => line.trim())
+                .filter(Boolean),
+              modelAnswers: [javascriptAnswer(modelAnswer)],
+            }
+          : null,
         published,
       },
     };
@@ -132,17 +182,19 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
     requestAnimationFrame(() => summaryRef.current?.focus());
   };
 
-  const verify = async () => {
+  /** 참고 풀이나 모범 답안을 브라우저 워커에서 돌려 모든 테스트를 통과하는지 본다. */
+  const verify = async (label: string, code: string) => {
     const { local, input } = collect();
     if (Object.keys(local).length) return fail("테스트 JSON을 확인해 주세요.", local);
-    setMessage({ text: "참고 풀이를 실행하는 중…", tone: "info" });
+    setMessage({ text: `${label}을 실행하는 중…`, tone: "info" });
     const results = await runCases({
-      code: reference,
+      code,
       cases: [...input.examples, ...input.hiddenTests],
+      timeoutMs: Number(timeLimit) || DEFAULT_TIME_LIMIT_MS,
     });
     const s = summarize(results);
     setMessage({
-      text: `참고 풀이 검증: ${verdictLabel(s.verdict)}, ${s.total}개 가운데 ${s.passed}개 통과${s.verdict === "accepted" ? "" : " — 기대값이나 풀이를 확인해 주세요"}.`,
+      text: `${label} 검증: ${verdictLabel(s.verdict)}, ${s.total}개 가운데 ${s.passed}개 통과${s.verdict === "accepted" ? "" : " — 기대값이나 풀이를 확인해 주세요"}.`,
       tone: s.verdict === "accepted" ? "ok" : "danger",
     });
   };
@@ -264,6 +316,33 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
       </Panel>
 
       <Panel title="테스트" id="tests">
+        <div className={styles.grid}>
+          <TextField
+            id="field-timeLimitMs"
+            label="시간 제한(밀리초, 사례마다)"
+            type="number"
+            inputMode="numeric"
+            min={500}
+            max={10000}
+            step={100}
+            value={timeLimit}
+            onChange={(e) => setTimeLimit(e.target.value)}
+            error={errors.timeLimitMs}
+            hint={`500~10,000. 지금 ${formatTimeLimit(Number(timeLimit) || DEFAULT_TIME_LIMIT_MS)}. 채점 워커가 이 시간이 지나면 사례를 멈춥니다.`}
+          />
+          <TextField
+            id="field-memoryLimitMb"
+            label="메모리 제한(MB, 안내용)"
+            type="number"
+            inputMode="numeric"
+            min={16}
+            max={1024}
+            value={memoryLimit}
+            onChange={(e) => setMemoryLimit(e.target.value)}
+            error={errors.memoryLimitMb}
+            hint="16~1,024. 브라우저 워커는 메모리를 잴 수 없어 문제 화면에 안내만 합니다."
+          />
+        </div>
         <TextAreaField
           id="field-examples"
           label="예시 테스트(공개, JSON)"
@@ -289,7 +368,7 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
           minRows={8}
         />
         <div>
-          <Button onClick={verify}>참고 풀이로 테스트 검증</Button>
+          <Button onClick={() => verify("참고 풀이", reference)}>참고 풀이로 테스트 검증</Button>
         </div>
       </Panel>
 
@@ -354,6 +433,75 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
         >
           단계 더하기
         </Button>
+      </Panel>
+
+      <Panel title="모범 답안 해설" id="editorial">
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            checked={hasEditorial}
+            onChange={(e) => setHasEditorial(e.target.checked)}
+          />
+          모범 답안 해설을 싣습니다(학습자가 정답을 맞혔거나 확인한 뒤에만 펼침)
+        </label>
+        {hasEditorial ? (
+          <div id="field-editorial" className={styles.editorial}>
+            <RichTextEditor
+              label="접근 방법"
+              value={approach}
+              onChange={setApproach}
+              error={errors["editorial.approach"]}
+            />
+            <RichTextEditor
+              label="핵심 아이디어"
+              value={keyIdea}
+              onChange={setKeyIdea}
+              error={errors["editorial.keyIdea"]}
+            />
+            <div className={styles.grid}>
+              <TextField
+                label="시간 복잡도"
+                value={timeComplexity}
+                onChange={(e) => setTimeComplexity(e.target.value)}
+                error={errors["editorial.timeComplexity"]}
+                hint="예: O(n log n)"
+              />
+              <TextField
+                label="공간 복잡도"
+                value={spaceComplexity}
+                onChange={(e) => setSpaceComplexity(e.target.value)}
+                error={errors["editorial.spaceComplexity"]}
+                hint="예: O(n)"
+              />
+            </div>
+            <TextAreaField
+              label="복잡도 설명"
+              value={complexityNote}
+              onChange={(e) => setComplexityNote(e.target.value)}
+              error={errors["editorial.complexityNote"]}
+              hint="왜 그 복잡도인지 한두 문장(400자까지)."
+            />
+            <TextAreaField
+              label="흔한 실수"
+              value={pitfalls}
+              onChange={(e) => setPitfalls(e.target.value)}
+              error={errors["editorial.pitfalls"]}
+              hint="한 줄에 하나씩, 8개까지."
+            />
+            <CodeEditor
+              label="모범 답안 (JavaScript, 학습자에게 보임)"
+              value={modelAnswer}
+              onChange={setModelAnswer}
+              minRows={8}
+              error={errors["editorial.modelAnswers.0.code"] ?? errors["editorial.modelAnswers"]}
+            />
+            <div>
+              <Button onClick={() => verify("모범 답안", modelAnswer)}>
+                모범 답안으로 테스트 검증
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </Panel>
 
       <div className={styles.actions}>

@@ -1,7 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { type CaseResult, summarize, type TestCase, verdictLabel } from "@unravel/domain";
+import {
+  type CaseResult,
+  formatTimeLimit,
+  summarize,
+  type TestCase,
+  verdictLabel,
+} from "@unravel/domain";
 import { runCases } from "@unravel/judge";
 import {
   Button,
@@ -29,6 +35,8 @@ export type SolveWorkspaceProps = {
   starterCode: string;
   examples: TestCase[];
   hiddenCount: number;
+  /** 사례 하나의 시간 제한(밀리초) */
+  timeLimitMs: number;
   /** 학습자로 로그인했을 때만 제출할 수 있다. */
   canSubmit: boolean;
   loginHref: string;
@@ -47,6 +55,7 @@ export function SolveWorkspace({
   starterCode,
   examples,
   hiddenCount,
+  timeLimitMs,
   canSubmit,
   loginHref,
   attemptId,
@@ -96,6 +105,7 @@ export function SolveWorkspace({
     const results = await runCases({
       code,
       cases,
+      timeoutMs: timeLimitMs,
       signal: controller.signal,
       onCase: (index, result) => {
         setRows((prev) => prev.map((row, i) => (i === index ? { ...row, result } : row)));
@@ -128,7 +138,7 @@ export function SolveWorkspace({
       setPhase({ kind: "done", tone: "danger", message: cases.message });
       return;
     }
-    const results = await execute(cases.data, "채점", examples.length);
+    const results = await execute(cases.data.cases, "채점", examples.length);
     if (!results) return;
     const saved = await submitAction({ problemSlug: slug, code, results, attemptId });
     if (!saved.ok) {
@@ -224,7 +234,8 @@ export function SolveWorkspace({
       <CaseResults rows={rows} caption="테스트 결과" />
       <p className={styles.note}>
         코드는 이 브라우저 안의 격리된 Web Worker에서만 실행됩니다. 서버는 코드를 실행하지 않으며,
-        워커는 네트워크·저장소에 닿지 못하고 사례마다 2초가 지나면 멈춥니다.
+        워커는 네트워크·저장소에 닿지 못하고 사례마다 {formatTimeLimit(timeLimitMs)}가 지나면
+        멈춥니다.
       </p>
     </div>
   );

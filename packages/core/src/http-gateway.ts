@@ -6,6 +6,7 @@ import {
   attemptSchema,
   attemptViewSchema,
   authResultSchema,
+  judgeCasesSchema,
   learnerStatsSchema,
   noteSchema,
   problemDetailSchema,
@@ -14,7 +15,6 @@ import {
   sessionUserSchema,
   submissionDetailSchema,
   submissionSchema,
-  testCaseSchema,
   userRowSchema,
 } from "@unravel/domain";
 import createClient from "openapi-fetch";
@@ -133,7 +133,7 @@ export function createHttpGateway(
       ),
     getJudgeCases: (token, slug) =>
       parse(
-        z.array(testCaseSchema),
+        judgeCasesSchema,
         client.GET("/problems/{slug}/cases", { ...init(token), params: { path: { slug } } }),
       ),
     problemStatuses: (token) =>

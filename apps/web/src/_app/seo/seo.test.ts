@@ -1,4 +1,4 @@
-import type { ProblemSummary } from "@unravel/domain";
+import type { Level, ProblemSummary } from "@unravel/domain";
 import { releases } from "@/entities/release";
 import { toFeedChannel } from "./feed";
 import { buildRobots } from "./robots";
@@ -6,12 +6,7 @@ import { buildSitemap } from "./sitemap";
 
 jest.mock("@/entities/problem/index.server", () => ({ getCatalog: jest.fn() }));
 
-const problem = (
-  slug: string,
-  level: 1 | 2 | 3,
-  day: number,
-  published = true,
-): ProblemSummary => ({
+const problem = (slug: string, level: Level, day: number, published = true): ProblemSummary => ({
   id: "00000000-0000-4000-8000-000000000000",
   slug,
   title: `${slug} 제목`,
@@ -26,7 +21,7 @@ const problem = (
 
 const problems = [
   problem("count-knots", 1, 1),
-  problem("long-threads", 2, 2),
+  problem("long-threads", 3, 2),
   problem("draft", 1, 3, false),
 ];
 

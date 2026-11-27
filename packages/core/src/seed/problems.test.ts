@@ -1,72 +1,25 @@
-import { problemInputSchema, stableStringify } from "@unravel/domain";
-import { createJudgeCore } from "@unravel/judge";
+import { LEVELS } from "@unravel/domain";
+import { checkProblemSet } from "./problem-sets/check-problems";
 import { draftProblem, seedProblems } from "./problems";
 
-const core = createJudgeCore();
-const all = [...seedProblems, draftProblem];
+// 난이도별 문제 검사는 problem-sets/level-*.test.ts에 있다. 여기서는 전체 묶음과 작성 중 문제를 본다.
 
-describe("시드 문제", () => {
-  it("주소 이름이 겹치지 않는다", () => {
-    const slugs = all.map((p) => p.slug);
+checkProblemSet("작성 중 문제", [draftProblem], { published: false });
+
+describe("시드 문제 전체", () => {
+  it("주소 이름이 난이도 파일 사이에서도 겹치지 않는다", () => {
+    const slugs = [...seedProblems, draftProblem].map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it.each(all.map((p) => [p.slug, p] as const))(
-    "%s: 백오피스 입력 규칙을 통과한다",
-    (_slug, problem) => {
-      expect(problemInputSchema.safeParse({ ...problem, published: true }).success).toBe(true);
-    },
-  );
+  it("난이도마다 공개 문제가 6개 이상이다", () => {
+    for (const level of LEVELS) {
+      expect(seedProblems.filter((p) => p.level === level).length).toBeGreaterThanOrEqual(6);
+    }
+  });
 
-  it.each(all.map((p) => [p.slug, p] as const))(
-    "%s: 참고 풀이가 모든 테스트를 통과한다",
-    (_slug, problem) => {
-      for (const testCase of [...problem.examples, ...problem.hiddenTests]) {
-        const result = core.run({
-          code: problem.referenceSolution,
-          entry: "solution",
-          args: testCase.args,
-        });
-        expect(result).toMatchObject({ ok: true, actual: stableStringify(testCase.expected) });
-      }
-    },
-  );
-
-  it.each(seedProblems.map((p) => [p.slug, p] as const))(
-    "%s: 시작 코드는 정답이 아니다",
-    (_slug, problem) => {
-      const cases = [...problem.examples, ...problem.hiddenTests];
-      const passedAll = cases.every((testCase) => {
-        const result = core.run({
-          code: problem.starterCode,
-          entry: "solution",
-          args: testCase.args,
-        });
-        return result.ok && result.actual === stableStringify(testCase.expected);
-      });
-      expect(passedAll).toBe(false);
-    },
-  );
-
-  it.each(seedProblems.map((p) => [p.slug, p] as const))(
-    "%s: 해설의 마지막 코드 단계가 실제로 맞다",
-    (_slug, problem) => {
-      // 해설에 실린 코드 블록 가운데 solution 함수 전체가 있는 것은 그대로 실행해 확인한다(힙을 쓰는 예시는 건너뜀).
-      const codes = problem.steps
-        .flatMap((s) => s.body.content)
-        .filter((n) => n.type === "codeBlock")
-        .map((n) =>
-          n.type === "codeBlock"
-            ? (n.content ?? []).map((c) => (c.type === "text" ? c.text : "")).join("")
-            : "",
-        )
-        .filter((code) => code.startsWith("function solution") && !code.includes("MinHeap"));
-      for (const code of codes) {
-        for (const testCase of [...problem.examples, ...problem.hiddenTests]) {
-          const result = core.run({ code, entry: "solution", args: testCase.args });
-          expect(result).toMatchObject({ ok: true, actual: stableStringify(testCase.expected) });
-        }
-      }
-    },
-  );
+  it("공개 시각이 모두 다르다", () => {
+    const times = [...seedProblems, draftProblem].map((p) => p.publishedAt);
+    expect(new Set(times).size).toBe(times.length);
+  });
 });

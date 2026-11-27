@@ -12,7 +12,7 @@ import {
   users,
 } from "../db/schema";
 import { seedId } from "./ids";
-import { draftProblem, seedProblems } from "./problems";
+import { draftProblem, type SeedProblem, seedProblems } from "./problems";
 
 export { draftProblem, seedProblems } from "./problems";
 
@@ -32,14 +32,18 @@ export const DEMO_INVITE_CODE = "BYEOL1";
 const DAY = 24 * 60 * 60 * 1000;
 
 /**
- * 문제의 생성·수정 시각. 시드 시각(now)이 아니라 고정 날짜를 쓴다. 서버리스 인스턴스마다 따로 시드해도 같은 값이어야
- * RSS 피드의 `pubDate`와 사이트맵의 `lastmod`가 요청마다 바뀌지 않는다.
+ * 문제의 생성·수정 시각. 시드 시각(now)이 아니라 문제마다 적어 둔 고정 시각(publishedAt)를 쓴다.
+ * 서버리스 인스턴스마다 따로 시드해도 같은 값이어야 RSS 피드의 `pubDate`와 사이트맵의 `lastmod`가 요청마다 바뀌지 않는다.
  */
-const PROBLEMS_START = Date.UTC(2026, 10, 1);
-
-function problemDates(index: number): { createdAt: Date; updatedAt: Date } {
-  const at = new Date(PROBLEMS_START + index * DAY);
-  return { createdAt: at, updatedAt: at };
+function problemRow({ publishedAt, ...problem }: SeedProblem, published: boolean) {
+  const at = new Date(publishedAt);
+  return {
+    id: seedId(`problem:${problem.slug}`),
+    ...problem,
+    published,
+    createdAt: at,
+    updatedAt: at,
+  };
 }
 
 function passedResults(total: number, passed: number): CaseResult[] {
@@ -106,18 +110,8 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
   const problemRows = await db
     .insert(problems)
     .values([
-      ...seedProblems.map((problem, index) => ({
-        id: seedId(`problem:${problem.slug}`),
-        ...problem,
-        published: true,
-        ...problemDates(index),
-      })),
-      {
-        id: seedId(`problem:${draftProblem.slug}`),
-        ...draftProblem,
-        published: false,
-        ...problemDates(seedProblems.length),
-      },
+      ...seedProblems.map((problem) => problemRow(problem, true)),
+      problemRow(draftProblem, false),
     ])
     .returning();
   const bySlug = new Map(problemRows.map((row) => [row.slug, row]));

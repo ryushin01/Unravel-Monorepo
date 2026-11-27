@@ -1,4 +1,4 @@
-import { type Level, levelLabel, type Verdict, verdictLabel } from "@unravel/domain";
+import { LEVELS, type Level, levelLabel, type Verdict, verdictLabel } from "@unravel/domain";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 import styles from "./badge.module.scss";
@@ -12,7 +12,7 @@ export function LevelBadge({ level }: { level: Level }) {
   return (
     <span className={styles.level}>
       <span aria-hidden="true" className={styles.dots}>
-        {[1, 2, 3].map((n) => (
+        {LEVELS.map((n) => (
           <span key={n} className={n <= level ? styles.dotOn : styles.dot} />
         ))}
       </span>

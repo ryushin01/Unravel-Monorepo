@@ -62,7 +62,8 @@ describe("NestJS API", () => {
       .get("/problems/count-knots/cases")
       .set("Authorization", `Bearer ${learner}`)
       .expect(200);
-    expect(cases.body).toHaveLength(7);
+    expect(cases.body.cases).toHaveLength(7);
+    expect(cases.body.timeLimitMs).toBe(2000);
   });
 
   it("기업 담당자는 자기 회사 코딩 테스트만 본다", async () => {

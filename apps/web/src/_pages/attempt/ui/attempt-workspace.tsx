@@ -95,6 +95,7 @@ export function AttemptWorkspace({ view }: { view: AttemptView }) {
             starterCode={problem.starterCode}
             examples={problem.examples}
             hiddenCount={problem.hiddenCount}
+            timeLimitMs={problem.timeLimitMs}
             canSubmit
             loginHref="/login"
             attemptId={view.attempt.id}
