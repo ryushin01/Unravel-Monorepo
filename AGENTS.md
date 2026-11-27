@@ -7,7 +7,7 @@
 - Unravel(언래블): 알고리즘 문제를 브라우저에서 풀고 단계별 텍스트 해설로 한 단계씩 풀어내는 학습·코딩 테스트 서비스. 문제·해설은 모두 직접 만든 원본입니다.
 - 화면 축: 유저 웹(학습자 · 코딩 테스트를 여는 기업 담당자) `apps/web` · 운영사 백오피스 `apps/admin`
 - 공개 데모: 유저 웹 https://unravel-web-ryushin01.vercel.app/ · 백오피스 https://unravel-admin-ryushin01.vercel.app/ · Storybook `/storybook/index.html`(유저 웹)
-- 디자인: CSS Design Awards 'Event Horizon'(2026-05-02 Website of the Day)의 구도·연출·붉은 색감을 사용 허락을 받아 따라 만들었습니다. 코드·이미지·글꼴 파일은 가져오지 않았습니다(`docs/design.md`).
+- 디자인: 유저 웹은 CSS Design Awards 'Event Horizon'(2026-05-02 Website of the Day), 백오피스는 'Flyshare'(2026-11-13 Special Kudos)를 사용 허락을 받아 따라 만들었습니다. 코드·이미지·유료 글꼴은 가져오지 않았습니다(`docs/design.md`). 공용 컴포넌트 색·모양은 CSS 사용자 속성(`--u-*`, 기본값 `packages/ui/src/styles/_theme-defaults.scss`)이고, 백오피스는 `apps/admin/src/_app/styles/flyshare-theme.scss`가 덮어씁니다.
 
 ## 2. 기술 스택과 구조
 

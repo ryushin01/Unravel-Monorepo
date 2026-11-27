@@ -15,12 +15,12 @@
   letter-spacing: 0.12em;
   color: $cream;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: $caps-transform;
   white-space: nowrap;
   cursor: pointer;
-  background: rgb(255 98 64 / 6%);
+  background: $button-bg;
   border: 1px solid $line-strong;
-  border-radius: 0;
+  border-radius: $radius-control;
   transition:
     background 240ms $ease-out,
     color 240ms $ease-out,
@@ -28,8 +28,8 @@
 
   &:hover {
     color: $cream;
-    background: rgb(255 98 64 / 16%);
-    box-shadow: 0 0 24px rgb(255 45 18 / 28%);
+    background: $button-bg-hover;
+    box-shadow: $button-glow;
   }
 
   &:disabled,
@@ -41,8 +41,14 @@
 }
 
 .primary {
-  background: linear-gradient(180deg, rgb(216 54 31 / 32%), rgb(122 20 10 / 28%));
-  border-color: $ember;
+  color: $button-primary-fg;
+  background: $button-primary-bg;
+  border-color: $button-primary-border;
+
+  &:hover {
+    color: $button-primary-fg;
+    background: $button-primary-hover-bg;
+  }
 }
 
 .ghost {
@@ -51,7 +57,7 @@
 
 .danger {
   color: $danger;
-  border-color: rgb(255 123 107 / 50%);
+  border-color: $danger-line;
 
   &::before,
   &::after {
@@ -74,7 +80,7 @@
   }
 
   &:hover {
-    background: rgb(255 98 64 / 10%);
+    background: $quiet-hover-bg;
     box-shadow: none;
   }
 }

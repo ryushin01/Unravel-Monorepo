@@ -28,7 +28,7 @@ async function EditBody({ params }: { params: Params }) {
   return (
     <>
       <PageHeader
-        kicker={`OPERATIONS · ${problem.slug}`}
+        kicker={`Operations · ${problem.slug}`}
         title={problem.title}
         lead={
           <>
@@ -67,7 +67,7 @@ export function ProblemNewPage() {
   return (
     <Container>
       <PageHeader
-        kicker="OPERATIONS · NEW"
+        kicker="Operations · New"
         title="새 문제"
         lead={<Link href="/problems">목록으로</Link>}
       />

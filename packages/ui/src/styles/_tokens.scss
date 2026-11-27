@@ -1,34 +1,58 @@
 // Unravel 디자인 토큰. Event Horizon(CSS Design Awards 2026-05-02)의 붉은 원반·검은 우주 연출을 따른다.
 // 색 대비: 본문(cream·muted·dim)과 강조(ember)는 배경 ink 위에서 4.5:1 이상.
+// 값은 CSS 사용자 속성(--u-*)으로 두어 앱마다 테마를 바꿀 수 있다. 기본값(유저 웹)은 _theme-defaults.scss.
+// 백오피스는 apps/admin의 Flyshare 테마가 같은 이름을 덮어쓴다.
 
-$ink: #050303;
-$ink-2: #0b0706;
-$surface: #120b09;
-$surface-2: #1a100d;
-$line: rgb(255 98 64 / 18%);
-$line-strong: rgb(255 98 64 / 42%);
-$cream: #f4e8dd; // 18.5:1
-$muted: #c3afa2; // 10.2:1
-$dim: #9c877b; // 6.1:1
-$ember: #ff6a4a; // 7.1:1, 작은 강조 글자
-$ember-soft: #ff9478;
-$red: #d8361f; // 넓은 면·원반
-$red-deep: #7a140a;
-$glow: #ff2d12;
-$ok: #7fd6a0; // 7.9:1
-$warn: #f2c46b; // 11:1
-$amber: #f8c869; // 12:1, 장 눈금·진행 막대(원본 팔레트)
-$title-pink: #e8d5d8; // 15:1, 장 제목
-$hud-blue: #bccaf2; // 11:1, 계기판 값
-$hud-label: #b9786b; // 5.9:1, 계기판 이름
-$danger: #ff7b6b; // 7.6:1
+$ink: var(--u-ink);
+$ink-2: var(--u-ink-2);
+$surface: var(--u-surface);
+$surface-2: var(--u-surface-2);
+$line: var(--u-line);
+$line-strong: var(--u-line-strong);
+$cream: var(--u-cream); // 18.5:1
+$muted: var(--u-muted); // 10.2:1
+$dim: var(--u-dim); // 6.1:1
+$ember: var(--u-ember); // 7.1:1, 작은 강조 글자
+$ember-soft: var(--u-ember-soft);
+$red: var(--u-red); // 넓은 면·원반
+$red-deep: var(--u-red-deep);
+$glow: var(--u-glow);
+$ok: var(--u-ok); // 7.9:1
+$warn: var(--u-warn); // 11:1
+$amber: var(--u-amber); // 12:1, 장 눈금·진행 막대(원본 팔레트)
+$title-pink: var(--u-title-pink); // 15:1, 장 제목
+$hud-blue: var(--u-hud-blue); // 11:1, 계기판 값
+$hud-label: var(--u-hud-label); // 5.9:1, 계기판 이름
+$danger: var(--u-danger); // 7.6:1
 
-$radius: 2px;
-$radius-lg: 6px;
-$font-display: cinzel, "AppleMyungjo", "Nanum Myeongjo", batang, "Times New Roman", serif;
-$font-serif: "Cormorant Garamond", "AppleMyungjo", "Nanum Myeongjo", batang, serif;
-$font-sans: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-$font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", menlo, monospace;
+$radius: var(--u-radius);
+$radius-lg: var(--u-radius-lg);
+$font-display: var(--u-font-display);
+$font-serif: var(--u-font-serif);
+$font-sans: var(--u-font-sans);
+$font-mono: var(--u-font-mono);
+
+// 모양·면 토큰(테마마다 다름)
+$button-bg: var(--u-button-bg);
+$button-bg-hover: var(--u-button-bg-hover);
+$button-glow: var(--u-button-glow);
+$button-primary-bg: var(--u-button-primary-bg);
+$button-primary-fg: var(--u-button-primary-fg);
+$button-primary-border: var(--u-button-primary-border);
+$button-primary-hover-bg: var(--u-button-primary-hover-bg);
+$danger-line: var(--u-danger-line);
+$quiet-hover-bg: var(--u-quiet-hover-bg);
+$radius-control: var(--u-radius-control);
+$bracket-opacity: var(--u-bracket-opacity);
+$control-bg: var(--u-control-bg);
+$panel-bg: var(--u-panel-bg);
+$panel-shadow: var(--u-panel-shadow);
+$banner-bg: var(--u-banner-bg);
+$tint: var(--u-tint);
+$code-fg: var(--u-code-fg);
+$tint-strong: var(--u-tint-strong);
+$caps-transform: var(--u-caps-transform);
+
 $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
 @mixin focus-ring {
@@ -47,6 +71,7 @@ $ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     height: $size;
     pointer-events: none;
     content: "";
+    opacity: $bracket-opacity;
   }
 
   &::before {

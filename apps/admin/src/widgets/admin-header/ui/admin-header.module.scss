@@ -1,63 +1,120 @@
 @use "@unravel/ui/styles/tokens" as *;
 
+// 노치 메뉴: 화면 위 얇은 흰 띠에서 가운데 탭이 매달린다(레퍼런스 kr__tab).
 .header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 40;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.9rem clamp(1rem, 3vw, 2rem);
-  background: linear-gradient(180deg, rgb(5 3 3 / 92%), rgb(5 3 3 / 60%));
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid $line;
+  justify-content: center;
+  height: 0;
+  pointer-events: none;
 }
 
-.home {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: $cream;
-  text-decoration: none;
+.strip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 6%);
 }
 
-.nav,
-.account {
+.notch {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
+  align-items: stretch;
+  height: 56px;
+  pointer-events: auto;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 7%));
+}
+
+.wingLeft,
+.wingRight {
+  width: 48px;
+  height: 56px;
+  margin-inline: -1px;
+  fill: #fff;
+}
+
+.wingRight {
+  transform: scaleX(-1);
+}
+
+.nav {
+  display: flex;
   align-items: center;
+  height: 56px;
+  padding: 0 0.25rem 8px;
+  background: #fff;
+}
+
+.list {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .link {
+  position: relative;
   display: inline-flex;
+  gap: 0.45rem;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding-inline: 0.25rem;
+  padding: 0 0.95rem;
   font-family: $font-mono;
   font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  color: $cream;
+  letter-spacing: var(--fs-tr-ctl);
+  color: #000;
   text-decoration: none;
   text-transform: uppercase;
+  border-radius: 999px;
+  transition: color var(--fs-dur-micro) var(--fs-ease);
+
+  // 지금 화면: 글자 아래 붉은 점(빛 번짐)
+  &::after {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 8px;
+    height: 2px;
+    content: "";
+    background: $red;
+    border-radius: 2px;
+    box-shadow: var(--fs-glow-halo);
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.4);
+    transition:
+      opacity var(--fs-dur-micro) var(--fs-ease),
+      transform var(--fs-dur-micro) var(--fs-ease);
+  }
 
   &:hover {
-    color: $ember-soft;
-    text-decoration: underline;
-    text-decoration-color: $ember;
-    text-underline-offset: 0.5em;
+    color: $muted;
+  }
+
+  &[aria-current="page"]::after {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
   }
 }
 
-.who {
-  font-size: 0.875rem;
-  color: $muted;
+.homeLabel {
+  @include visually-hidden;
 }
 
-.role {
-  @include hud-label;
+@media (width <= 30rem) {
+  .link {
+    padding: 0 0.55rem;
+    letter-spacing: 0.08em;
+  }
 
-  color: $ember;
+  .wingLeft,
+  .wingRight {
+    width: 32px;
+  }
 }

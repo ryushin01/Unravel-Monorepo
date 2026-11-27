@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-![version](https://img.shields.io/badge/version-1.3.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+![version](https://img.shields.io/badge/version-1.4.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -40,15 +40,19 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 
 ## 스크린샷
 
-| 문제 목록(Lv.5 최상급)                                     | 문제 풀이와 단계별 해설                           |
-| ---------------------------------------------------------- | ------------------------------------------------- |
-| ![문제 목록](docs/screenshots/problems.png)                | ![풀이·채점·해설](docs/screenshots/problem.png)   |
-| **광자 고리 장(첫 화면 스크롤)**                           | **기업 코딩 테스트 결과**                         |
-| ![광자 고리 장](docs/screenshots/landing-photon-ring.png)  | ![기업 코딩 테스트](docs/screenshots/company.png) |
-| **백오피스 대시보드**                                      | **백오피스 문제·해설 편집**                       |
-| ![백오피스 대시보드](docs/screenshots/admin-dashboard.png) | ![문제 편집](docs/screenshots/admin-problem.png)  |
-| **모범 답안 해설(확인 뒤 펼침)**                           |                                                   |
-| ![모범 답안 해설](docs/screenshots/problem-editorial.png)  |                                                   |
+| 문제 목록(Lv.5 최상급)                                     | 문제 풀이와 단계별 해설                              |
+| ---------------------------------------------------------- | ---------------------------------------------------- |
+| ![문제 목록](docs/screenshots/problems.png)                | ![풀이·채점·해설](docs/screenshots/problem.png)      |
+| **광자 고리 장(첫 화면 스크롤)**                           | **기업 코딩 테스트 결과**                            |
+| ![광자 고리 장](docs/screenshots/landing-photon-ring.png)  | ![기업 코딩 테스트](docs/screenshots/company.png)    |
+| **모범 답안 해설(확인 뒤 펼침)**                           | **백오피스 로그인(Flyshare 하늘 장면)**              |
+| ![모범 답안 해설](docs/screenshots/problem-editorial.png)  | ![백오피스 로그인](docs/screenshots/admin-login.png) |
+| **백오피스 대시보드**                                      | **백오피스 문제 관리(생성 표지 카드)**               |
+| ![백오피스 대시보드](docs/screenshots/admin-dashboard.png) | ![문제 관리](docs/screenshots/admin-problems.png)    |
+| **백오피스 문제·해설 편집**                                | **백오피스 제출 기록**                               |
+| ![문제 편집](docs/screenshots/admin-problem.png)           | ![제출 기록](docs/screenshots/admin-submissions.png) |
+| **백오피스 좁은 화면**                                     |                                                      |
+| ![백오피스 좁은 화면](docs/screenshots/admin-mobile.png)   |                                                      |
 
 ## 기술 스택
 
@@ -79,7 +83,7 @@ yarn dev:api        # (선택) NestJS API http://localhost:4000 → 웹을 API_U
 
 - `.env` 없이 clone → install → dev/build만으로 학습자·기업·백오피스 화면이 모두 시드 데이터로 뜨고, 문제 풀이·채점·해설이 동작합니다(채점은 브라우저 안에서 하므로 네트워크가 필요 없습니다).
 - `API_URL`(NestJS)이 3초 안에 답하지 않거나 `DATABASE_URL`(PostgreSQL)에 3초 안에 닿지 않으면 메모리 PGlite 시드로 대신하고, 화면에 "오프라인 데이터로 표시 중" 안내(`role="status"`)를 띄웁니다. API는 1분 뒤 다시 시도하고, DB 대체는 서버가 다시 시작될 때까지 유지합니다.
-- 글꼴(Cinzel·Cormorant Garamond·JetBrains Mono, 라틴 글자 woff2)과 로고·파비콘·OG 이미지는 저장소 안에 있고, 한글은 운영체제 글꼴을 씁니다.
+- 글꼴(유저 웹 Cinzel·Cormorant Garamond·JetBrains Mono, 백오피스 Geist·Geist Mono, 라틴 글자 woff2)과 로고·파비콘·OG 이미지는 저장소 안에 있고, 한글은 운영체제 글꼴을 씁니다.
 - Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 막은 채 세 화면 축을 검사하고, 닿지 않는 API·DB로 띄운 서버에서 대체와 안내를 확인합니다.
 
 ## 문서
@@ -88,12 +92,14 @@ yarn dev:api        # (선택) NestJS API http://localhost:4000 → 웹을 API_U
 
 ## 서드파티 고지
 
-| 자료                                                    | 권리자                             | 라이선스                                                                                 | 출처                                                                            |
-| ------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Unravel 로고(아래로 향한 쉐브론, 로고·파비콘·OG 이미지) | thelastreviews 사이트 로고         | 사용 허락을 받아 사용([원본 SVG](packages/ui/src/brand/logo.svg), 다른 용도로 쓰지 않음) | thelastreviews                                                                  |
-| Cinzel                                                  | The Cinzel Project Authors         | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-Cinzel.txt))                               | [NDISCOVER/Cinzel](https://github.com/NDISCOVER/Cinzel)                         |
-| Cormorant Garamond                                      | The Cormorant Project Authors      | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-CormorantGaramond.txt))                    | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)         |
-| JetBrains Mono                                          | The JetBrains Mono Project Authors | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-JetBrainsMono.txt))                        | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)           |
-| 디자인 레퍼런스(구도·연출·색감)                         | Event Horizon, Cleanly(프랑스)     | 사용 허락을 받아 직접 구현, 코드·이미지·영상·글꼴 파일·문구·로고는 쓰지 않음             | [CSS Design Awards](https://www.cssdesignawards.com/sites/event-horizon/49186/) |
+| 자료                                                    | 권리자                             | 라이선스                                                                                                                    | 출처                                                                            |
+| ------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Unravel 로고(아래로 향한 쉐브론, 로고·파비콘·OG 이미지) | thelastreviews 사이트 로고         | 사용 허락을 받아 사용([원본 SVG](packages/ui/src/brand/logo.svg), 다른 용도로 쓰지 않음)                                    | thelastreviews                                                                  |
+| Cinzel                                                  | The Cinzel Project Authors         | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-Cinzel.txt))                                                                  | [NDISCOVER/Cinzel](https://github.com/NDISCOVER/Cinzel)                         |
+| Cormorant Garamond                                      | The Cormorant Project Authors      | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-CormorantGaramond.txt))                                                       | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)         |
+| JetBrains Mono                                          | The JetBrains Mono Project Authors | SIL OFL 1.1 ([사본](packages/ui/src/fonts/OFL-JetBrainsMono.txt))                                                           | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)           |
+| Geist · Geist Mono(백오피스)                            | Vercel, basement.studio            | SIL OFL 1.1 ([사본](apps/admin/src/_app/styles/fonts/OFL-Geist.txt))                                                        | [npm geist 1.9.2](https://www.npmjs.com/package/geist)                          |
+| 백오피스 디자인 레퍼런스(레이아웃·타이포·색·모션)       | Flyshare, Marc Fleischer(독일)     | 사용 허락을 받아 직접 구현, 코드·이미지·3D 모델·사진·문구는 쓰지 않음(하늘·유리 로고·새 떼·카드 표지는 CSS·SVG로 직접 그림) | [CSS Design Awards](https://www.cssdesignawards.com/sites/flyshare/50687/)      |
+| 디자인 레퍼런스(구도·연출·색감)                         | Event Horizon, Cleanly(프랑스)     | 사용 허락을 받아 직접 구현, 코드·이미지·영상·글꼴 파일·문구·로고는 쓰지 않음                                                | [CSS Design Awards](https://www.cssdesignawards.com/sites/event-horizon/49186/) |
 
 문제·해설·시드 데이터·화면 문구는 Unravel이 직접 만들었습니다. npm 의존성의 라이선스는 각 패키지를 따릅니다.

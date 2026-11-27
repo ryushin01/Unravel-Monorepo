@@ -1,9 +1,12 @@
 import "@unravel/ui/styles/global.scss";
+import "../styles/flyshare-theme.scss";
 import { DemoBanner } from "@unravel/ui";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { ResetDemoButton } from "@/features/demo-reset";
 import { isDemo } from "@/shared/config";
+import { AdminDock } from "@/widgets/admin-dock";
+import { AdminFooter } from "@/widgets/admin-footer";
 import { AdminHeader } from "@/widgets/admin-header";
 import styles from "./root.module.scss";
 
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#050303", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -45,6 +48,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1} className={styles.main}>
           {children}
         </main>
+        <AdminFooter />
+        <AdminDock />
       </body>
     </html>
   );

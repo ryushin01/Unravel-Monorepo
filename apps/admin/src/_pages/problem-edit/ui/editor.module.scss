@@ -76,7 +76,14 @@
 
 .actions {
   position: sticky;
-  bottom: 0;
-  padding: 0.8rem 0;
-  background: linear-gradient(0deg, $ink 60%, transparent);
+  bottom: 5.5rem;
+  z-index: 5;
+  justify-content: flex-end;
+  padding: 0.6rem;
+  justify-self: end;
+  width: fit-content;
+  background: rgb(255 255 255 / 85%);
+  border-radius: 999px;
+  box-shadow: var(--fs-card-shadow);
+  backdrop-filter: blur(12px);
 }

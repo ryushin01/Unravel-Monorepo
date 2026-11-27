@@ -11,7 +11,7 @@
 }
 
 .frame {
-  background: rgb(18 11 9 / 85%);
+  background: $control-bg;
   border: 1px solid $line-strong;
   border-radius: $radius-lg;
 
@@ -74,7 +74,7 @@
   }
 
   code {
-    color: $ember-soft;
+    color: $code-fg;
   }
 
   :global(p.is-editor-empty:first-child::before) {

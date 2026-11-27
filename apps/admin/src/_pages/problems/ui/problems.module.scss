@@ -1,34 +1,160 @@
 @use "@unravel/ui/styles/tokens" as *;
 
-.table {
+// 레퍼런스 work 구역: 세 칸 카드, 위는 그림, 아래는 고정폭 제목과 오른쪽 작은 메타
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: #f2f2f2;
+  border-radius: 24px;
+  box-shadow: var(--fs-card-shadow);
+  transition:
+    transform var(--fs-dur-micro) var(--fs-ease),
+    box-shadow var(--fs-dur-micro) var(--fs-ease);
+
+  &:hover,
+  &:focus-within {
+    box-shadow: var(--fs-card-shadow-hover);
+    transform: translateY(-4px);
+  }
+}
+
+.cover {
+  display: block;
   width: 100%;
-  font-size: 0.875rem;
-  border-collapse: collapse;
+  aspect-ratio: 16 / 9;
+}
 
-  th,
-  td {
-    padding: 0.7rem 0.6rem;
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid $line;
+.coverDark {
+  background: radial-gradient(80% 90% at 50% 40%, #1a1a1a, #000);
+
+  .thread {
+    stroke: rgb(255 255 255 / 70%);
+  }
+}
+
+.coverLight {
+  background: linear-gradient(160deg, #fff, #e4e4e4);
+
+  .thread {
+    stroke: rgb(0 0 0 / 55%);
+  }
+}
+
+.thread,
+.threadRed {
+  fill: none;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 260;
+  animation: draw 1.6s var(--fs-ease) both;
+}
+
+.threadRed {
+  stroke: $red;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px rgb(255 59 48 / 80%));
+}
+
+.knot {
+  fill: $red;
+  filter: drop-shadow(0 0 3px rgb(255 59 48 / 90%));
+}
+
+.body {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding: 0.9rem 1rem 1.1rem;
+  border-top: 1px solid rgb(0 0 0 / 8%);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  font-family: $font-mono;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #000;
+  text-decoration: none;
+
+  // 카드 전체를 누르면 편집 화면으로 간다(링크는 제목 하나).
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border-radius: 24px;
   }
 
-  thead th {
-    @include hud-label;
-  }
-
-  tbody th {
-    font-weight: 500;
+  &:hover {
+    color: #000;
+    text-decoration: underline;
+    text-decoration-color: $red;
+    text-underline-offset: 0.3em;
   }
 }
 
 .slug {
-  display: block;
   font-family: $font-mono;
-  font-size: 0.75rem;
-  color: $dim;
+  font-size: 0.6875rem;
+  letter-spacing: var(--fs-tr-ctl);
+  color: $muted;
+  text-transform: uppercase;
 }
 
-.srOnly {
-  @include visually-hidden;
+.summary {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  justify-content: space-between;
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: $muted;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 260;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread,
+  .threadRed {
+    animation: none;
+  }
 }

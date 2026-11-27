@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.4.0",
+    date: "2026-11-27",
+    summary:
+      "바뀜: 백오피스 디자인을 CSS Design Awards 'Flyshare'(2026-11-13 Special Kudos)와 같은 레이아웃·타이포·색·모션으로 바꿨습니다(사용 허락). @unravel/ui 디자인 토큰을 CSS 사용자 속성(--u-)으로 바꿨습니다. / 추가: 무료 글꼴 Geist·Geist Mono(SIL OFL 1.1, npm geist 1.9.2)를 백오피스에 두어 오프라인에서도 같은 화면입니다.",
+  },
+  {
     version: "1.3.0",
     date: "2026-11-27",
     summary:
