@@ -1,3 +1,5 @@
+import { markdown } from "@unravel/domain";
+import { bigInputs } from "./big-inputs";
 import { codeBlock, doc, h, md, p, t, ul } from "./markdown";
 import { c, editorial, type SeedProblem, starter, step } from "./shared";
 
@@ -525,5 +527,371 @@ export const level1Problems: SeedProblem[] = [
     }),
     referenceSolution:
       "function solution(buttons) {\n  const seen = new Set();\n  let pairs = 0;\n  for (const b of buttons) {\n    if (seen.has(b)) { seen.delete(b); pairs++; } else seen.add(b);\n  }\n  return pairs;\n}\n",
+  },
+  // 1.6.0: 처음부터 마크다운으로 쓴 문제(표·수식·코드 블록). 큰 입력은 big-inputs.ts.
+  {
+    slug: "cloth-overlap",
+    title: "겹친 천 조각",
+    level: 1,
+    publishedAt: "2026-11-19T00:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["기하", "구현"],
+    summary: "작업대에 놓인 직사각형 천 두 장이 겹친 넓이를 구합니다.",
+    statement: markdown(
+      "재단사가 작업대 위에 직사각형 천 두 장을 축에 맞춰 올려 두었습니다. 두 천이 **함께 덮고 있는 넓이**를 돌려주는 solution 함수를 완성하세요.\n\n### 입력\n\n- `a`, `b`: 천 한 장을 `[x1, y1, x2, y2]`로 적은 배열. 왼쪽 아래 모서리가 $(x_1, y_1)$, 오른쪽 위 모서리가 $(x_2, y_2)$이고 $x_1 < x_2$, $y_1 < y_2$입니다.\n- 좌표는 $-10^9$ 이상 $2 \\times 10^9$ 이하의 정수입니다.\n\n### 출력\n\n겹친 넓이. 겹치지 않거나 변·꼭짓점만 맞닿으면 0입니다.\n\n### 한눈에 보기\n\n| a | b | 겹친 넓이 |\n| --- | --- | ---: |\n| `[0, 0, 4, 3]` | `[2, 1, 6, 5]` | 4 |\n| `[0, 0, 2, 2]` | `[2, 0, 4, 2]` | 0(변만 맞닿음) |",
+    ),
+    starterCode: starter("a, b", "0"),
+    examples: [
+      c(
+        [
+          [0, 0, 4, 3],
+          [2, 1, 6, 5],
+        ],
+        4,
+      ),
+      c(
+        [
+          [0, 0, 2, 2],
+          [3, 3, 5, 5],
+        ],
+        0,
+      ),
+    ],
+    hiddenTests: [
+      c(
+        [
+          [0, 0, 2, 2],
+          [2, 0, 4, 2],
+        ],
+        0,
+      ),
+      c(
+        [
+          [0, 0, 10, 10],
+          [2, 3, 5, 7],
+        ],
+        12,
+      ),
+      c(
+        [
+          [-5, -5, 5, 5],
+          [-5, -5, 5, 5],
+        ],
+        100,
+      ),
+      c(
+        [
+          [0, 0, 4, 4],
+          [1, -3, 3, 10],
+        ],
+        8,
+      ),
+      c(
+        [
+          [0, 0, 3, 3],
+          [0, 3, 3, 6],
+        ],
+        0,
+      ),
+      c(
+        [
+          [-10, -10, -1, -1],
+          [-4, -6, 8, 0],
+        ],
+        15,
+      ),
+      c(
+        [
+          [0, 0, 1000000000, 2],
+          [999999999, 1, 2000000000, 3],
+        ],
+        1,
+      ),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "두 직사각형이 함께 덮은 부분도 **직사각형**입니다. 그 가로와 세로만 알면 넓이는 곱셈 한 번입니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown(
+          "`[0, 0, 4, 3]`과 `[2, 1, 6, 5]`에서 x 방향으로 겹친 구간은 2부터 4까지(길이 2), y 방향은 1부터 3까지(길이 2)라 넓이는 $2 \\times 2 = 4$입니다.",
+        ),
+      },
+      {
+        title: "겹친 구간 구하기",
+        body: markdown(
+          "한 축에서 겹친 구간의 왼쪽 끝은 두 왼쪽 끝 가운데 **큰 값**, 오른쪽 끝은 두 오른쪽 끝 가운데 **작은 값**입니다.\n\n$$\\text{가로} = \\min(a_{x2}, b_{x2}) - \\max(a_{x1}, b_{x1})$$\n\n이 값이 0 이하면 그 축에서 겹치지 않은 것입니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(a, b) {\n  // 겹친 부분의 가로·세로는 '오른쪽 끝 중 작은 값 - 왼쪽 끝 중 큰 값'이다.\n  const width = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n  const height = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n  if (width <= 0 || height <= 0) return 0;\n  return width * height;\n}\n```\n\n계산 몇 번으로 끝나므로 시간·공간 모두 $O(1)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 가로나 세로 가운데 **하나라도** 0 이하면 넓이는 0입니다. 음수끼리 곱하면 양수가 되는 함정을 조심합니다.\n- 변만 맞닿은 경우(길이 0)도 겹치지 않은 것으로 봅니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "두 직사각형의 교집합도 축에 맞춘 직사각형이므로, x축과 y축에서 각각 겹친 구간 길이를 구해 곱합니다.",
+      ),
+      keyIdea: markdown(
+        "겹친 구간 = [두 시작점의 최댓값, 두 끝점의 최솟값]. 길이가 양수일 때만 겹친 것입니다.",
+      ),
+      timeComplexity: "O(1)",
+      spaceComplexity: "O(1)",
+      complexityNote: "입력 크기와 상관없이 비교·뺄셈·곱셈 몇 번이면 끝납니다.",
+      pitfalls: [
+        "가로·세로가 모두 음수일 때 곱이 양수가 되어 틀린 넓이를 돌려줍니다.",
+        "변만 맞닿은 경우를 겹친 것으로 셉니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(a, b) {\n  // 겹친 부분의 가로·세로는 '오른쪽 끝 중 작은 값 - 왼쪽 끝 중 큰 값'이다.\n  const width = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n  const height = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n  if (width <= 0 || height <= 0) return 0;\n  return width * height;\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(a, b) {\n  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n  const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n  return w > 0 && h > 0 ? w * h : 0;\n}\n",
+  },
+  {
+    slug: "stitch-compress",
+    title: "땀 줄여 적기",
+    level: 1,
+    publishedAt: "2026-11-19T06:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["문자열", "구현"],
+    summary: "같은 땀이 이어진 부분을 글자와 개수로 줄여 적은 길이를 구합니다.",
+    statement: markdown(
+      '자수 도안의 땀 순서를 소문자 문자열로 적었습니다. 같은 글자가 이어진 덩어리는 **글자 하나 뒤에 개수**를 붙여 줄여 적습니다. 덩어리 길이가 1이면 개수는 적지 않습니다.\n\n예를 들어 `"aaabcc"`는 `"a3bc2"`로 줄어듭니다. 줄여 적은 문자열의 길이를 돌려주는 solution 함수를 완성하세요.\n\n### 입력\n\n- `pattern`: 영어 소문자 문자열 (0자 이상 10,000자 이하)\n\n### 출력\n\n줄여 적은 문자열의 길이. 개수가 두 자리 이상이면 자릿수만큼 길어집니다(예: 12개 → `a12`, 3글자).',
+    ),
+    starterCode: starter("pattern", "pattern.length"),
+    examples: [c(["aaabcc"], 5), c(["abc"], 3)],
+    hiddenTests: [
+      c([""], 0),
+      c(["z"], 1),
+      c(["zzzzzzzzzz"], 3),
+      c(["aabbaa"], 6),
+      c(["abababab"], 8),
+      c(
+        [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        ],
+        4,
+      ),
+      c([bigInputs.compressLong], 4005),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "줄여 적은 **문자열 자체**가 아니라 **길이**만 필요합니다. 덩어리마다 글자 1개, 그리고 개수가 2 이상이면 그 숫자의 자릿수를 더합니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown("`aaabcc` → 덩어리 `aaa`(1 + 1) · `b`(1) · `cc`(1 + 1) → 합계 5입니다."),
+      },
+      {
+        title: "덩어리 찾기",
+        body: markdown(
+          "시작 위치 i에서 같은 글자가 끝나는 곳 j까지 오른쪽으로 갑니다. 덩어리 길이는 `j - i`이고, 다음 덩어리는 j에서 시작합니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(pattern) {\n  // 같은 글자가 이어진 덩어리마다 글자 1개 + (2개 이상이면) 개수의 자릿수만큼 길이가 생긴다.\n  let length = 0;\n  let i = 0;\n  while (i < pattern.length) {\n    let j = i;\n    while (j < pattern.length && pattern[j] === pattern[i]) j++;\n    const run = j - i;\n    length += 1 + (run > 1 ? String(run).length : 0);\n    i = j;\n  }\n  return length;\n}\n```\n\n각 글자를 한 번씩만 지나므로 시간은 $O(n)$, 추가 공간은 $O(1)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 빈 문자열이면 0입니다.\n- 개수가 10 이상이면 숫자가 두 글자 이상입니다. `String(run).length`로 자릿수를 셉니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "문자열을 왼쪽부터 훑으며 같은 글자의 덩어리를 하나씩 잘라 내고, 덩어리마다 줄여 적은 길이를 더합니다.",
+      ),
+      keyIdea: markdown(
+        "덩어리 길이 r에 대해 기여는 `1 + (r > 1 ? r의 자릿수 : 0)`입니다. 실제 문자열을 만들 필요가 없습니다.",
+      ),
+      timeComplexity: "O(n)",
+      spaceComplexity: "O(1)",
+      complexityNote: "두 포인터 i·j가 모두 앞으로만 가므로 글자마다 한 번씩만 봅니다.",
+      pitfalls: [
+        "개수 1을 적어 `a1b1`처럼 길이를 늘립니다.",
+        "개수를 항상 한 글자로 계산해 10개 이상인 덩어리에서 틀립니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(pattern) {\n  // 같은 글자가 이어진 덩어리마다 글자 1개 + (2개 이상이면) 개수의 자릿수만큼 길이가 생긴다.\n  let length = 0;\n  let i = 0;\n  while (i < pattern.length) {\n    let j = i;\n    while (j < pattern.length && pattern[j] === pattern[i]) j++;\n    const run = j - i;\n    length += 1 + (run > 1 ? String(run).length : 0);\n    i = j;\n  }\n  return length;\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      'function solution(pattern) {\n  return pattern.replace(/(.)\\1*/g, (run) => run[0] + (run.length > 1 ? String(run.length) : "")).length;\n}\n',
+  },
+  {
+    slug: "needle-walk",
+    title: "바늘 길 따라가기",
+    level: 1,
+    publishedAt: "2026-11-19T12:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["구현", "시뮬레이션"],
+    summary: "위·아래·왼쪽·오른쪽 명령대로 움직인 바늘이 처음 자리에서 얼마나 떨어졌는지 구합니다.",
+    statement: markdown(
+      "자수 기계의 바늘이 $(0, 0)$에서 시작해 명령 문자열을 한 글자씩 따라 한 칸씩 움직입니다.\n\n| 글자 | 움직임 |\n| :---: | --- |\n| `U` | 위로 한 칸 ($y + 1$) |\n| `D` | 아래로 한 칸 ($y - 1$) |\n| `L` | 왼쪽으로 한 칸 ($x - 1$) |\n| `R` | 오른쪽으로 한 칸 ($x + 1$) |\n\n모든 명령을 마친 뒤 바늘이 처음 자리에서 떨어진 **맨해튼 거리** $|x| + |y|$를 돌려주는 solution 함수를 완성하세요.\n\n### 입력\n\n- `moves`: `U`·`D`·`L`·`R`로 된 문자열 (0자 이상 20,000자 이하)\n\n### 출력\n\n마지막 위치의 $|x| + |y|$",
+    ),
+    starterCode: starter("moves", "moves.length"),
+    examples: [c(["UURDL"], 1), c(["LR"], 0)],
+    hiddenTests: [
+      c([""], 0),
+      c(["U"], 1),
+      c(["DDDLLL"], 6),
+      c(["RRRRUUULLLLLLL"], 6),
+      c(["UDUDUDLRLR"], 0),
+      c([bigInputs.walkLong], 77),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "지나간 길이 아니라 **마지막 위치**만 중요합니다. 같은 칸을 여러 번 지나도 상관없습니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown("`UURDL`: (0,1) → (0,2) → (1,2) → (1,1) → (0,1). 거리는 $0 + 1 = 1$입니다."),
+      },
+      {
+        title: "풀이 방법 고르기",
+        body: markdown(
+          "x·y 두 변수를 두고 글자마다 더하거나 뺍니다. 방향별 변화량을 객체로 두면 조건문 없이 쓸 수 있습니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(moves) {\n  // 방향마다 x·y 변화량을 표로 두고 한 글자씩 더한다.\n  const delta = { U: [0, 1], D: [0, -1], L: [-1, 0], R: [1, 0] };\n  let x = 0;\n  let y = 0;\n  for (const move of moves) {\n    const [dx, dy] = delta[move];\n    x += dx;\n    y += dy;\n  }\n  return Math.abs(x) + Math.abs(y);\n}\n```\n\n명령을 한 번씩 보므로 시간은 $O(n)$, 공간은 $O(1)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 빈 문자열이면 움직이지 않아 0입니다.\n- 마지막에 절댓값을 씌우지 않으면 왼쪽·아래로 간 경우 음수가 나옵니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown("바늘의 좌표 (x, y)를 명령마다 갱신하고 끝에서 |x| + |y|를 계산합니다."),
+      keyIdea: markdown("덧셈은 순서와 상관없으므로 실제로는 R−L 개수와 U−D 개수만 있으면 됩니다."),
+      timeComplexity: "O(n)",
+      spaceComplexity: "O(1)",
+      complexityNote: "명령 n개를 한 번씩 읽고, 좌표 두 개만 저장합니다.",
+      pitfalls: [
+        "절댓값을 빼먹어 음수 거리를 돌려줍니다.",
+        "U/D의 부호를 바꿔 적어도 답은 같지만, L/R과 섞어 x·y를 헷갈리면 틀립니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(moves) {\n  // 방향마다 x·y 변화량을 표로 두고 한 글자씩 더한다.\n  const delta = { U: [0, 1], D: [0, -1], L: [-1, 0], R: [1, 0] };\n  let x = 0;\n  let y = 0;\n  for (const move of moves) {\n    const [dx, dy] = delta[move];\n    x += dx;\n    y += dy;\n  }\n  return Math.abs(x) + Math.abs(y);\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      'function solution(moves) {\n  let x = 0, y = 0;\n  for (const m of moves) {\n    if (m === "U") y++;\n    else if (m === "D") y--;\n    else if (m === "L") x--;\n    else if (m === "R") x++;\n  }\n  return Math.abs(x) + Math.abs(y);\n}\n',
+  },
+  {
+    slug: "patch-perimeter",
+    title: "조각천 둘레",
+    level: 1,
+    publishedAt: "2026-11-19T18:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["격자", "구현"],
+    summary: "격자 위에 놓인 천 칸들의 바깥 둘레 길이를 모두 더합니다.",
+    statement: markdown(
+      "격자 도안에서 `#`은 천이 덮인 칸, `.`은 빈칸입니다. 천 칸의 변 가운데 **빈칸이나 격자 바깥과 맞닿은 변**의 수(둘레)를 모두 더해 돌려주는 solution 함수를 완성하세요. 천 조각이 여러 개면 모두 더하고, 조각 안쪽 구멍 둘레도 셉니다.\n\n### 입력\n\n- `grid`: 길이가 같은 문자열 배열 (행 1개 이상 60개 이하, 열 1개 이상 60개 이하, 글자는 `#` 또는 `.`)\n\n### 출력\n\n둘레의 합\n\n### 예\n\n```text\n##\n#.\n```\n\n천 칸 3개 × 4변 = 12에서 서로 맞닿은 변 2쌍(4변)을 빼면 8입니다.",
+    ),
+    starterCode: starter("grid", "0"),
+    examples: [c([["##", "#."]], 8), c([["#.#"]], 8)],
+    hiddenTests: [
+      c([["."]], 0),
+      c([["#"]], 4),
+      c([["###", "###", "###"]], 12),
+      c([["#.#", ".#.", "#.#"]], 20),
+      c([["....", ".##.", ".##.", "...."]], 8),
+      c([["#", "#", "#", ".", "#"]], 12),
+      c([bigInputs.islandsGrid], 5760),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown("칸 하나는 변이 4개입니다. 이웃한 천 칸과 맞닿은 변은 둘레가 아닙니다."),
+      },
+      {
+        title: "두 가지 방법",
+        body: markdown(
+          "1. 천 칸마다 네 이웃을 보고 천이 아닌 쪽 변을 센다.\n2. 천 칸 수 × 4에서, 서로 맞닿은 쌍의 수 × 2를 뺀다.\n\n두 번째는 오른쪽·아래 이웃만 보면 쌍을 한 번씩만 셉니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown("`#.#` 한 줄이면 칸 2개가 떨어져 있어 $2 \\times 4 = 8$입니다."),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          '```javascript\nfunction solution(grid) {\n  // 천 칸 하나는 변이 4개다. 오른쪽·아래 이웃도 천이면 맞닿은 변 2개(양쪽 하나씩)가 둘레에서 빠진다.\n  let cells = 0;\n  let shared = 0;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] !== "#") continue;\n      cells++;\n      if (grid[r][c + 1] === "#") shared++;\n      if (r + 1 < grid.length && grid[r + 1][c] === "#") shared++;\n    }\n  }\n  return cells * 4 - shared * 2;\n}\n```\n\n칸마다 상수 번 비교하므로 시간은 $O(R \\times C)$, 공간은 $O(1)$입니다.',
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 마지막 행에서 아래 이웃을 볼 때 `grid[r + 1]`이 없으므로 행 범위를 먼저 확인합니다.\n- 맞닿은 쌍 하나는 변 **2개**(양쪽 칸에서 하나씩)를 지웁니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "천 칸 수와 '오른쪽·아래로 맞닿은 천 칸 쌍'의 수를 세어 4 × 칸 − 2 × 쌍으로 둘레를 구합니다.",
+      ),
+      keyIdea: markdown(
+        "맞닿은 쌍마다 두 칸이 변을 하나씩 잃습니다. 오른쪽·아래만 보면 각 쌍을 정확히 한 번 셉니다.",
+      ),
+      timeComplexity: "O(R × C)",
+      spaceComplexity: "O(1)",
+      complexityNote: "격자 칸마다 이웃 두 개만 확인합니다.",
+      pitfalls: [
+        "네 방향을 모두 보며 쌍을 세어 같은 쌍을 두 번 뺍니다.",
+        "격자 바깥을 확인하지 않아 마지막 행에서 오류가 납니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: 'function solution(grid) {\n  // 천 칸 하나는 변이 4개다. 오른쪽·아래 이웃도 천이면 맞닿은 변 2개(양쪽 하나씩)가 둘레에서 빠진다.\n  let cells = 0;\n  let shared = 0;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] !== "#") continue;\n      cells++;\n      if (grid[r][c + 1] === "#") shared++;\n      if (r + 1 < grid.length && grid[r + 1][c] === "#") shared++;\n    }\n  }\n  return cells * 4 - shared * 2;\n}\n',
+        },
+      ],
+    },
+    referenceSolution:
+      'function solution(grid) {\n  let total = 0;\n  const at = (r, c) => r >= 0 && r < grid.length && c >= 0 && c < grid[r].length && grid[r][c] === "#";\n  for (let r = 0; r < grid.length; r++)\n    for (let c = 0; c < grid[r].length; c++)\n      if (grid[r][c] === "#")\n        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!at(r + dr, c + dc)) total++;\n  return total;\n}\n',
   },
 ];

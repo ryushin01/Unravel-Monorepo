@@ -41,6 +41,24 @@ const STORY_SOURCES = {
     "```javascript\nfunction solution(lengths, k) {\n  let sum = 0;\n  for (const length of lengths) if (length >= k) sum += length;\n  return sum;\n}\n```",
 } as const;
 
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+/** 모든 텍스트 노드 값을 이어 붙인다. */
+function textOf(node: Json): string {
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (node === null || typeof node !== "object") return "";
+  if (node.type === "text" && typeof node.value === "string") return node.value;
+  return textOf(node.children ?? null);
+}
+
+/** pre 요소의 자식(Shiki 토큰)을 글자 하나로 바꾼다. */
+function shape(node: Json): Json {
+  if (Array.isArray(node)) return node.map(shape);
+  if (node === null || typeof node !== "object") return node;
+  if (node.tagName === "pre") return { tagName: "pre", text: textOf(node) };
+  return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, shape(value)]));
+}
+
 const target = fileURLToPath(
   new URL("../../ui/src/stories/markdown.generated.json", import.meta.url),
 );
@@ -61,8 +79,8 @@ it("Storybook용 파이프라인 결과가 최신이다", async () => {
     2,
   )}\n`;
   if (process.env.UPDATE_FIXTURES) writeFileSync(target, json);
-  // Shiki JavaScript 정규식 엔진은 Node 버전(24·26)의 정규식 기능에 따라 토큰 색이 조금 달라진다.
-  // 저장본은 .node-version(24)으로 만들고, 비교에서는 색 값만 빼고 구조·글자를 본다.
-  const shape = (text: string) => text.replace(/--shiki-[^"]*/g, "--shiki");
-  expect(shape(readFileSync(target, "utf8"))).toBe(shape(json));
+  // Shiki JavaScript 정규식 엔진은 Node 버전(24·26, 같은 24의 패치 버전끼리도)의 정규식 기능에 따라
+  // 토큰을 나누는 위치와 색이 조금 달라진다. 저장본은 .node-version(24)으로 만들고, 비교에서는
+  // 코드 블록(pre) 안을 글자만 남겨 구조·글자를 본다.
+  expect(shape(JSON.parse(readFileSync(target, "utf8")))).toEqual(shape(JSON.parse(json)));
 });

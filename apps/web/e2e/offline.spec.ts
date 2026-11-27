@@ -35,7 +35,7 @@ test.describe("오프라인", () => {
 
     await demoLogin(page, "학습자");
     await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-      30,
+      50,
     );
     await page.goto("/problems/balanced-stitches");
     await page.getByRole("button", { name: "예시 실행" }).click();
@@ -80,7 +80,7 @@ test.describe("오프라인", () => {
   test("NestJS API에 닿지 않으면 내장 시드로 보여 주고 안내한다", async ({ page }) => {
     await page.goto("http://localhost:3412/problems");
     await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-      30,
+      50,
     );
     await expect(
       page.getByRole("status").filter({ hasText: "오프라인 데이터로 표시 중" }),

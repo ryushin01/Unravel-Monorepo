@@ -8,6 +8,19 @@ export async function expectNoAxeViolations(page: Page) {
   // 쪽 제목(<title>)은 스트리밍되는 메타데이터라 load 직후에는 아직 없을 수 있다. 부하가 큰 실행에서도 흔들리지 않게
   // 제목이 들어온 뒤에 검사한다(5초가 지나도 비어 있으면 여기서 실패한다).
   await expect.poll(() => page.title(), { timeout: 5_000 }).not.toBe("");
+  // 펼칠 때의 떠오르기 애니메이션(투명도) 도중에는 글자 대비가 잠깐 낮게 계산된다. 끝이 있는 애니메이션이
+  // 모두 끝난 뒤 검사한다(무한 반복 장식 애니메이션은 기다리지 않음, 최대 3초).
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3_000)),
+    ]),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

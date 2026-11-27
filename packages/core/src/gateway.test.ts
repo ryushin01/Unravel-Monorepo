@@ -76,7 +76,7 @@ describe("문제와 제출", () => {
 
   it("공개 문제만 보이고 필터가 동작한다", async () => {
     const all = await gateway.listProblems();
-    expect(all).toHaveLength(30);
+    expect(all).toHaveLength(50);
     expect(all.some((p) => p.slug === "spiral-embroidery")).toBe(false);
     expect((await gateway.listProblems({ level: 3 })).every((p) => p.level === 3)).toBe(true);
     expect((await gateway.listProblems({ level: 5 })).map((p) => p.slug)).toContain(
@@ -226,7 +226,7 @@ describe("백오피스", () => {
     await expect(gateway.adminStats(learner)).rejects.toMatchObject({ code: "FORBIDDEN" });
     const admin = await login(seedAccounts.admin.email);
     const stats = await gateway.adminStats(admin);
-    expect(stats.problems).toBe(31);
+    expect(stats.problems).toBe(51);
     expect(stats.recentDays).toHaveLength(14);
     expect((await gateway.adminListUsers(admin)).length).toBe(5);
   });

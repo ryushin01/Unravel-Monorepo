@@ -1,3 +1,5 @@
+import { markdown } from "@unravel/domain";
+import { bigInputs } from "./big-inputs";
 import { codeBlock, doc, h, p, t, ul } from "./markdown";
 import { c, editorial, type SeedProblem, starter, step } from "./shared";
 
@@ -565,5 +567,482 @@ export const level3Problems: SeedProblem[] = [
     }),
     referenceSolution:
       "function solution(parents) {\n  const depth = new Array(parents.length).fill(0);\n  let best = 0;\n  for (let i = 0; i < parents.length; i++) {\n    const path = [];\n    let v = i;\n    while (v !== -1 && depth[v] === 0) { path.push(v); v = parents[v]; }\n    let d = v === -1 ? 0 : depth[v];\n    for (let j = path.length - 1; j >= 0; j--) depth[path[j]] = ++d;\n    if (depth[i] > best) best = depth[i];\n  }\n  return best;\n}\n",
+  },
+  // 1.6.0: 처음부터 마크다운으로 쓴 문제(표·수식·코드 블록). 큰 입력은 big-inputs.ts.
+  {
+    slug: "dye-routes",
+    title: "염색 공방 가는 길",
+    level: 3,
+    publishedAt: "2026-11-21T00:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["그래프", "다익스트라"],
+    summary:
+      "길마다 걸리는 시간이 다를 때 0번 공방에서 마지막 공방까지 가장 빨리 가는 시간을 구합니다.",
+    statement: markdown(
+      "공방 n곳(0번부터 n−1번)이 양방향 길로 이어져 있습니다. 길마다 지나는 데 걸리는 시간이 다릅니다. 0번 공방에서 출발해 **n−1번 공방에 도착하는 가장 짧은 시간**을 돌려주는 solution 함수를 완성하세요. 갈 수 없으면 −1입니다.\n\n### 입력\n\n- `n`: 공방 수 (1 이상 2,000 이하)\n- `roads`: `[a, b, time]` 배열 (0개 이상 6,000개 이하, $1 \\le time \\le 1{,}000$). 같은 두 공방 사이에 길이 여러 개일 수 있습니다.\n\n### 출력\n\n가장 짧은 시간, 갈 수 없으면 −1. n = 1이면 0입니다.",
+    ),
+    starterCode: starter("n, roads", "-1"),
+    examples: [
+      c(
+        [
+          4,
+          [
+            [0, 1, 4],
+            [0, 2, 1],
+            [2, 1, 2],
+            [1, 3, 5],
+          ],
+        ],
+        8,
+      ),
+      c([3, [[0, 1, 2]]], -1),
+    ],
+    hiddenTests: [
+      c([1, []], 0),
+      c(
+        [
+          2,
+          [
+            [0, 1, 7],
+            [1, 0, 3],
+          ],
+        ],
+        3,
+      ),
+      c(
+        [
+          5,
+          [
+            [0, 1, 1],
+            [1, 2, 1],
+            [2, 3, 1],
+            [3, 4, 1],
+            [0, 4, 10],
+          ],
+        ],
+        4,
+      ),
+      c(
+        [
+          5,
+          [
+            [0, 4, 3],
+            [0, 1, 1],
+            [1, 4, 1],
+          ],
+        ],
+        2,
+      ),
+      c(
+        [
+          6,
+          [
+            [0, 1, 2],
+            [2, 3, 2],
+            [4, 5, 2],
+          ],
+        ],
+        -1,
+      ),
+      c(
+        [
+          4,
+          [
+            [0, 1, 5],
+            [1, 2, 5],
+            [2, 3, 5],
+            [0, 3, 15],
+          ],
+        ],
+        15,
+      ),
+      c([bigInputs.chainN, bigInputs.dyeEdges], 30),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "간선마다 가중치(시간)가 있고 모두 양수입니다. 가중치가 다르면 단순 BFS로는 최단 거리를 보장하지 못합니다.",
+        ),
+      },
+      {
+        title: "다익스트라의 생각",
+        body: markdown(
+          "아직 확정하지 않은 공방 가운데 **지금 가장 가까운** 공방은 다른 길로 더 빨리 갈 수 없습니다(가중치가 양수이므로). 그 공방을 확정하고 이웃의 거리를 줄입니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown(
+          "예시 1: 0→2(1), 2→1(1+2=3) 덕분에 1번까지 3이 되고, 1→3을 더해 $3 + 5 = 8$입니다. 0→1(4)로 바로 가면 9라 더 깁니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(n, roads) {\n  // 다익스트라: 지금까지 가장 가까운 공방부터 꺼내 이웃 거리를 줄인다. 꺼낼 때는 이진 힙을 쓴다.\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b, time] of roads) {\n    adj[a].push([b, time]);\n    adj[b].push([a, time]);\n  }\n  const dist = new Array(n).fill(Infinity);\n  dist[0] = 0;\n  const heap = [[0, 0]];\n  const push = (item) => {\n    heap.push(item);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (heap[p][0] <= heap[i][0]) break;\n      [heap[p], heap[i]] = [heap[i], heap[p]];\n      i = p;\n    }\n  };\n  const pop = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length) {\n      heap[0] = last;\n      let i = 0;\n      while (true) {\n        const l = i * 2 + 1;\n        const r = l + 1;\n        let m = i;\n        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;\n        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;\n        if (m === i) break;\n        [heap[m], heap[i]] = [heap[i], heap[m]];\n        i = m;\n      }\n    }\n    return top;\n  };\n  while (heap.length) {\n    const [d, u] = pop();\n    if (d > dist[u]) continue;\n    for (const [v, time] of adj[u]) {\n      if (d + time < dist[v]) {\n        dist[v] = d + time;\n        push([dist[v], v]);\n      }\n    }\n  }\n  return dist[n - 1] === Infinity ? -1 : dist[n - 1];\n}\n```\n\n이진 힙을 쓰면 시간 $O((V + E) \\log V)$, 공간 $O(V + E)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 힙에서 꺼낸 거리가 이미 기록된 거리보다 크면 낡은 항목이라 건너뜁니다.\n- 길이 하나도 없어도 n = 1이면 출발지가 곧 도착지라 0입니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "인접 리스트를 만들고, 거리 배열과 최소 힙으로 다익스트라를 돌려 n−1번의 거리를 돌려줍니다.",
+      ),
+      keyIdea: markdown(
+        "가중치가 모두 양수일 때, 힙에서 처음 꺼낸 순간의 거리가 그 정점의 최단 거리입니다.",
+      ),
+      timeComplexity: "O((V + E) log V)",
+      spaceComplexity: "O(V + E)",
+      complexityNote: "간선마다 힙에 최대 한 번 넣고, 넣고 빼는 데 log V가 듭니다.",
+      pitfalls: [
+        "BFS로 간선 수가 가장 적은 길을 답으로 냅니다.",
+        "낡은 힙 항목을 건너뛰지 않아 같은 정점을 여러 번 처리합니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(n, roads) {\n  // 다익스트라: 지금까지 가장 가까운 공방부터 꺼내 이웃 거리를 줄인다. 꺼낼 때는 이진 힙을 쓴다.\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b, time] of roads) {\n    adj[a].push([b, time]);\n    adj[b].push([a, time]);\n  }\n  const dist = new Array(n).fill(Infinity);\n  dist[0] = 0;\n  const heap = [[0, 0]];\n  const push = (item) => {\n    heap.push(item);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (heap[p][0] <= heap[i][0]) break;\n      [heap[p], heap[i]] = [heap[i], heap[p]];\n      i = p;\n    }\n  };\n  const pop = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length) {\n      heap[0] = last;\n      let i = 0;\n      while (true) {\n        const l = i * 2 + 1;\n        const r = l + 1;\n        let m = i;\n        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;\n        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;\n        if (m === i) break;\n        [heap[m], heap[i]] = [heap[i], heap[m]];\n        i = m;\n      }\n    }\n    return top;\n  };\n  while (heap.length) {\n    const [d, u] = pop();\n    if (d > dist[u]) continue;\n    for (const [v, time] of adj[u]) {\n      if (d + time < dist[v]) {\n        dist[v] = d + time;\n        push([dist[v], v]);\n      }\n    }\n  }\n  return dist[n - 1] === Infinity ? -1 : dist[n - 1];\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(n, roads) {\n  // 다이얼 알고리즘: 시간이 1,000 이하의 정수라 거리별 통(bucket)을 1,001칸 원형으로 돌린다.\n  const W = 1001;\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b, w] of roads) { adj[a].push(b, w); adj[b].push(a, w); }\n  const dist = new Array(n).fill(Infinity);\n  const buckets = Array.from({ length: W }, () => []);\n  dist[0] = 0;\n  buckets[0].push(0);\n  let pending = 1;\n  for (let d = 0; pending > 0; d++) {\n    const bucket = buckets[d % W];\n    while (bucket.length) {\n      const u = bucket.pop();\n      pending--;\n      if (dist[u] !== d) continue;\n      const list = adj[u];\n      for (let i = 0; i < list.length; i += 2) {\n        const v = list[i], nd = d + list[i + 1];\n        if (nd < dist[v]) { dist[v] = nd; buckets[nd % W].push(v); pending++; }\n      }\n    }\n  }\n  return dist[n - 1] === Infinity ? -1 : dist[n - 1];\n}\n",
+  },
+  {
+    slug: "course-chain",
+    title: "공정 단계 수",
+    level: 3,
+    publishedAt: "2026-11-21T06:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["그래프", "위상 정렬", "DP"],
+    summary:
+      "먼저 끝내야 하는 공정 규칙이 있을 때 모든 공정을 끝내는 데 필요한 단계 수를 구합니다.",
+    statement: markdown(
+      '직물 하나를 만드는 공정이 n개(0번부터 n−1번) 있습니다. 규칙 `[a, b]`는 "a를 끝낸 **다음 단계부터** b를 할 수 있다"는 뜻입니다. 한 단계에는 규칙만 지키면 공정을 몇 개든 동시에 할 수 있습니다.\n\n모든 공정을 끝내는 데 필요한 **최소 단계 수**를 돌려주는 solution 함수를 완성하세요. 규칙이 순환해 끝낼 수 없으면 −1입니다.\n\n### 입력\n\n- `n`: 공정 수 (1 이상 3,000 이하)\n- `rules`: `[a, b]` 배열 (0개 이상 6,000개 이하). 같은 규칙이 여러 번 나올 수 있습니다.\n\n### 출력\n\n필요한 단계 수, 순환이 있으면 −1\n\n### 예\n\n`n = 4`, 규칙 0→1, 1→2, 0→3: 1단계 {0}, 2단계 {1, 3}, 3단계 {2} → 3',
+    ),
+    starterCode: starter("n, rules", "n"),
+    examples: [
+      c(
+        [
+          4,
+          [
+            [0, 1],
+            [1, 2],
+            [0, 3],
+          ],
+        ],
+        3,
+      ),
+      c(
+        [
+          3,
+          [
+            [0, 1],
+            [1, 2],
+            [2, 0],
+          ],
+        ],
+        -1,
+      ),
+    ],
+    hiddenTests: [
+      c([1, []], 1),
+      c([5, []], 1),
+      c(
+        [
+          2,
+          [
+            [0, 1],
+            [0, 1],
+          ],
+        ],
+        2,
+      ),
+      c(
+        [
+          6,
+          [
+            [0, 2],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [1, 5],
+          ],
+        ],
+        4,
+      ),
+      c([3, [[1, 1]]], -1),
+      c(
+        [
+          7,
+          [
+            [0, 1],
+            [1, 2],
+            [3, 4],
+            [4, 5],
+            [5, 6],
+            [2, 6],
+          ],
+        ],
+        4,
+      ),
+      c([bigInputs.chainN, bigInputs.chainEdges], 2000),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "공정을 정점, 규칙을 방향 간선으로 보면 **방향 그래프에서 가장 긴 경로(정점 수)**를 구하는 문제입니다. 순환이 있으면 끝낼 수 없습니다.",
+        ),
+      },
+      {
+        title: "위상 정렬",
+        body: markdown(
+          "들어오는 간선(선행 공정)이 없는 공정부터 큐에 넣고, 꺼낼 때마다 뒤 공정의 '남은 선행 공정 수'를 1 줄입니다. 0이 되면 큐에 넣습니다.",
+        ),
+      },
+      {
+        title: "단계 수 넘기기",
+        body: markdown(
+          "꺼낸 공정 u의 단계가 $s_u$이면 뒤 공정 v는 적어도 $s_u + 1$단계입니다.\n\n$$s_v = \\max(s_v,\\ s_u + 1)$$",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(n, rules) {\n  // 위상 정렬 순서로 공정을 꺼내며 '이 공정까지 필요한 단계 수'를 다음 공정에 넘긴다.\n  // 끝까지 꺼내지 못한 공정이 있으면 순환이 있는 것이다.\n  const indegree = new Array(n).fill(0);\n  const next = Array.from({ length: n }, () => []);\n  for (const [before, after] of rules) {\n    next[before].push(after);\n    indegree[after]++;\n  }\n  const stage = new Array(n).fill(1);\n  const queue = [];\n  for (let i = 0; i < n; i++) if (indegree[i] === 0) queue.push(i);\n  let processed = 0;\n  let longest = 0;\n  for (let head = 0; head < queue.length; head++) {\n    const u = queue[head];\n    processed++;\n    longest = Math.max(longest, stage[u]);\n    for (const v of next[u]) {\n      stage[v] = Math.max(stage[v], stage[u] + 1);\n      indegree[v]--;\n      if (indegree[v] === 0) queue.push(v);\n    }\n  }\n  return processed === n ? longest : -1;\n}\n```\n\n시간·공간 모두 $O(V + E)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 큐에서 꺼낸 공정 수가 n보다 적으면 순환이 있습니다(자기 자신을 가리키는 규칙도 순환).\n- 같은 규칙이 두 번 나오면 선행 공정 수도 두 번 세고 두 번 줄이므로 그대로 맞습니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "칸 알고리즘(Kahn)으로 위상 정렬을 하며, 각 공정의 단계를 '선행 공정 단계 + 1'의 최댓값으로 전달합니다. 마지막에 가장 큰 단계를 돌려줍니다.",
+      ),
+      keyIdea: markdown(
+        "위상 순서로 처리하면 공정을 꺼낼 때 모든 선행 공정의 단계가 이미 확정되어 있습니다.",
+      ),
+      timeComplexity: "O(V + E)",
+      spaceComplexity: "O(V + E)",
+      complexityNote: "정점과 간선을 한 번씩만 처리합니다.",
+      pitfalls: [
+        "순환을 확인하지 않아 일부 공정만 처리한 단계 수를 돌려줍니다.",
+        "단계를 꺼낸 순서(큐 위치)로 계산해 동시에 할 수 있는 공정을 따로 셉니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(n, rules) {\n  // 위상 정렬 순서로 공정을 꺼내며 '이 공정까지 필요한 단계 수'를 다음 공정에 넘긴다.\n  // 끝까지 꺼내지 못한 공정이 있으면 순환이 있는 것이다.\n  const indegree = new Array(n).fill(0);\n  const next = Array.from({ length: n }, () => []);\n  for (const [before, after] of rules) {\n    next[before].push(after);\n    indegree[after]++;\n  }\n  const stage = new Array(n).fill(1);\n  const queue = [];\n  for (let i = 0; i < n; i++) if (indegree[i] === 0) queue.push(i);\n  let processed = 0;\n  let longest = 0;\n  for (let head = 0; head < queue.length; head++) {\n    const u = queue[head];\n    processed++;\n    longest = Math.max(longest, stage[u]);\n    for (const v of next[u]) {\n      stage[v] = Math.max(stage[v], stage[u] + 1);\n      indegree[v]--;\n      if (indegree[v] === 0) queue.push(v);\n    }\n  }\n  return processed === n ? longest : -1;\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(n, rules) {\n  const indeg = Array(n).fill(0);\n  const next = Array.from({ length: n }, () => []);\n  for (const [a, b] of rules) { next[a].push(b); indeg[b]++; }\n  const level = Array(n).fill(1);\n  const queue = [];\n  for (let i = 0; i < n; i++) if (indeg[i] === 0) queue.push(i);\n  let seen = 0;\n  for (let h = 0; h < queue.length; h++) {\n    const u = queue[h];\n    seen++;\n    for (const v of next[u]) {\n      level[v] = Math.max(level[v], level[u] + 1);\n      if (--indeg[v] === 0) queue.push(v);\n    }\n  }\n  return seen === n ? Math.max(0, ...level) : -1;\n}\n",
+  },
+  {
+    slug: "prefix-catalog",
+    title: "이름표 앞부분 찾기",
+    level: 3,
+    publishedAt: "2026-11-21T12:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["트라이", "문자열"],
+    summary: "실 이름 목록에서 질문한 앞부분으로 시작하는 이름이 몇 개인지 빠르게 셉니다.",
+    statement: markdown(
+      "실 창고의 이름 목록 `words`가 있습니다. 질문 `queries`의 각 문자열마다, 그 문자열로 **시작하는** 이름이 몇 개인지 차례대로 담은 배열을 돌려주는 solution 함수를 완성하세요. 같은 이름이 여러 번 있으면 따로 셉니다.\n\n### 입력\n\n- `words`: 영어 소문자·숫자 문자열 배열 (0개 이상 2,000개 이하, 각 0자 이상 20자 이하)\n- `queries`: 문자열 배열 (1개 이상 30개 이하, 각 0자 이상 20자 이하). 빈 문자열은 모든 이름의 앞부분입니다.\n\n### 출력\n\n질문마다의 개수를 담은 배열\n\n### 예\n\n| 질문 | silk · silver · sink · wool 가운데 | 개수 |\n| --- | --- | ---: |\n| `si` | silk, silver, sink | 3 |\n| `sil` | silk, silver | 2 |\n| `x` | 없음 | 0 |",
+    ),
+    starterCode: starter("words, queries", "[]"),
+    examples: [
+      c(
+        [
+          ["silk", "silver", "sink", "wool"],
+          ["si", "sil", "w", "x"],
+        ],
+        [3, 2, 1, 0],
+      ),
+      c(
+        [
+          ["loom", "loom"],
+          ["loom", ""],
+        ],
+        [2, 2],
+      ),
+    ],
+    hiddenTests: [
+      c([[], ["a"]], [0]),
+      c([["a"], ["a", "ab", ""]], [1, 0, 1]),
+      c(
+        [
+          ["abc", "abd", "ab", "b"],
+          ["ab", "abc", "abcd", "b", "c"],
+        ],
+        [3, 1, 0, 1, 0],
+      ),
+      c([["", "a"], [""]], [2]),
+      c(
+        [
+          ["spin", "spindle", "spine", "spun"],
+          ["spin", "spi", "spu", "spindles"],
+        ],
+        [3, 3, 1, 0],
+      ),
+      c(
+        [
+          bigInputs.catalogWords,
+          ["silk", "silk1", "silka", "silk1lo", "silkzz", "loom", "silkalo"],
+        ],
+        [2000, 600, 40, 40, 0, 0, 20],
+      ),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "질문마다 모든 이름을 훑으면 $O(Q \\cdot N \\cdot L)$입니다. 이름을 미리 정리해 두면 질문 하나를 질문 길이만큼만 보고 답할 수 있습니다.",
+        ),
+      },
+      {
+        title: "트라이 만들기",
+        body: markdown(
+          "트라이는 글자마다 한 칸씩 내려가는 나무입니다. 이름을 넣으며 지나간 노드마다 `count`를 1 늘리면, 노드의 count가 곧 '그 앞부분으로 시작하는 이름 수'입니다.",
+        ),
+      },
+      {
+        title: "질문에 답하기",
+        body: markdown(
+          "질문의 글자를 따라 내려가다 길이 끊기면 0, 끝까지 가면 그 노드의 count가 답입니다. 빈 질문은 뿌리 노드의 count(전체 이름 수)입니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(words, queries) {\n  // 트라이: 단어를 글자마다 한 칸씩 내려가며 넣고, 지나간 노드마다 '이 접두사를 가진 단어 수'를 1 늘린다.\n  const root = { count: 0, next: new Map() };\n  for (const word of words) {\n    let node = root;\n    node.count++;\n    for (const ch of word) {\n      if (!node.next.has(ch)) node.next.set(ch, { count: 0, next: new Map() });\n      node = node.next.get(ch);\n      node.count++;\n    }\n  }\n  return queries.map((query) => {\n    let node = root;\n    for (const ch of query) {\n      node = node.next.get(ch);\n      if (!node) return 0;\n    }\n    return node.count;\n  });\n}\n```\n\n만들기 $O(\\sum L)$, 질문 하나 $O(|q|)$이고 공간은 $O(\\sum L)$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 뿌리 노드에도 count를 세어야 빈 질문에 답합니다.\n- 질문이 이름보다 길면(예: `abcd`) 중간에 길이 끊겨 0입니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "모든 이름을 트라이에 넣으며 경로의 노드마다 개수를 늘리고, 질문마다 트라이를 따라 내려가 마지막 노드의 개수를 읽습니다.",
+      ),
+      keyIdea: markdown(
+        "'앞부분이 같다' = '트라이에서 같은 노드를 지난다'. 노드에 지나간 횟수를 저장하면 질문을 길이만큼에 답합니다.",
+      ),
+      timeComplexity: "O(ΣL + Σ|q|)",
+      spaceComplexity: "O(ΣL)",
+      complexityNote: "이름 글자 수의 합만큼 노드를 만들고, 질문은 글자 수만큼만 내려갑니다.",
+      pitfalls: [
+        "단어 끝 노드에만 개수를 저장해 앞부분 질문에 0을 돌려줍니다.",
+        "빈 질문을 따로 처리하지 않아 뿌리의 개수를 잃습니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(words, queries) {\n  // 트라이: 단어를 글자마다 한 칸씩 내려가며 넣고, 지나간 노드마다 '이 접두사를 가진 단어 수'를 1 늘린다.\n  const root = { count: 0, next: new Map() };\n  for (const word of words) {\n    let node = root;\n    node.count++;\n    for (const ch of word) {\n      if (!node.next.has(ch)) node.next.set(ch, { count: 0, next: new Map() });\n      node = node.next.get(ch);\n      node.count++;\n    }\n  }\n  return queries.map((query) => {\n    let node = root;\n    for (const ch of query) {\n      node = node.next.get(ch);\n      if (!node) return 0;\n    }\n    return node.count;\n  });\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(words, queries) {\n  return queries.map((q) => words.filter((w) => w.startsWith(q)).length);\n}\n",
+  },
+  {
+    slug: "two-color-run",
+    title: "몇 가지 색만 쓴 가장 긴 띠",
+    level: 3,
+    publishedAt: "2026-11-21T18:00:00.000Z",
+    timeLimitMs: 2000,
+    memoryLimitMb: 256,
+    tags: ["슬라이딩 윈도", "해시", "문자열"],
+    summary: "색이 k가지 이하인 연속 구간 가운데 가장 긴 것의 길이를 구합니다.",
+    statement: markdown(
+      '직물 띠의 색을 문자열로 적었습니다(글자 하나가 색 하나). 연속한 구간 가운데 **서로 다른 색이 k가지 이하**인 가장 긴 구간의 길이를 돌려주는 solution 함수를 완성하세요.\n\n### 입력\n\n- `pattern`: 영어 소문자 문자열 (0자 이상 30,000자 이하)\n- `k`: 쓸 수 있는 색 수 (0 이상 26 이하)\n\n### 출력\n\n가장 긴 구간의 길이 (k = 0이면 0)\n\n### 예\n\n`"aabcbbd"`, k = 2 → `"bcbb"`(색 b·c)가 길이 4로 가장 깁니다.',
+    ),
+    starterCode: starter("pattern, k", "0"),
+    examples: [c(["aabcbbd", 2], 4), c(["abc", 1], 1)],
+    hiddenTests: [
+      c(["", 2], 0),
+      c(["a", 0], 0),
+      c(["a", 1], 1),
+      c(["aaaa", 1], 4),
+      c(["abaccc", 2], 4),
+      c(["abcabcabc", 3], 9),
+      c(["abcdeedcba", 2], 4),
+      c([bigInputs.runLong, 2], 14),
+      c([bigInputs.runLong, 3], 23),
+    ],
+    steps: [
+      {
+        title: "문제 다시 읽기",
+        body: markdown(
+          "구간의 '색 종류 수'는 구간을 넓히면 줄지 않고, 좁히면 늘지 않습니다. 이 단조성 덕분에 창을 한 방향으로만 움직여도 됩니다.",
+        ),
+      },
+      {
+        title: "창 안의 색 세기",
+        body: markdown(
+          "Map에 색별 개수를 둡니다. 오른쪽 글자를 넣을 때 1 늘리고, 왼쪽 글자를 뺄 때 1 줄이며 0이 되면 지웁니다. Map의 크기가 곧 색 종류 수입니다.",
+        ),
+      },
+      {
+        title: "작은 예로 따라가기",
+        body: markdown(
+          "`aabcbbd`, k=2: `aab`에서 c가 들어오면 3가지라 왼쪽 `a a`를 빼고 `bc`부터 다시 늘려 `bcbb`(4)까지 갑니다.",
+        ),
+      },
+      {
+        title: "코드와 복잡도",
+        body: markdown(
+          "```javascript\nfunction solution(pattern, k) {\n  // 창 안 색깔별 개수를 세며 오른쪽을 늘리고, 색이 k가지를 넘으면 왼쪽을 줄인다.\n  const count = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < pattern.length; right++) {\n    const color = pattern[right];\n    count.set(color, (count.get(color) ?? 0) + 1);\n    while (count.size > k) {\n      const out = pattern[left];\n      count.set(out, count.get(out) - 1);\n      if (count.get(out) === 0) count.delete(out);\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n```\n\n시간 $O(n)$, 공간 $O(\\min(n, 26))$입니다.",
+        ),
+      },
+      {
+        title: "놓치기 쉬운 경우",
+        body: markdown(
+          "- 개수가 0이 된 색을 Map에서 지우지 않으면 크기가 줄지 않습니다.\n- k = 0이면 어떤 글자도 넣을 수 없어 0입니다.",
+        ),
+      },
+    ],
+    editorial: {
+      approach: markdown(
+        "슬라이딩 윈도로 [left, right] 안 색별 개수를 Map에 유지합니다. 색 종류가 k를 넘으면 left를 늘려 줄이고, 매번 창 길이의 최댓값을 기록합니다.",
+      ),
+      keyIdea: markdown(
+        "가변 창의 조건(색 ≤ k)이 단조이므로 right마다 가장 왼쪽의 가능한 left는 앞으로만 움직입니다.",
+      ),
+      timeComplexity: "O(n)",
+      spaceComplexity: "O(1)",
+      complexityNote:
+        "알파벳 26자라 Map 크기는 최대 26(상수)입니다. 두 포인터는 각각 n번까지만 움직입니다.",
+      pitfalls: [
+        "개수가 0인 색을 지우지 않아 종류 수가 계속 큽니다.",
+        "모든 시작점에서 다시 세어 O(n²)으로 느려집니다.",
+      ],
+      modelAnswers: [
+        {
+          language: "javascript",
+          code: "function solution(pattern, k) {\n  // 창 안 색깔별 개수를 세며 오른쪽을 늘리고, 색이 k가지를 넘으면 왼쪽을 줄인다.\n  const count = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < pattern.length; right++) {\n    const color = pattern[right];\n    count.set(color, (count.get(color) ?? 0) + 1);\n    while (count.size > k) {\n      const out = pattern[left];\n      count.set(out, count.get(out) - 1);\n      if (count.get(out) === 0) count.delete(out);\n      left++;\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+        },
+      ],
+    },
+    referenceSolution:
+      "function solution(pattern, k) {\n  let best = 0;\n  for (let i = 0; i < pattern.length; i++) {\n    const seen = new Set();\n    let j = i;\n    while (j < pattern.length) {\n      seen.add(pattern[j]);\n      if (seen.size > k) break;\n      j++;\n    }\n    best = Math.max(best, j - i);\n    if (j === pattern.length) break;\n  }\n  return best;\n}\n",
   },
 ];
