@@ -1,6 +1,8 @@
 import { buttonClass } from "@unravel/ui";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Container, PageHeader } from "@/shared/ui";
+import { DataNotice } from "@/shared/ui/index.server";
 
 export function NotFoundPage() {
   return (
@@ -15,6 +17,10 @@ export function NotFoundPage() {
           문제 목록으로
         </Link>
       </p>
+      {/* 없는 쪽에서도 데이터 원본이 끊긴 상태면 같은 안내를 보여 준다. */}
+      <Suspense>
+        <DataNotice />
+      </Suspense>
     </Container>
   );
 }

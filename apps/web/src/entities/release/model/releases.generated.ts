@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.6.1",
+    date: "2026-11-27",
+    summary:
+      "수정: API·DB가 끊겨 내장 시드로 대신할 때 \"오프라인 데이터로 표시 중\" 안내가 빠졌던 화면에 안내를 더했습니다: 유저 웹 코딩 테스트 응시(/tests)·새 코딩 테스트(/company/new)·없는 쪽, 백오피스 새 문제·없는 쪽. / 바뀜: 오프라인 E2E(offline.spec.ts)를 모든 화면으로 넓혔습니다. README '오프라인 동작'에 검사 범위를 적었습니다.",
+  },
+  {
     version: "1.6.0",
     date: "2026-11-27",
     summary:

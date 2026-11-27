@@ -50,7 +50,12 @@ async function EditBody({ params }: { params: Params }) {
 
 async function NewBody() {
   await requireAdmin();
-  return <ProblemEditor />;
+  return (
+    <>
+      <ProblemEditor />
+      <DataNotice />
+    </>
+  );
 }
 
 export function ProblemEditPage({ params }: { params: Params }) {

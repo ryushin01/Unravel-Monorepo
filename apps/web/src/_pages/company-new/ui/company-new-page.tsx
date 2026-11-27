@@ -6,6 +6,7 @@ import { getCatalog } from "@/entities/problem/index.server";
 import { CreateAssessmentForm } from "@/features/assessment-manage";
 import { getSession } from "@/shared/api/index.server";
 import { Container, Loading, PageHeader } from "@/shared/ui";
+import { DataNotice } from "@/shared/ui/index.server";
 
 export const companyNewMetadata: Metadata = { title: "새 코딩 테스트" };
 
@@ -14,7 +15,12 @@ async function Body() {
   if (!user) redirect("/login?next=/company/new");
   if (user.role !== "company") redirect("/problems");
   const problems = await getCatalog();
-  return <CreateAssessmentForm problems={problems} />;
+  return (
+    <>
+      <CreateAssessmentForm problems={problems} />
+      <DataNotice />
+    </>
+  );
 }
 
 export function CompanyNewPage() {
