@@ -42,7 +42,8 @@ export function getHighlighter(): Promise<HighlighterCore> {
   highlighter ??= createHighlighterCore({
     themes: [githubDarkDefault, githubLightDefault],
     langs: [javascript, typescript, python, java, cpp, json, bash],
-    engine: createJavaScriptRegexEngine(),
+    // target을 고정한다. 'auto'면 Node 버전(24·26)에 따라 정규식 기능이 달라져 강조 결과가 바뀐다.
+    engine: createJavaScriptRegexEngine({ target: "ES2024" }),
   });
   return highlighter;
 }

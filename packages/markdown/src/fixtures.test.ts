@@ -61,5 +61,8 @@ it("Storybook용 파이프라인 결과가 최신이다", async () => {
     2,
   )}\n`;
   if (process.env.UPDATE_FIXTURES) writeFileSync(target, json);
-  expect(readFileSync(target, "utf8")).toBe(json);
+  // Shiki JavaScript 정규식 엔진은 Node 버전(24·26)의 정규식 기능에 따라 토큰 색이 조금 달라진다.
+  // 저장본은 .node-version(24)으로 만들고, 비교에서는 색 값만 빼고 구조·글자를 본다.
+  const shape = (text: string) => text.replace(/--shiki-[^"]*/g, "--shiki");
+  expect(shape(readFileSync(target, "utf8"))).toBe(shape(json));
 });
