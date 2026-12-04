@@ -2,6 +2,18 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.6.3] - 2026-12-05
+
+### 수정
+
+- 보안: 개발 도구 하위 의존성의 Dependabot 경고를 고쳤습니다. 루트 `package.json`의 `resolutions`와 범위 안 갱신(`yarn up -R`)으로 cross-spawn 7.0.6 → 7.1.2(GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh), glob 10.5.0·13.0.7·14.0.6 → 14.0.7(GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c), minimatch 9.0.9·10.2.6·11.0.9 → 11.0.10(GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), esbuild 0.18.20 → 0.25.12(drizzle-kit의 @esbuild-kit, GHSA-67mh-4wv8-2f99), tar 7.5.23 → 7.5.24(GHSA-ph3c-p786-j4rp), ws 8.23.0 → 8.23.1. 화면·API·DB 동작은 그대로입니다.
+- 테스트: 유저 웹의 분기 커버리지가 피드에 실린 변경 기록 글의 문자에 따라 달라져(새 버전 항목을 더하자 52.13 → 51.9%로 기준 미달) 피드 XML 문자 거르기의 모든 문자 범위(탭·줄바꿈·사설 영역·보충 평면·범위 밖 문자)를 직접 확인하는 테스트를 더했습니다.
+
+### 남은 것
+
+- tar의 나머지 경고(8.0.0에서 고침): tar는 Yarn이 네이티브 모듈 빌드용으로 붙이는 node-gyp(13.1.0, 최신)만 쓰고, node-gyp가 `tar ^7`을 요구합니다. tar 8은 API를 새로 만든 판이라 강제하면 node-gyp가 깨지므로 node-gyp가 tar 8을 받을 때 올립니다.
+- katex(낮음, 0.18.2에서 고침): 0.17·0.18이 내부 클래스 이름을 바꾸는 호환성 변경이라 마크다운 정화 허용 목록(`packages/markdown/src/schema.ts`)과 수식 화면을 함께 손봐야 해 따로 올립니다.
+
 ## [1.6.2] - 2026-11-27
 
 ### 추가

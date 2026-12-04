@@ -90,4 +90,12 @@ describe("RSS 피드 만들기", () => {
   it("XML에 넣을 수 없는 제어 문자는 지운다", () => {
     expect(escapeXml("가\u0000나\u000B다")).toBe("가나다");
   });
+
+  // 피드에 실린 글(변경 기록 등)에 어떤 문자가 있든 같은 결과가 나오도록 XML 1.0 문자 범위를 모두 확인한다.
+  it("탭·줄바꿈·사설 영역·보충 평면 글자는 남기고 범위 밖 문자는 지운다", () => {
+    expect(escapeXml("a\tb\nc\rd")).toBe("a\tb\nc\rd");
+    expect(escapeXml("\uE000\uFFFD")).toBe("\uE000\uFFFD");
+    expect(escapeXml("수식 \u{1F600} \u{1D465}")).toBe("수식 \u{1F600} \u{1D465}");
+    expect(escapeXml("가\uFFFE나\uFFFF다\uD800라")).toBe("가나다라");
+  });
 });
