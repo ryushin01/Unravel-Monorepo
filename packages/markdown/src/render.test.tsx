@@ -105,6 +105,17 @@ describe("XSS: 백오피스 입력은 걸러진다", () => {
     expect(out).not.toMatch(/<a |href=|class="evil"|style="background/i);
   });
 
+  it("KaTeX CSS가 모양을 주는 클래스(줄·첨자 배치·접두사 붙은 이름)는 정화 뒤에도 남는다", async () => {
+    const out = await html("$\\overline{AB} + \\underline{x} + x_i^2$");
+    // 0.18부터 내부 클래스에 katex- 접두사가 붙었다(base → katex-base, strut → katex-strut).
+    expect(out).toContain('class="katex-base"');
+    expect(out).toContain('class="katex-strut"');
+    // 지워지면 \overline·\underline의 줄이 보이지 않고 첨자 세로 배치가 어긋난다.
+    expect(out).toContain('class="overline-line"');
+    expect(out).toContain('class="underline-line"');
+    expect(out).toContain('class="vlist-t vlist-t2"');
+  });
+
   it("코드 블록 언어 이름에 넣은 마크업은 글자로만 보인다", async () => {
     const out = await html("```<img/src=x/onerror=alert(1)>\nx\n```");
     expect(out).not.toMatch(/<img|onerror/i);

@@ -2,6 +2,19 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.6.4] - 2026-12-05
+
+### 수정
+
+- 보안: katex를 0.16.47에서 0.19.1로 올려 Dependabot 경고(낮음, GHSA-238p-pmpm-9mq7, 0.18.2에서 고침)를 고쳤습니다. rehype-katex 7.0.1이 요구하는 `katex ^0.16.0`도 루트 `resolutions`로 0.19.1을 쓰게 하고, katex가 자체 타입을 갖게 되어 `@types/katex`를 뺐습니다. 수식 설정은 `trust: false`·`strict: "ignore"` 그대로라 0.19의 strict 변경은 영향이 없습니다.
+- 마크다운 정화 허용 목록(`packages/markdown/src/schema.ts`)을 KaTeX 0.18의 클래스 이름 변경에 맞췄습니다. 접두사가 붙은 이름(`base` → `katex-base`, `strut` → `katex-strut`, `sizing`·`rule`·`tag`·`vbox`·`thinbox` 등)은 기존 `katex-*` 규칙이 받으므로 옛 이름과, KaTeX가 더는 내지 않는 이름(`thinspace`·`mathdefault`·`textnormal` 등)을 허용 목록에서 뺐습니다.
+- 수식: 0.16 때부터 정화에서 지워져 KaTeX CSS가 닿지 않던 클래스를 허용했습니다. `\overline`·`\underline`의 줄(`overline-line`·`underline-line`)이 보이지 않던 것, 첨자 세로 배치 보정(`vlist-t2`)·`\,` 같은 간격 보정(`katex-fix`)·줄바꿈 금지(`nobreak`)가 빠지던 것을 고쳤고, 이를 확인하는 테스트를 더했습니다. 그 밖에 KaTeX CSS가 모양을 주는 새 이름(`mathsfit`·`textfrak`·`cd-*`·`angl` 등)도 더했습니다.
+- Storybook 마크다운 고정 데이터(`markdown.generated.json`)를 새 파이프라인 결과로 다시 만들었습니다.
+
+### 남은 것
+
+- tar의 나머지 경고 19건(8.0.0에서 고침)은 그대로입니다. tar는 Yarn이 네이티브 모듈 패키지(fsevents·@parcel/watcher·node-addon-api)에 붙이는 node-gyp(13.1.0, 최신, `tar ^7.5.7`)만 씁니다. tar 8을 강제해 보니 node-gyp가 Node 헤더를 내려받아 푸는 기본 경로에서 `TypeError: extract needs input or file`로 깨졌습니다(tar 8은 스트림을 돌려주던 `extract()`를 없앰). 이 저장소의 설치에서는 node-gyp가 실행되지 않습니다(세 패키지 모두 미리 빌드된 결과를 쓰고, @parcel/watcher는 `npm_config_build_from_source=true`일 때만 빌드). node-gyp가 tar 8을 받으면 올립니다.
+
 ## [1.6.3] - 2026-12-05
 
 ### 수정
