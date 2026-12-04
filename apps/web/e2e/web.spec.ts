@@ -126,6 +126,18 @@ test.describe("문제", () => {
     await expectNoAxeViolations(page);
   });
 
+  test("느린 기기에서 하이드레이션 전에 넣은 코드도 실행된다", async ({ page }) => {
+    // CI처럼 바쁜 기기를 흉내 낸다. 전에는 넣은 코드가 시작 코드로 되돌아가 시작 코드가 실행됐다(typeCode가 다시 넣음).
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 20 });
+    await page.goto("/problems/count-knots");
+    await typeCode(page, 'function solution() { return "typed"; }');
+    await page.getByRole("button", { name: "예시 실행" }).click();
+    await expect(page.getByRole("table", { name: "테스트 결과" })).toContainText('"typed"', {
+      timeout: 30_000,
+    });
+  });
+
   test("무한 반복은 시간 초과로 멈추고, 워커에서는 네트워크를 쓸 수 없다", async ({ page }) => {
     await page.goto("/problems/count-knots");
     await typeCode(page, "function solution() { while (true) {} }");
