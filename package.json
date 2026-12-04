@@ -1,6 +1,6 @@
 {
   "name": "unravel",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "private": true,
   "description": "엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스",
   "packageManager": "yarn@4.19.0",
@@ -48,5 +48,12 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "resolutions": {
+    "glob@npm:^10.4.1": "npm:^14.0.6",
+    "glob@npm:^13.0.1": "npm:^14.0.6",
+    "glob@npm:^13.0.6": "npm:^14.0.6",
+    "minimatch@npm:^10.2.2": "npm:^11.0.8",
+    "esbuild@npm:~0.18.20": "npm:^0.25.0"
   }
 }

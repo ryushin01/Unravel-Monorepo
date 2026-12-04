@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.6.3",
+    date: "2026-12-05",
+    summary:
+      "수정: 보안: 개발 도구 하위 의존성의 Dependabot 경고를 고쳤습니다. 테스트: 유저 웹의 분기 커버리지가 피드에 실린 변경 기록 글의 문자에 따라 달라져(새 버전 항목을 더하자 52.13 → 51.9%로 기준 미달) 피드 XML 문자 거르기의 모든 문자 범위(탭·줄바꿈·사설 영역·보충 평면·범위 밖 문자)를 직접 확인하… / 남은 것: tar의 나머지 경고(8.0.0에서 고침): tar는 Yarn이 네이티브 모듈 빌드용으로 붙이는 node-gyp(13.1.0, 최신)만 쓰고, node-gyp가 tar ^7을 요구합니다. katex(낮음, 0.18.2에서 고침): 0.17·0.18이 내부 클래스 이름을 바꾸는 호환성 변경이라 마크다운 정화 허용 목록(packages/markdown/src/schema.ts)과 수식 화면을 함께 손봐야 해 따로 올립니다.",
+  },
+  {
     version: "1.6.2",
     date: "2026-11-27",
     summary:
