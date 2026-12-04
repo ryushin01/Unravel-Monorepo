@@ -4310,7 +4310,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/katex@npm:^0.16.0, @types/katex@npm:^0.16.8":
+"@types/katex@npm:^0.16.0":
   version: 0.16.8
   resolution: "@types/katex@npm:0.16.8"
   checksum: 10c0/0661609353f4f5e62bd2dc78da99e842761c6474b19f2268b195bbe9dbf20e6f766a31155d79eec2e7c3eff4e7eba4b30f4f519e9c6a11c75bb45e257a2ddb69
@@ -4789,7 +4789,6 @@ __metadata:
     "@swc/jest": "npm:^0.2.39"
     "@types/hast": "npm:^3.0.5"
     "@types/jest": "npm:^30.0.0"
-    "@types/katex": "npm:^0.16.8"
     "@types/mdast": "npm:^4.0.4"
     "@types/node": "npm:^24.19.2"
     "@types/react": "npm:^19.3.0"
@@ -4798,7 +4797,7 @@ __metadata:
     "@unravel/domain": "workspace:*"
     hast-util-to-string: "npm:^3.0.1"
     jest: "npm:^30.5.2"
-    katex: "npm:^0.16"
+    katex: "npm:^0.19.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     rehype-autolink-headings: "npm:^7.1.0"
@@ -4848,7 +4847,7 @@ __metadata:
     identity-obj-proxy: "npm:^3.0.0"
     jest: "npm:^30.5.2"
     jest-environment-jsdom: "npm:^30.5.2"
-    katex: "npm:^0.16"
+    katex: "npm:^0.19.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     sass: "npm:^1.108.2"
@@ -6073,10 +6072,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"commander@npm:^8.3.0":
-  version: 8.3.0
-  resolution: "commander@npm:8.3.0"
-  checksum: 10c0/8b043bb8322ea1c39664a1598a95e0495bfe4ca2fad0d84a92d7d1d8d213e2a155b441d2470c8e08de7c4a28cf2bc6e169211c49e1b21d9f7edc6ae4d9356060
+"commander@npm:^15.0.0":
+  version: 15.1.0
+  resolution: "commander@npm:15.1.0"
+  checksum: 10c0/dd1013291d3e8779c726313616fa23174abc962182d0894ac73017c55d8b1ffe4a72401d91a1173974050536576896dc5279db07d37f929dbad469a16a12c54e
   languageName: node
   linkType: hard
 
@@ -9061,14 +9060,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"katex@npm:^0.16, katex@npm:^0.16.0":
-  version: 0.16.47
-  resolution: "katex@npm:0.16.47"
+"katex@npm:^0.19.1":
+  version: 0.19.1
+  resolution: "katex@npm:0.19.1"
   dependencies:
-    commander: "npm:^8.3.0"
+    commander: "npm:^15.0.0"
   bin:
     katex: cli.js
-  checksum: 10c0/b10f4d0651c60771a48444879e4227255e26e2b2ec061b1ee4b08934863ad2324ba8dbb772455f7768aeb14dfcc13bcd309174a0ddd5ef954a607f644a197710
+  checksum: 10c0/20ceeefe75b852acfb1739aa1fe64322acee332cdd7ccefb6e952285c27201ccfb92c65afb38d555d53a41756fba77b7cd60462f8cfce7323a3902ef2e57ad91
   languageName: node
   linkType: hard
 

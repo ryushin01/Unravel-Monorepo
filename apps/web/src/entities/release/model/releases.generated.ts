@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.6.4",
+    date: "2026-12-05",
+    summary:
+      "수정: 보안: katex를 0.16.47에서 0.19.1로 올려 Dependabot 경고(낮음, GHSA-238p-pmpm-9mq7, 0.18.2에서 고침)를 고쳤습니다. 마크다운 정화 허용 목록(packages/markdown/src/schema.ts)을 KaTeX 0.18의 클래스 이름 변경에 맞췄습니다. / 남은 것: tar의 나머지 경고 19건(8.0.0에서 고침)은 그대로입니다.",
+  },
+  {
     version: "1.6.3",
     date: "2026-12-05",
     summary:
