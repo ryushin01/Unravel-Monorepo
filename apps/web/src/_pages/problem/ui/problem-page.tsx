@@ -4,11 +4,10 @@ import { renderProblem } from "@unravel/markdown";
 import { Badge, LevelBadge, MarkdownView, Panel } from "@unravel/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { getProblemMeta } from "@/entities/problem/index.server";
 import { SolveWorkspace } from "@/features/solve";
-import { api, getSession, sessionToken } from "@/shared/api/index.server";
+import { api, getSession, requestScope, sessionToken } from "@/shared/api/index.server";
 import { breadcrumbJsonLd, learningResourceJsonLd, pageAlternates, percent } from "@/shared/lib";
 import { JsonLd, Loading } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
@@ -22,7 +21,7 @@ type Params = Promise<{ slug: string }>;
 
 async function loadProblem(slug: string) {
   // 제출 수 같은 바뀌는 값을 담으므로 요청 시점에 읽는다.
-  await connection();
+  await requestScope();
   try {
     return await api().getProblem(slug);
   } catch (error) {
@@ -43,7 +42,9 @@ export async function problemMetadata({ params }: { params: Params }): Promise<M
     : { title: "문제" };
 }
 
-async function ProblemBody({ params }: { params: Params }) {
+export async function ProblemBody({ params }: { params: Params }) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const { slug } = await params;
   const [problem, user] = await Promise.all([loadProblem(slug), getSession()]);
   // 마크다운은 서버에서 그려(remark·rehype·KaTeX·Shiki) React 요소로 넘긴다. 사용자 번들에는 파이프라인이 없다.

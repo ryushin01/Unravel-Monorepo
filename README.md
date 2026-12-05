@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.7.1-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.8.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -8,15 +8,15 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 
 ## 공개 데모
 
-| 화면 축               | 주소                                                          | 들어가는 방법                                              |
-| --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| 유저 웹 · 학습자      | https://unravel-web-ryushin01.vercel.app/                     | 로그인 화면 또는 첫 화면 마지막 장의 **학습자로 둘러보기** |
-| 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.vercel.app/login                | **기업 담당자로 둘러보기**                                 |
-| 백오피스 · 운영자     | https://unravel-admin-ryushin01.vercel.app/login              | **운영자로 둘러보기**                                      |
-| Storybook             | https://unravel-web-ryushin01.vercel.app/storybook/index.html | 바로 열림                                                  |
-| RSS 피드              | https://unravel-web-ryushin01.vercel.app/feed.xml             | 구독 앱에 주소를 넣기(새 문제·릴리스 소식)                 |
+| 화면 축               | 주소                                                         | 들어가는 방법                                              |
+| --------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
+| 유저 웹 · 학습자      | https://unravel-web-ryushin01.pages.dev/                     | 로그인 화면 또는 첫 화면 마지막 장의 **학습자로 둘러보기** |
+| 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.pages.dev/login                | **기업 담당자로 둘러보기**                                 |
+| 백오피스 · 운영자     | https://unravel-admin-ryushin01.pages.dev/login              | **운영자로 둘러보기**                                      |
+| Storybook             | https://unravel-web-ryushin01.pages.dev/storybook/index.html | 바로 열림                                                  |
+| RSS 피드              | https://unravel-web-ryushin01.pages.dev/feed.xml             | 구독 앱에 주소를 넣기(새 문제·릴리스 소식)                 |
 
-- 데모 데이터는 서버 메모리(PGlite)에 시드로 들어 있습니다. 바꾼 내용은 서버가 다시 시작되거나 화면 위 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다. 유저 웹과 백오피스는 데이터를 따로 둡니다(같은 시드에서 시작).
+- 공개 데모는 Cloudflare Pages의 **브라우저 데모**입니다(1.8.0부터). 서버 없이 같은 서비스(`@unravel/core`)를 방문자 브라우저 안의 PGlite(IndexedDB)로 돌리므로, 바꾼 내용은 그 브라우저에만 남고 화면 위 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다. 처음 열 때 데이터베이스 파일(약 15MB)을 한 번 받습니다. 유저 웹과 백오피스는 데이터를 따로 둡니다(같은 시드에서 시작). 서버 모드(Next.js 서버·NestJS API·PostgreSQL)는 로컬과 [DEPLOYMENT.md](DEPLOYMENT.md)의 방법으로 그대로 돌릴 수 있습니다.
 - 지원자로 응시해 보려면 학습자로 둘러보기 → **코딩 테스트 응시** → 초대 코드 `BYEOL1`.
 
 ### 되는 것
@@ -27,15 +27,15 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 - **모범 답안 해설**: 접근 방법·핵심 아이디어·시간/공간 복잡도·흔한 실수와 언어별 모범 답안. 스포일러 경고를 먼저 보여 주고, 정답을 맞혔거나 '해설 보기'를 한 번 더 확인한 뒤에만 펼칩니다(코딩 테스트 응시 중에는 내려 주지 않음)
 - 기업: 코딩 테스트 만들기(문제 1~5개, 10~240분), 초대 코드, 지원자별 점수와 제출 코드, **브라우저에서 다시 채점**으로 기록 확인, 마감·다시 열기
 - 지원자: 초대 코드로 응시, 남은 시간(10·5·1분 알림), 문제 탭, 문제별 최고 결과로 점수, 응시 마치기(응시 중에는 해설 숨김)
-- 문제 설명·단계별 해설·모범 답안 해설은 마크다운을 서버에서 그립니다: 수식(KaTeX, MathML 함께), 표, 언어 이름표 달린 코드 강조(Shiki), 제목 앵커 링크. 사용자 번들에는 파이프라인이 실리지 않습니다.
+- 문제 설명·단계별 해설·모범 답안 해설은 마크다운을 서버에서 그립니다: 수식(KaTeX, MathML 함께), 표, 언어 이름표 달린 코드 강조(Shiki), 제목 앵커 링크. 서버 모드의 사용자 번들에는 파이프라인이 실리지 않습니다(공개 브라우저 데모는 같은 파이프라인을 브라우저에서 돌립니다).
 - 백오피스: 대시보드(14일 제출 그래프와 표), 문제·해설 편집(마크다운 입력과 서버 미리보기, 테스트 JSON, 시간·메모리 제한, 모범 답안 해설, 참고 풀이·모범 답안으로 테스트 검증, 공개 전환), 사용자, 제출 기록과 다시 채점
 - 소식·검색: RSS 2.0 피드(`/feed.xml`: 공개된 문제와 릴리스 소식, 해설·풀이는 싣지 않음), `sitemap.xml`·`robots.txt`, 문제 상세의 구조화 데이터(JSON-LD)와 정식 주소(canonical). 백오피스는 검색에서 제외합니다.
 - 오프라인: 네트워크 없이도 모든 화면이 뜨고 채점됩니다(아래 '오프라인 동작')
 
 ### 안 되는 것(데모의 한계)
 
-- 데모는 서버리스 인스턴스마다 메모리 DB를 따로 둡니다. 오래 지나거나 다른 인스턴스로 가면 바꾼 내용이 보이지 않을 수 있습니다.
-- 공개 데모에는 NestJS API를 올리지 않았습니다. 같은 서비스(`@unravel/core`)를 Next.js 안에서 바로 부릅니다. API는 로컬에서 `yarn dev:api`로 띄우고 `API_URL`로 연결합니다.
+- 데모 데이터는 방문자 브라우저마다 따로입니다. 다른 브라우저·기기에서는 바꾼 내용이 보이지 않고, 브라우저 저장소를 지우면 시드로 돌아갑니다.
+- 공개 데모에는 서버(Next.js 서버 렌더링·서버 액션·NestJS API)를 올리지 않았습니다. 같은 서비스(`@unravel/core`)를 브라우저에서 바로 부릅니다. 서버 모드는 로컬에서 `yarn dev`(API는 `yarn dev:api` 후 `API_URL`)로 봅니다.
 - 채점 언어는 JavaScript뿐입니다. 채점이 지원자 브라우저에서 이뤄지므로 기록된 결과는 검토자가 다시 채점해 확인하는 방식입니다(`docs/judge.md`).
 - 회원 가입·비밀번호 찾기는 없습니다(시드 계정과 둘러보기만).
 

@@ -14,6 +14,8 @@ import styles from "./landing.module.scss";
 export const landingMetadata: Metadata = { alternates: pageAlternates("/") };
 
 export async function LandingPage() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const problems = await getCatalog();
   const submissions = problems.reduce((sum, p) => sum + p.submissionCount, 0);
   const accepted = problems.reduce((sum, p) => sum + p.acceptedCount, 0);

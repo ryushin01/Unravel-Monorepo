@@ -15,7 +15,9 @@ export const problemNewMetadata: Metadata = { title: "새 문제" };
 
 type Params = Promise<{ id: string }>;
 
-async function EditBody({ params }: { params: Params }) {
+export async function ProblemEditBody({ params }: { params: Params }) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   await requireAdmin();
   const { id } = await params;
   let problem: ProblemFull;
@@ -48,7 +50,9 @@ async function EditBody({ params }: { params: Params }) {
   );
 }
 
-async function NewBody() {
+export async function ProblemNewBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   await requireAdmin();
   return (
     <>
@@ -62,7 +66,7 @@ export function ProblemEditPage({ params }: { params: Params }) {
   return (
     <Container>
       <Suspense fallback={<Loading />}>
-        <EditBody params={params} />
+        <ProblemEditBody params={params} />
       </Suspense>
     </Container>
   );
@@ -77,7 +81,7 @@ export function ProblemNewPage() {
         lead={<Link href="/problems">목록으로</Link>}
       />
       <Suspense fallback={<Loading />}>
-        <NewBody />
+        <ProblemNewBody />
       </Suspense>
     </Container>
   );

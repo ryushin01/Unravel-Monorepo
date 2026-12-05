@@ -18,7 +18,15 @@ export const companyDetailMetadata: Metadata = { title: "코딩 테스트 결과
 type Params = Promise<{ id: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-async function Body({ params, searchParams }: { params: Params; searchParams: Search }) {
+export async function CompanyDetailBody({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Search;
+}) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const [{ id }, search] = await Promise.all([params, searchParams]);
   const user = await getSession();
   if (!user) redirect(`/login?next=/company/${id}`);
@@ -149,7 +157,7 @@ export function CompanyDetailPage({
   return (
     <Container>
       <Suspense fallback={<Loading />}>
-        <Body params={params} searchParams={searchParams} />
+        <CompanyDetailBody params={params} searchParams={searchParams} />
       </Suspense>
     </Container>
   );

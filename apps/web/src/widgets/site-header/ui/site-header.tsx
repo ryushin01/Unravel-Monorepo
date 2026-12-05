@@ -1,40 +1,8 @@
-import { roleLabel } from "@unravel/domain";
-import { buttonClass, Logo } from "@unravel/ui";
+import { Logo } from "@unravel/ui";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogoutButton } from "@/features/auth";
-import { getSession } from "@/shared/api/index.server";
 import styles from "./header.module.scss";
-
-async function UserArea() {
-  const user = await getSession();
-  if (!user) {
-    return (
-      <Link href="/login" className={buttonClass({ size: "small" })}>
-        로그인
-      </Link>
-    );
-  }
-  return (
-    <div className={styles.user}>
-      {user.role === "learner" ? (
-        <Link href="/me" className={styles.link}>
-          내 학습
-        </Link>
-      ) : null}
-      {user.role === "company" ? (
-        <Link href="/company" className={styles.link}>
-          기업 콘솔
-        </Link>
-      ) : null}
-      <span className={styles.who}>
-        {user.name} <span className={styles.role}>{roleLabel[user.role]}</span>
-      </span>
-      <LogoutButton />
-    </div>
-  );
-}
-
+import { UserArea } from "./user-area";
 export function SiteHeader() {
   return (
     <header className={styles.header}>

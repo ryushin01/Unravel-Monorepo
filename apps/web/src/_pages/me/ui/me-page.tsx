@@ -12,7 +12,9 @@ import styles from "./me.module.scss";
 
 export const meMetadata: Metadata = { title: "내 학습" };
 
-async function MeBody() {
+export async function MeBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const user = await getSession();
   if (!user) redirect("/login?next=/me");
   if (user.role !== "learner") redirect(user.role === "company" ? "/company" : "/problems");

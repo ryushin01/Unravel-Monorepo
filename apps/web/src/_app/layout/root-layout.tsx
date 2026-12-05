@@ -7,6 +7,7 @@ import {
   feedPath,
   feedTitle,
   isDemo,
+  isStaticDemo,
   siteDescription,
   siteName,
   siteTitle,
@@ -45,8 +46,9 @@ export function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           {isDemo ? (
             <DemoBanner action={<ResetDemoButton />}>
-              공개 데모입니다. 데이터는 서버 메모리에 있어 바꾼 내용은 서버가 다시 시작되거나 ‘데모
-              데이터 초기화’를 누르면 처음 상태로 돌아갑니다.
+              {isStaticDemo
+                ? "공개 데모입니다. 데이터는 이 브라우저 안(IndexedDB)에만 저장되어 다른 사람과 섞이지 않으며, ‘데모 데이터 초기화’를 누르면 처음 상태로 돌아갑니다."
+                : "공개 데모입니다. 데이터는 서버 메모리에 있어 바꾼 내용은 서버가 다시 시작되거나 ‘데모 데이터 초기화’를 누르면 처음 상태로 돌아갑니다."}
             </DemoBanner>
           ) : null}
           <SiteHeader />

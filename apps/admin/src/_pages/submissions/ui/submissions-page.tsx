@@ -10,7 +10,9 @@ import styles from "./submissions.module.scss";
 
 export const submissionsMetadata: Metadata = { title: "제출 기록" };
 
-async function Body() {
+export async function SubmissionsBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   await requireAdmin();
   const submissions = await api().adminListSubmissions(await sessionToken());
   return (
@@ -58,7 +60,7 @@ export function SubmissionsPage() {
         lead="최근 30일 제출(100건)입니다. 채점은 학습자 브라우저에서 이뤄지므로, 의심스러운 기록은 이 화면에서 다시 채점해 확인합니다."
       />
       <Suspense fallback={<Loading />}>
-        <Body />
+        <SubmissionsBody />
       </Suspense>
     </Container>
   );

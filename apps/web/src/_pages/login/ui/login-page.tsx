@@ -11,7 +11,9 @@ export const loginMetadata: Metadata = { title: "로그인" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-async function LoginBody({ searchParams }: { searchParams: Search }) {
+export async function LoginBody({ searchParams }: { searchParams: Search }) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : undefined;
   const error = typeof params.error === "string" ? params.error.slice(0, 200) : null;

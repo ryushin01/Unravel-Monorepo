@@ -10,7 +10,9 @@ import { DataNotice } from "@/shared/ui/index.server";
 
 export const companyNewMetadata: Metadata = { title: "새 코딩 테스트" };
 
-async function Body() {
+export async function CompanyNewBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const user = await getSession();
   if (!user) redirect("/login?next=/company/new");
   if (user.role !== "company") redirect("/problems");
@@ -32,7 +34,7 @@ export function CompanyNewPage() {
         lead={<Link href="/company">목록으로</Link>}
       />
       <Suspense fallback={<Loading />}>
-        <Body />
+        <CompanyNewBody />
       </Suspense>
     </Container>
   );

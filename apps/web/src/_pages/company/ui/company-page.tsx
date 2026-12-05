@@ -10,7 +10,9 @@ import { AssessmentList } from "./assessment-list";
 
 export const companyMetadata: Metadata = { title: "기업 콘솔" };
 
-async function CompanyBody() {
+export async function CompanyBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const user = await getSession();
   if (!user) redirect("/login?next=/company");
   if (user.role !== "company") redirect("/problems");

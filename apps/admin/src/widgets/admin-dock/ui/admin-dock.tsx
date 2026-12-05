@@ -1,19 +1,7 @@
 import { Suspense } from "react";
-import { LogoutButton } from "@/features/auth";
-import { getSession } from "@/shared/api/index.server";
 import { webUrl } from "@/shared/config";
+import { Account } from "./account";
 import styles from "./admin-dock.module.scss";
-
-async function Account() {
-  const user = await getSession();
-  if (user?.role !== "admin") return null;
-  return (
-    <li className={styles.account}>
-      <span className={styles.who}>{user.name}</span>
-      <LogoutButton />
-    </li>
-  );
-}
 
 /**
  * 아래쪽 가운데에 떠 있는 알약 모양 독(레퍼런스의 낮·밤 전환 자리). 유저 웹으로 가는 링크와

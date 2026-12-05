@@ -17,7 +17,9 @@ export const problemsMetadata: Metadata = {
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-async function ProblemsBody({ searchParams }: { searchParams: Search }) {
+export async function ProblemsBody({ searchParams }: { searchParams: Search }) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const filter = parseProblemFilter(await searchParams);
   const [problems, all, statuses] = await Promise.all([
     getCatalog(filter),

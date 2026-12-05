@@ -13,7 +13,9 @@ export const attemptMetadata: Metadata = { title: "코딩 테스트 응시 중" 
 
 type Params = Promise<{ attemptId: string }>;
 
-async function AttemptBody({ params }: { params: Params }) {
+export async function AttemptBody({ params }: { params: Params }) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const { attemptId } = await params;
   const token = await sessionToken();
   if (!token) redirect(`/login?next=/tests/${attemptId}`);

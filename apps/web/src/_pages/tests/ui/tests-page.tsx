@@ -12,7 +12,9 @@ export const testsMetadata: Metadata = { title: "코딩 테스트 응시" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-async function TestsBody({ searchParams }: { searchParams: Search }) {
+export async function TestsBody({ searchParams }: { searchParams: Search }) {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const params = await searchParams;
   const code = typeof params.code === "string" ? params.code.slice(0, 6) : undefined;
   const user = await getSession();

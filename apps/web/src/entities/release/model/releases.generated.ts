@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.8.0",
+    date: "2026-12-06",
+    summary:
+      "바뀜: 공개 데모를 Vercel에서 Cloudflare Pages로 옮기고, 서버 없이 도는 정적 브라우저 데모로 다시 짰습니다. 브라우저 데모는 같은 서비스(@unravel/core)를 방문자 브라우저 안의 PGlite(IndexedDB)로 부릅니다. / 추가: 정적 데모 배포본 E2E(yarn workspace @unravel/web test:e2e:static, playwright.static.config.ts): 보안 헤더·정적 파일, 학습자·기업 담당자·운영자 흐름, axe, 콘솔 오류 없음. DemoAsync·코어 데모 모듈(시드 id가 서버와 같은지, 데모 토큰·비밀번호, 빌드 중 DB 초기화) 단위 테스트. / 제거: 두 앱의 vercel.json(되살리는 법은 DEPLOYMENT.md, 마지막 Vercel 판은 v1.7.1).",
+  },
+  {
     version: "1.7.1",
     date: "2026-12-05",
     summary:
