@@ -51,6 +51,28 @@ test.describe("첫 화면", () => {
   });
 });
 
+test.describe("인트로 화면", () => {
+  test("START를 누르면 메인 화면으로 가고 접근성 위반이 없다", async ({ page }) => {
+    await page.goto("/intro");
+    await expect(page).toHaveTitle(/시작 화면/);
+    await expect(page.getByRole("heading", { level: 1, name: /Unravel/i })).toBeVisible();
+    // 인트로는 화면을 덮으므로 머리글·바닥글이 없다.
+    await expect(page.getByRole("banner")).toHaveCount(0);
+    await expectNoAxeViolations(page);
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "본문 바로가기" })).toBeFocused();
+    // 데모 안내줄의 초기화 버튼이 먼저 올 수 있어, 키보드로 START까지 Tab으로 닿는지만 본다.
+    const start = page.getByRole("link", { name: /^START/ });
+    for (let i = 0; i < 4 && !(await start.evaluate((el) => el === document.activeElement)); i++) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(start).toBeFocused();
+    await start.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Unravel/ })).toBeVisible();
+  });
+});
+
 test.describe("문제", () => {
   test("난이도로 거르고 접근성 위반이 없다", async ({ page }) => {
     await page.goto("/problems");

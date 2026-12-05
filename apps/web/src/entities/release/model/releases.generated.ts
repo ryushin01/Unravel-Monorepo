@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.7.0",
+    date: "2026-12-05",
+    summary:
+      "추가: 유저 웹 인트로 화면(/intro): CSS Design Awards 'Moment Zero'(Locomotive)의 첫 화면을 따라 만들었습니다. / 바뀜: 번들 기준을 새 화면만큼 올렸습니다(.size-limit.json, 사용자 승인 2026-12-05): 유저 웹 클라이언트 JS 341 → 344 kB(인트로 장면 캔버스 코드 약 1.2 kB 증가), 유저 웹 CSS 12 → 13 kB(인트로 글꼴…",
+  },
+  {
     version: "1.6.4",
     date: "2026-12-05",
     summary:

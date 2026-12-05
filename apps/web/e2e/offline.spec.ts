@@ -101,6 +101,12 @@ for (const env of ENVS) {
         expect.arrayContaining(["Cinzel", "Cormorant Garamond", "JetBrains Mono"]),
       );
 
+      // 인트로: 글꼴·지구 지도·고리 이미지가 저장소 안에서 내려와 외부 요청이 없다
+      await page.goto(`${env.web}/intro`);
+      await expect(page.getByRole("heading", { level: 1, name: /Unravel/i })).toBeVisible();
+      await expectNoAxeViolations(page);
+      expect(await loadedFonts(page)).toEqual(expect.arrayContaining(["Druk", "Supply"]));
+
       await page.goto(`${env.web}/problems`);
       await expectScreen(page, env, "문제");
       await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
