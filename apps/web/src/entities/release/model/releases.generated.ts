@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.7.1",
+    date: "2026-12-05",
+    summary:
+      '추가: 커밋 전 검사: Husky + lint-staged가 바뀐 파일에 Biome(biome check --write)와 Stylelint(SCSS)를 돌립니다(prepare 스크립트, .git이 없는 환경에서도 실패하지 않음). 번들 분석: @next/bundle-analyzer를 ANALYZE=true일 때만 켭니다(yarn analyze:web·yarn analyze:admin, webpack 빌드). / 수정: 인트로 머리글·바닥글 숨김 선택자(intro.module.scss)가 순수 전역 선택자라 webpack 빌드(번들 분석)에서 "pure" 검사에 막히던 문제를 지역 클래스(:global(body):has(.intro))를 넣어 고쳤습니다.',
+  },
+  {
     version: "1.7.0",
     date: "2026-12-05",
     summary:

@@ -1,3 +1,4 @@
+import createBundleAnalyzer from "@next/bundle-analyzer";
 import {
   STORYBOOK_HEADER_SOURCE,
   securityHeaders,
@@ -5,6 +6,12 @@ import {
   WEB_PAGE_HEADER_SOURCE,
 } from "@unravel/config/security-headers";
 import type { NextConfig } from "next";
+
+// `ANALYZE=true`일 때만 켜진다(yarn analyze:web). 평소 빌드 결과는 그대로다.
+const withBundleAnalyzer = createBundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+  openAnalyzer: false,
+});
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -29,4 +36,4 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default nextConfig;
+export default withBundleAnalyzer(nextConfig);
