@@ -1,11 +1,12 @@
 {
   "name": "@unravel/admin",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
+    "analyze": "ANALYZE=true next build --webpack",
     "start": "next start -p 3001",
     "typecheck": "next typegen && tsc7 --noEmit",
     "lint:fsd": "steiger ./src",
@@ -31,6 +32,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@next/bundle-analyzer": "16.4.6",
     "@playwright/test": "^1.65.1",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",

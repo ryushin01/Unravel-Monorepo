@@ -1,6 +1,6 @@
 # Unravel-Monorepo — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/judge.md`, `docs/demo.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/judge.md`, `docs/demo.md`, `docs/ARCHITECTURE.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
 
 ## 1. 프로젝트 개요
 
@@ -25,6 +25,7 @@
 - 시드 계정(개발용, 비밀번호 `unravel1234`): 학습자 `learner@unravel.dev`, 기업 `hiring@byeolbit.example`, 운영자 `ops@unravel.dev`. 데모 초대 코드 `BYEOL1`.
 - 환경 변수(이름만, `.env.example`): `DATABASE_URL`, `JWT_SECRET`, `API_URL`, `NEXT_PUBLIC_DEMO`, `NEXT_PUBLIC_WEB_URL`, `NEXT_PUBLIC_ADMIN_URL`, `PORT`, `CORS_ORIGINS`
 - DB: `packages/core/src/db/schema.ts`를 고치면 `yarn db:generate`(SQL과 `migrations.generated.ts`를 함께 만듦)로 만들고 함께 커밋합니다. 운영 DB 반영은 `yarn db:migrate`.
+- 번들 분석: `yarn analyze:web`·`yarn analyze:admin`(`ANALYZE=true` webpack 빌드, 결과 `apps/<앱>/.next/analyze/`)
 - 그 밖: `yarn storybook`(6006), `yarn build-storybook`, `yarn workspace @unravel/api openapi`(NestJS 컨트롤러를 고치면 `apps/api/openapi.json`과 `ApiPaths` 타입을 다시 만들어 함께 커밋, HTTP 호출은 openapi-fetch 0.17.0)
 - `CHANGELOG.md`를 고치면 `yarn workspace @unravel/web releases`로 피드용 `releases.generated.ts`를 다시 만들어 함께 커밋합니다(테스트가 확인). 피드·사이트맵·robots는 `apps/web/src/_app/seo/`, 구조화 데이터·정식 주소는 `shared/lib/structured-data.ts`(`docs/development.md`)
 
@@ -46,6 +47,7 @@
 
 ## 5. 코드 스타일
 
+- 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(SCSS)를 돌립니다(`yarn install`의 `prepare`가 설치, `--no-verify` 금지).
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, 가져오기 정렬. Stylelint는 `stylelint-config-standard-scss`, CSS 모듈 클래스는 camelCase.
 - React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다.
 - TypeScript strict(+`noUncheckedIndexedAccess`). `any`·`as` 단언·`@ts-ignore`를 쓰지 않고, 외부 입력(폼·URL·API 응답·Tiptap JSON)은 `@unravel/domain`의 zod 스키마로 검증합니다. 서비스는 `validate()`와 `requireActor()`로 시작합니다.

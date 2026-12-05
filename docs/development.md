@@ -71,6 +71,11 @@ packages/
 - 시각 회귀: `e2e/visual.spec.ts`(유저 웹·백오피스 주요 화면 데스크톱·모바일, Storybook 모든 스토리). 글꼴 렌더링이 운영체제마다 달라 Linux(CI)에서만 돌고 macOS에서는 건너뜁니다. 기준 이미지(`e2e/__screenshots__/`)가 없으면 CI가 `VISUAL_UPDATE=missing`으로 만들어 `visual-baseline` 아티팩트로 올리므로, 화면을 일부러 바꿨다면 기준 이미지 폴더를 지운 채 푸시해 새 아티팩트를 받아 커밋합니다.
 - 접근성: 모든 화면·상태를 axe로 봅니다(`web`·`admin`·`offline`·`a11y`(공개 문제 50개 × 설명·모든 단계·모범 답안 해설)·`storybook`). Storybook a11y 애드온은 `a11y.test: "error"`라 위반이 있으면 실패합니다.
 
+## 개발 도구
+
+- 커밋 전 검사: Husky(`.husky/pre-commit`) → lint-staged가 바뀐 파일에만 `biome check --write`를, SCSS에는 `stylelint --fix`를 돌립니다. `yarn install`의 `prepare` 스크립트가 설치하며(`husky || true`) CI 등 `.git`이 없는 환경에서도 실패하지 않습니다. `--no-verify`로 우회하지 않습니다.
+- 번들 분석: `yarn analyze:web`·`yarn analyze:admin`이 webpack 빌드로 `@next/bundle-analyzer`를 켜(`ANALYZE=true`일 때만) `apps/<앱>/.next/analyze/{client,nodejs,edge}.html`을 만듭니다. 기본 빌드(Turbopack)에는 영향이 없습니다. Turbopack 번들은 앱 폴더에서 `yarn next analyze`로도 볼 수 있습니다.
+
 ## E2E
 
 - `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기), `a11y`(e2e 프로젝트 안, 문제 50개 axe), Linux에서는 `visual-desktop`·`visual-mobile`(시각 회귀)을 돌립니다.

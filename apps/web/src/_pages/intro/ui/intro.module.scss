@@ -29,8 +29,9 @@ $ease: cubic-bezier(0.645, 0.045, 0.355, 1);
 $white: #fff;
 
 // 인트로는 화면 전체를 덮는다. 머리글·바닥글은 쓰지 않으므로 보조기기에서도 빠지게 숨긴다.
-:global(body:has([data-intro])) > :global(header),
-:global(body:has([data-intro])) :global(footer) {
+// 선택자에 지역 클래스(.intro)를 넣어야 webpack의 CSS 모듈 "pure" 검사(번들 분석 빌드)를 통과한다.
+:global(body):has(.intro) > :global(header),
+:global(body):has(.intro) :global(footer) {
   display: none;
 }
 

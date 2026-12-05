@@ -2,6 +2,18 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.7.1] - 2026-12-05
+
+### 추가
+
+- 커밋 전 검사: Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(SCSS)를 돌립니다(`prepare` 스크립트, `.git`이 없는 환경에서도 실패하지 않음).
+- 번들 분석: `@next/bundle-analyzer`를 `ANALYZE=true`일 때만 켭니다(`yarn analyze:web`·`yarn analyze:admin`, webpack 빌드). 평소 빌드·번들은 그대로입니다.
+- 문서: `SECURITY.md`(Security 탭 비공개 제보), `ROADMAP.md`, `DEPLOYMENT.md`, `docs/ARCHITECTURE.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`·`RUNBOOK.md`, `docs/adr/001`, PR 템플릿, README CI 배지(`main` 기준)
+
+### 수정
+
+- 인트로 머리글·바닥글 숨김 선택자(`intro.module.scss`)가 순수 전역 선택자라 webpack 빌드(번들 분석)에서 "pure" 검사에 막히던 문제를 지역 클래스(`:global(body):has(.intro)`)를 넣어 고쳤습니다. 화면 동작은 같습니다.
+
 ## [1.7.0] - 2026-12-05
 
 ### 추가
