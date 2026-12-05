@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.8.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.8.1-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
