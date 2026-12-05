@@ -20,7 +20,7 @@ describe("루트 스크립트가 부르는 ui 패키지 스크립트", () => {
     const ui = scriptsOf("package.json");
     const called = Object.values(root)
       .flatMap((command) => [...command.matchAll(/yarn workspace @unravel\/ui ([\w:-]+)/g)])
-      .map((match) => match[1]);
+      .flatMap((match) => (match[1] ? [match[1]] : []));
     expect(called.length).toBeGreaterThan(0);
     expect(called.filter((name) => !(name in ui))).toEqual([]);
   });

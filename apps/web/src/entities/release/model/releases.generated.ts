@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.8.1",
+    date: "2026-12-06",
+    summary:
+      "고침: 루트 yarn build-storybook이 @unravel/ui에 없는 스크립트(build-storybook)를 불러 실패하던 것을 실제 스크립트(build)로 고침 루트 스크립트가 yarn workspace @unravel/ui <이름>으로 부르는 스크립트가 ui 패키지에 실제로 있는지 검사하는 시험(packages/ui/src/package-scripts.test.ts) 추가.",
+  },
+  {
     version: "1.8.0",
     date: "2026-12-06",
     summary:
