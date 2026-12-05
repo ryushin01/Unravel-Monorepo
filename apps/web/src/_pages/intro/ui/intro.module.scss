@@ -1,0 +1,362 @@
+// 인트로 화면: CSS Design Awards 'Moment Zero'(Locomotive)의 첫 화면을 따라 만들었다(docs/design.md).
+// 글꼴(Druk·Supply)과 지도·고리 이미지는 사용 허락을 받아 저장소(`public/intro`)에 넣었다.
+
+@font-face {
+  font-family: Druk;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/intro/hinted-Druk-Medium.woff") format("woff");
+}
+
+@font-face {
+  font-family: Supply;
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/intro/hinted-Supply-Light.woff") format("woff");
+}
+
+@font-face {
+  font-family: Supply;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/intro/hinted-Supply-Regular.woff2") format("woff2");
+}
+
+$ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+$white: #fff;
+
+// 인트로는 화면 전체를 덮는다. 머리글·바닥글은 쓰지 않으므로 보조기기에서도 빠지게 숨긴다.
+:global(body:has([data-intro])) > :global(header),
+:global(body:has([data-intro])) :global(footer) {
+  display: none;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  color: $white;
+  text-align: center;
+  background:
+    radial-gradient(22% 26% at 24% 26%, rgb(0 0 0 / 85%), transparent 100%),
+    radial-gradient(20% 28% at 78% 22%, rgb(0 0 0 / 70%), transparent 100%),
+    radial-gradient(24% 26% at 30% 78%, rgb(0 0 0 / 75%), transparent 100%),
+    radial-gradient(22% 26% at 86% 74%, rgb(0 0 0 / 70%), transparent 100%),
+    radial-gradient(50% 55% at 12% 48%, rgb(0 36 120 / 55%), transparent 100%),
+    radial-gradient(55% 45% at 55% 2%, rgb(0 30 100 / 40%), transparent 100%),
+    radial-gradient(45% 45% at 92% 50%, rgb(0 26 90 / 40%), transparent 100%), #000818;
+  font-family: Supply, sans-serif;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+// 왼쪽 위 표시(메뉴 점과 이름)
+.mark {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 3px);
+  gap: 3px;
+  margin-top: 0.15rem;
+
+  i {
+    width: 3px;
+    height: 3px;
+    background: $white;
+  }
+}
+
+.logo {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.12em;
+}
+
+.hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.heading {
+  margin: 0;
+  font-weight: 500;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0);
+  }
+}
+
+.title,
+.subtitle {
+  display: block;
+  font-family: Druk, sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  animation: settle 0.8s $ease both;
+}
+
+.title {
+  margin: 0 -0.5em 2rem 0;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: 0.5em;
+  animation-delay: 0.4s;
+}
+
+.subtitle {
+  position: relative;
+  margin: 0 -0.8em 0 0;
+  font-size: clamp(3.75rem, 7.8vw, 5rem);
+  line-height: 1.1;
+  letter-spacing: 0.8em;
+  animation-delay: 0.8s;
+
+  &::before,
+  &::after {
+    position: absolute;
+    top: 50%;
+    width: 32vw;
+    height: 2px;
+    margin-top: -1px;
+    content: "";
+    opacity: 0.3;
+  }
+
+  &::before {
+    left: -32vw;
+    background: linear-gradient(to left, $white, transparent);
+  }
+
+  &::after {
+    right: -32vw;
+    background: linear-gradient(to right, $white, transparent);
+  }
+}
+
+.year {
+  position: absolute;
+  top: 50%;
+  margin-top: -1.2rem;
+  font-family: Supply, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  opacity: 0.45;
+  animation: fade-in 3s ease both 1s;
+}
+
+.yearLeft {
+  left: -11vw;
+}
+
+.yearRight {
+  right: -11vw;
+}
+
+.tagline {
+  margin: 2.6rem -0.1em 0 0;
+  font-size: 0.95rem;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  animation: settle 0.8s $ease both 1.2s;
+}
+
+// START 버튼: 별 모양 고리가 천천히 돈다. 맨 아래 가운데.
+.start {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 50%;
+  display: block;
+  width: 6.875rem;
+  height: 6.875rem;
+  margin-left: -3.4375rem;
+  color: $white;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transform: scale(0.8);
+  animation: fade-in 2s ease both 1.6s;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: url("/intro/star.png") center / cover;
+    animation: spin 20s linear infinite;
+  }
+
+  &:focus-visible {
+    border-radius: 50%;
+    outline: 2px solid $white;
+    outline-offset: 4px;
+  }
+}
+
+.startLabel {
+  display: block;
+  margin-top: 35%;
+  font-size: 0;
+  line-height: 1;
+
+  span {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 300;
+    transition: transform 0.6s $ease;
+
+    @for $i from 1 through 5 {
+      &:nth-child(#{$i}) {
+        transition-delay: #{$i * 30}ms;
+      }
+    }
+  }
+}
+
+.start:hover .startLabel span,
+.start:focus-visible .startLabel span {
+  transform: translateY(10px);
+}
+
+.dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border: 2px solid $white;
+  border-radius: 50%;
+  transition: transform 0.6s $ease;
+
+  &::before {
+    position: absolute;
+    top: 0.3125rem;
+    left: 0.125rem;
+    width: 1px;
+    height: 6.75rem;
+    content: "";
+    background: linear-gradient(to bottom, $white, transparent);
+    opacity: 0.5;
+  }
+}
+
+.start:hover .dot,
+.start:focus-visible .dot {
+  transform: translateY(15px);
+}
+
+// 오른쪽 아래 막대 표시(꾸밈)
+.bars {
+  position: absolute;
+  right: 1.9rem;
+  bottom: 1.9rem;
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 0.7rem;
+
+  i {
+    width: 2px;
+    background: $white;
+
+    &:nth-child(1) {
+      height: 45%;
+    }
+
+    &:nth-child(2) {
+      height: 100%;
+    }
+
+    &:nth-child(3) {
+      height: 70%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .subtitle,
+  .tagline,
+  .year,
+  .start,
+  .start::after {
+    animation: none;
+  }
+
+  .startLabel span,
+  .dot {
+    transition: none;
+  }
+}
+
+@media (width <= 720px) {
+  .subtitle {
+    margin-right: -0.4em;
+    letter-spacing: 0.4em;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .year {
+    display: none;
+  }
+
+  .tagline {
+    padding: 0 1.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+  }
+}
