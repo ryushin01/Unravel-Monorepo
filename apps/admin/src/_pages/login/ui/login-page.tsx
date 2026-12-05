@@ -2,29 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DemoAdminButton, LoginForm } from "@/features/auth";
 import { isDemo } from "@/shared/config";
-import { DataNotice } from "@/shared/ui/index.server";
 import { SkyHero } from "@/widgets/sky-hero";
 import styles from "./login.module.scss";
+import { Notice } from "./login-notice";
 
 export const loginMetadata: Metadata = { title: "로그인" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
-
-async function Notice({ searchParams }: { searchParams: Search }) {
-  const params = await searchParams;
-  const error = typeof params.error === "string" ? params.error.slice(0, 200) : null;
-  return (
-    <>
-      {error ? (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      ) : null}
-      {params.reset ? <p role="status">데모 데이터를 처음 상태로 되돌렸습니다.</p> : null}
-      <DataNotice />
-    </>
-  );
-}
 
 export function LoginPage({ searchParams }: { searchParams: Search }) {
   return (

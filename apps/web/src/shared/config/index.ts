@@ -1,4 +1,4 @@
-export { adminUrl, isDemo } from "./env";
+export { adminUrl, isDemo, isStaticDemo } from "./env";
 export {
   absoluteUrl,
   feedPath,

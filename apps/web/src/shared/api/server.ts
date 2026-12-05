@@ -18,6 +18,11 @@ export async function isDataFallback(): Promise<boolean> {
   return gatewayFromEnv().isFallback();
 }
 
+/** 요청 시점에만 읽어야 하는 데이터 앞에 둔다(사전 렌더링에서 돌지 않게). */
+export async function requestScope(): Promise<void> {
+  await connection();
+}
+
 /**
  * 로그인 쿠키. connection()으로 요청 시점에만 읽게 해, 토큰 검증(시각 비교)이 쿠키를 넣은 사전 렌더링(runtime prefetch)에서
  * 돌지 않게 한다(Next.js의 blocking-prerender-current-time 오류 방지).

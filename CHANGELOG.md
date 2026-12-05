@@ -2,6 +2,26 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.0] - 2026-12-06
+
+### 바뀜
+
+- 공개 데모를 Vercel에서 Cloudflare Pages로 옮기고, 서버 없이 도는 **정적 브라우저 데모**로 다시 짰습니다. 2026-12-06 Vercel 팀(Hobby)이 무료 사용량 초과로 2027-01-05까지 일시 중지되었고, Cloudflare Workers 무료 요금제(요청당 CPU 10ms)로는 서버 쪽 PGlite 초기화(쿼리 한 번에 CPU 약 2.6초)를 돌릴 수 없어서입니다. 새 주소: 유저 웹 https://unravel-web-ryushin01.pages.dev/ · 백오피스 https://unravel-admin-ryushin01.pages.dev/ · Storybook `/storybook/index.html`.
+- 브라우저 데모는 같은 서비스(`@unravel/core`)를 방문자 브라우저 안의 PGlite(IndexedDB)로 부릅니다. 바꾼 내용은 그 브라우저에 남고 **데모 데이터 초기화**로 시드 상태로 돌아갑니다. 둘러보기 로그인(학습자·기업 담당자·운영자), 문제 풀이·채점·제출 기록·학습 노트, 코딩 테스트 만들기·응시·다시 채점, 백오피스 문제 편집·미리보기·공개 전환·사용자·제출 기록까지 모든 화면 축이 그대로 됩니다.
+- 서버 모드(Next.js 서버 렌더링·서버 액션·쿠키·NestJS API·PostgreSQL)는 그대로 둡니다. `NEXT_PUBLIC_STATIC_DEMO=1` 빌드만 라우트를 `*.demo.tsx`(pageExtensions)로, 서버 모듈을 같은 이름의 `*.demo.ts`(turbopack.resolveExtensions)로 갈라 `output: "export"`로 내보냅니다. 화면은 서버 본문(`XxxBody`)을 그대로 쓰고 `DemoAsync`가 브라우저에서 불러 그립니다(본문에 `"use no memo"`).
+- 배포: GitHub 연결 자동 배포 대신 병합 뒤 `yarn deploy:pages`(Storybook·두 앱 정적 빌드 → `out/_headers`·`out/_redirects` 생성 → wrangler로 두 Pages 프로젝트에 올림). 보안 헤더는 서버 빌드와 같은 값에 브라우저 PGlite용 `'wasm-unsafe-eval'`만 더했고, 채점 워커·Storybook의 따로 된 헤더도 같게 둡니다.
+- 초대 코드 난수를 `node:crypto`의 `randomInt` 대신 Web Crypto(`crypto.getRandomValues`, 고른 분포)로 만들어 서버와 브라우저에서 함께 씁니다.
+- 문서: README·AGENTS.md·`DEPLOYMENT.md`(정적 데모 구조, 배포, 서버 모드·Vercel로 되돌리는 법)·`docs/demo.md`·`docs/RUNBOOK.md`·`docs/ARCHITECTURE.md`의 주소와 배포 설명을 새 방식으로 고쳤습니다.
+
+### 추가
+
+- 정적 데모 배포본 E2E(`yarn workspace @unravel/web test:e2e:static`, `playwright.static.config.ts`): 보안 헤더·정적 파일, 학습자·기업 담당자·운영자 흐름, axe, 콘솔 오류 없음. `STATIC_WEB_URL`·`STATIC_ADMIN_URL`로 로컬(`wrangler pages dev`)이나 미리보기 주소에도 돌립니다.
+- `DemoAsync`·코어 데모 모듈(시드 id가 서버와 같은지, 데모 토큰·비밀번호, 빌드 중 DB 초기화) 단위 테스트. 정적 데모 연결 코드(`*.demo.ts(x)`·`*-demo-page.tsx`)는 단위 커버리지에서 빼고 배포본 E2E가 확인합니다(기준값은 그대로).
+
+### 제거
+
+- 두 앱의 `vercel.json`(되살리는 법은 `DEPLOYMENT.md`, 마지막 Vercel 판은 `v1.7.1`).
+
 ## [1.7.1] - 2026-12-05
 
 ### 추가

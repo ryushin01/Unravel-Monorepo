@@ -1,6 +1,6 @@
 {
   "name": "unravel",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "description": "엉킨 문제를 한 단계씩 풀어내는 알고리즘 학습·코딩 테스트 서비스",
   "packageManager": "yarn@4.19.0",
@@ -14,6 +14,8 @@
     "dev:admin": "turbo run dev --filter=@unravel/admin",
     "dev:api": "turbo run dev --filter=@unravel/api",
     "build": "turbo run build",
+    "build:static": "yarn workspace @unravel/ui build && yarn workspace @unravel/web build:static && yarn workspace @unravel/admin build:static",
+    "deploy:pages": "yarn build:static && npx --yes wrangler@4.161.0 pages deploy apps/web/out --project-name unravel-web-ryushin01 --branch main && npx --yes wrangler@4.161.0 pages deploy apps/admin/out --project-name unravel-admin-ryushin01 --branch main",
     "typecheck": "turbo run typecheck",
     "lint": "biome check . && yarn lint:styles && turbo run lint:fsd",
     "lint:styles": "stylelint \"**/*.scss\"",

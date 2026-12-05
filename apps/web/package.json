@@ -1,11 +1,12 @@
 {
   "name": "@unravel/web",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "node scripts/copy-storybook.mjs && next build",
+    "build:static": "node ../../scripts/copy-pglite.mjs && node scripts/copy-storybook.mjs && NEXT_PUBLIC_WEB_URL=https://unravel-web-ryushin01.pages.dev NEXT_PUBLIC_ADMIN_URL=https://unravel-admin-ryushin01.pages.dev NEXT_PUBLIC_DEMO=1 NEXT_PUBLIC_STATIC_DEMO=1 next build && node ../../scripts/pages-files.mjs web",
     "analyze": "ANALYZE=true next build --webpack",
     "start": "next start -p 3000",
     "typecheck": "next typegen && tsc7 --noEmit",
@@ -13,6 +14,7 @@
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:e2e": "playwright test",
     "test:e2e:offline": "playwright test --project=offline",
+    "test:e2e:static": "playwright test -c playwright.static.config.ts",
     "releases": "node scripts/generate-releases.mjs"
   },
   "dependencies": {

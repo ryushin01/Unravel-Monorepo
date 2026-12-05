@@ -10,7 +10,9 @@ import styles from "./users.module.scss";
 
 export const usersMetadata: Metadata = { title: "사용자" };
 
-async function Body() {
+export async function UsersBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   await requireAdmin();
   const users = await api().adminListUsers(await sessionToken());
   return (
@@ -66,7 +68,7 @@ export function UsersPage() {
         lead="학습자·기업 담당자·운영자 계정입니다."
       />
       <Suspense fallback={<Loading />}>
-        <Body />
+        <UsersBody />
       </Suspense>
     </Container>
   );

@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { ADMIN } from "./helpers";
 
 for (const [name, base, site] of [
-  ["유저 웹", "", "https://unravel-web-ryushin01.vercel.app"],
-  ["백오피스", ADMIN, "https://unravel-admin-ryushin01.vercel.app"],
+  ["유저 웹", "", "https://unravel-web-ryushin01.pages.dev"],
+  ["백오피스", ADMIN, "https://unravel-admin-ryushin01.pages.dev"],
 ] as const) {
   test(`${name}: 파비콘·앱 아이콘·OG 이미지가 저장소에서 내려오고 메타데이터가 운영 주소를 가리킨다`, async ({
     page,

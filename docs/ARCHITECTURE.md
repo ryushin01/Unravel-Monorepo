@@ -15,6 +15,7 @@
 
 - `apps/web`·`apps/admin`: Next.js 16(App Router, Turbopack, Cache Components, Server Actions, React Compiler). 둘 다 Feature-Sliced Design입니다.
 - `apps/api`: NestJS 12 REST API. 공개 데모에는 올리지 않고 로컬·별도 서버용입니다.
+- 공개 데모(1.8.0부터, Cloudflare Pages)는 같은 두 앱을 `NEXT_PUBLIC_STATIC_DEMO=1`로 정적 내보내기한 **브라우저 데모**입니다. 화면 → `api()` → `createLocalGateway` → `@unravel/core` 서비스 흐름은 같고, 서버 대신 방문자 브라우저의 PGlite(IndexedDB)가 데이터를 둡니다. 서버 쪽 모듈은 `x.demo.ts`(resolveExtensions)로, 라우트는 `*.demo.tsx`(pageExtensions)로 갈라지며 서버 모드 코드는 바뀌지 않습니다([DEPLOYMENT.md](../DEPLOYMENT.md)).
 - `packages/core`: Drizzle 스키마·마이그레이션, 서비스(권한·검증은 여기서만), 인증, 시드, 게이트웨이. `packages/domain`: zod 스키마·타입. `packages/markdown`: 서버 전용 마크다운 파이프라인. `packages/judge`: 채점 워커. `packages/ui`: 토큰·컴포넌트·Storybook. `packages/config`: tsconfig·보안 헤더.
 
 ## 설계 원칙

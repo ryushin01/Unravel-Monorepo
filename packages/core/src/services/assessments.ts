@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import {
   type AssessmentDetail,
   type AssessmentSummary,
@@ -30,8 +29,19 @@ type AssessmentRow = typeof assessments.$inferSelect;
 
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+/** 0 이상 max 미만의 고른 난수. Web Crypto라 서버(Node)와 정적 데모(브라우저)에서 함께 쓴다. */
+function randomIndex(max: number): number {
+  const limit = Math.floor(0x1_0000_0000 / max) * max;
+  const buffer = new Uint32Array(1);
+  for (;;) {
+    crypto.getRandomValues(buffer);
+    const value = buffer[0] ?? 0;
+    if (value < limit) return value % max;
+  }
+}
+
 function newInviteCode(): string {
-  return Array.from({ length: 6 }, () => INVITE_ALPHABET[randomInt(INVITE_ALPHABET.length)]).join(
+  return Array.from({ length: 6 }, () => INVITE_ALPHABET[randomIndex(INVITE_ALPHABET.length)]).join(
     "",
   );
 }

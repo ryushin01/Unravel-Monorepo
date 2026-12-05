@@ -1,6 +1,6 @@
 {
   "name": "@unravel/core",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",
+    "@noble/hashes": "^1.8.0",
     "@unravel/domain": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",

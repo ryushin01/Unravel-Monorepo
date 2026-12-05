@@ -1,11 +1,12 @@
 {
   "name": "@unravel/admin",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
+    "build:static": "node ../../scripts/copy-pglite.mjs && NEXT_PUBLIC_WEB_URL=https://unravel-web-ryushin01.pages.dev NEXT_PUBLIC_ADMIN_URL=https://unravel-admin-ryushin01.pages.dev NEXT_PUBLIC_DEMO=1 NEXT_PUBLIC_STATIC_DEMO=1 next build && node ../../scripts/pages-files.mjs admin",
     "analyze": "ANALYZE=true next build --webpack",
     "start": "next start -p 3001",
     "typecheck": "next typegen && tsc7 --noEmit",

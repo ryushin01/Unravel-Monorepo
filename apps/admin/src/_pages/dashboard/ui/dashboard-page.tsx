@@ -11,7 +11,9 @@ import styles from "./dashboard.module.scss";
 
 export const dashboardMetadata: Metadata = { title: "대시보드" };
 
-async function Body() {
+export async function DashboardBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   const user = await requireAdmin();
   const token = await sessionToken();
   const [stats, recent] = await Promise.all([
@@ -131,7 +133,7 @@ async function Body() {
 export function DashboardPage() {
   return (
     <Suspense fallback={<Loading />}>
-      <Body />
+      <DashboardBody />
     </Suspense>
   );
 }

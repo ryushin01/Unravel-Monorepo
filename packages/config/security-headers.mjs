@@ -5,11 +5,13 @@
 // 채점 워커(/judge/worker.js)는 사용자 코드를 실행하려고 'unsafe-eval'이 필요하므로 이 헤더에서 빼고,
 // 워커 응답에 네트워크를 모두 막는 따로 된 CSP를 붙인다(judgeWorkerHeaders).
 
-export function securityHeaders({ sameOriginFrames = false } = {}) {
+// wasm: 정적 데모(Cloudflare Pages)만 켠다. 브라우저 안의 PGlite가 WASM을 컴파일하려면 'wasm-unsafe-eval'이 필요하다
+// ('unsafe-eval'과 달리 JS 문자열 실행은 그대로 막힌다).
+export function securityHeaders({ sameOriginFrames = false, wasm = false } = {}) {
   const dev = process.env.NODE_ENV === "development";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${wasm ? " 'wasm-unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",

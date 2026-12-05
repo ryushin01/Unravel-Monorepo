@@ -1,6 +1,5 @@
 /** 운영 주소. OG 이미지·피드·사이트맵 같은 절대 주소의 기준이다(배포 환경 변수가 없으면 공개 데모 주소). */
-export const siteUrl =
-  process.env.NEXT_PUBLIC_WEB_URL ?? "https://unravel-web-ryushin01.vercel.app";
+export const siteUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "https://unravel-web-ryushin01.pages.dev";
 
 export const siteName = "Unravel";
 export const siteTitle = "Unravel — 엉킨 문제를 한 단계씩";

@@ -13,27 +13,29 @@
 ## 먼저 확인할 것
 
 ```bash
-curl -sI https://unravel-web-ryushin01.vercel.app/ | head -1      # 200인지
-curl -sI https://unravel-admin-ryushin01.vercel.app/ | head -1
-curl -sI https://unravel-web-ryushin01.vercel.app/storybook/index.html | head -1
-gh run list --limit 5                                              # 최근 CI
+curl -sI https://unravel-web-ryushin01.pages.dev/ | head -1      # 200인지
+curl -sI https://unravel-admin-ryushin01.pages.dev/ | head -1
+curl -sI https://unravel-web-ryushin01.pages.dev/storybook/index.html | head -1
+gh run list --limit 5                                             # 최근 CI
+npx --yes wrangler@4.161.0 pages deployment list --project-name unravel-web-ryushin01
+yarn workspace @unravel/web test:e2e:static                       # 배포본 흐름(둘러보기·채점·편집)
 ```
-
-Vercel 대시보드(팀 `ryushin0s-projects`)에서 `unravel-web`·`unravel-admin`의 마지막 배포가 READY인지 봅니다.
 
 ## 롤백
 
-1. 문제가 생긴 앱의 직전 READY 배포를 Vercel에서 운영으로 되돌립니다(Promote / Instant Rollback).
-2. 원인이 된 PR을 되돌리는 revert PR을 만들어 CI 통과 뒤 병합합니다. 직접 `main`에 푸시하지 않습니다.
-3. 되돌린 배포가 READY인지, 주소가 200인지 다시 확인합니다.
+1. 문제가 생긴 앱의 직전 배포를 Cloudflare 대시보드(Workers & Pages → 프로젝트 → Deployments)에서 운영으로 되돌립니다(Rollback). 또는 직전 태그를 받아 `yarn deploy:pages`로 다시 올립니다.
+2. 원인이 된 PR을 되돌리는 revert PR을 만들어 CI 통과 뒤 병합하고 `yarn deploy:pages`로 올립니다. 직접 `main`에 푸시하지 않습니다.
+3. 주소가 200인지, `test:e2e:static`이 통과하는지 다시 확인합니다. 서버 모드(Vercel)로 되돌리는 법은 `DEPLOYMENT.md`.
 
 ## 자주 만나는 상황
 
 | 증상                                      | 원인과 조치                                                                                                                                                       |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 병합했는데 배포가 안 올라옴               | Vercel Hobby 하루 100회 한도, 또는 바뀌지 않은 앱이라 건너뜀. 한도면 다음 날 배포                                                                                 |
-| 바꾼 내용이 사라짐, 로그인이 풀림         | 데모는 서버리스 인스턴스마다 메모리 DB가 따로이고 다시 시작하면 시드로 돌아가는 정상 동작. 시드 행 id는 고정이라 다른 인스턴스에서도 같은 행을 가리킴             |
-| 둘러보기 버튼이 안 보임                   | `NEXT_PUBLIC_DEMO`가 `1`이 아님(빌드 때 박힘). 값을 고치고 다시 배포                                                                                              |
+| 병합했는데 배포가 안 올라옴               | 자동 배포가 없음(저장소에 Cloudflare 시크릿 없음). `main`을 받아 `yarn deploy:pages`로 올림                                                                       |
+| 바꾼 내용이 사라짐, 로그인이 풀림         | 정적 데모의 데이터·로그인은 방문자 브라우저(IndexedDB·localStorage)에만 있음. 다른 브라우저이거나 저장소를 지우면 시드로 돌아가는 정상 동작                       |
+| 첫 화면이 "불러오는 중"에서 멈춤          | `/pglite/*`(WASM·데이터) 응답과 CSP의 `'wasm-unsafe-eval'`(`out/_headers`)을 확인. 브라우저 콘솔의 PGlite 오류를 봄                                               |
+| `/company/<id>` 같은 주소가 다른 화면     | `out/_redirects`의 순서(고정 화면 먼저, 자리표시 `_` 나중)를 확인(`scripts/pages-files.mjs`)                                                                      |
+| 둘러보기 버튼이 안 보임                   | `NEXT_PUBLIC_DEMO`가 `1`이 아님(빌드 때 박힘). `build:static` 스크립트로 다시 빌드해 배포                                                                         |
 | 데모가 아닌 운영에서 서버가 시작하지 않음 | `JWT_SECRET`이 없거나 32자 미만                                                                                                                                   |
 | 화면에 "오프라인 데이터로 표시 중"        | `API_URL`이 3초 안에 답하지 않거나 `DATABASE_URL`에 닿지 않아 메모리 시드로 대신하는 중(정상 동작). API·DB 상태 확인                                              |
 | 채점이 멈추거나 시간 초과가 잦음          | 워커는 사례마다 제한 시간 뒤 종료됨. 문제의 `timeLimitMs`·입력 크기를 점검. `/judge/worker.js` 응답 헤더의 CSP가 겹치지 않았는지 확인(`PAGE_HEADER_SOURCE` 예외)  |

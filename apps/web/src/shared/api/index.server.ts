@@ -4,6 +4,7 @@ export {
   clearSession,
   getSession,
   isDataFallback,
+  requestScope,
   runAction,
   SESSION_COOKIE,
   sessionToken,

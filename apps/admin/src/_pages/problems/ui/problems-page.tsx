@@ -11,7 +11,9 @@ import styles from "./problems.module.scss";
 
 export const problemsMetadata: Metadata = { title: "문제 관리" };
 
-async function Body() {
+export async function ProblemsBody() {
+  // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
+  "use no memo";
   await requireAdmin();
   const problems = await api().adminListProblems(await sessionToken());
   return (
@@ -63,7 +65,7 @@ export function ProblemsPage() {
         }
       />
       <Suspense fallback={<Loading />}>
-        <Body />
+        <ProblemsBody />
       </Suspense>
     </Container>
   );

@@ -37,3 +37,5 @@ playwright/.cache/
 .data/
 *.log
 .lighthouseci/
+apps/*/public/pglite/
+.wrangler/
