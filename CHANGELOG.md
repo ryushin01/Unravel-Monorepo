@@ -2,6 +2,13 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.1] - 2026-12-06
+
+### 고침
+
+- 루트 `yarn build-storybook`이 `@unravel/ui`에 없는 스크립트(`build-storybook`)를 불러 실패하던 것을 실제 스크립트(`build`)로 고침
+- 루트 스크립트가 `yarn workspace @unravel/ui <이름>`으로 부르는 스크립트가 ui 패키지에 실제로 있는지 검사하는 시험(`packages/ui/src/package-scripts.test.ts`) 추가. 이전에는 이를 보는 검사가 없어 잡지 못함
+
 ## [1.8.0] - 2026-12-06
 
 ### 바뀜
