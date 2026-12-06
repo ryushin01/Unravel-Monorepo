@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.5] - 2026-12-07
+
+### 변경
+
+- 데모 학습자 이름을 "다인"에서 "에린"으로 바꿈(시드 데이터와 데모 문서). 로그인 이메일(`dain@unravel.dev`)은 시드 ID가 이메일에서 만들어지므로 그대로 둠
+
 ## [1.8.4] - 2026-12-06
 
 ### 변경
