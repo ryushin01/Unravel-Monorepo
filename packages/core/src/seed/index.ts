@@ -21,7 +21,7 @@ export const SEED_PASSWORD = "unravel1234";
 
 export const seedAccounts = {
   learner: { email: "learner@unravel.dev", name: "한결" },
-  learner2: { email: "dain@unravel.dev", name: "다인" },
+  learner2: { email: "dain@unravel.dev", name: "에린" },
   learner3: { email: "minho@unravel.dev", name: "민호" },
   company: { email: "hiring@byeolbit.example", name: "별빛랩 채용팀" },
   admin: { email: "ops@unravel.dev", name: "운영팀 서윤" },

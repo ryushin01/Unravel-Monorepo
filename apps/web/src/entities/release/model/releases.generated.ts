@@ -3,6 +3,11 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.8.5",
+    date: "2026-12-07",
+    summary: '변경: 데모 학습자 이름을 "다인"에서 "에린"으로 바꿈(시드 데이터와 데모 문서).',
+  },
+  {
     version: "1.8.4",
     date: "2026-12-06",
     summary:
