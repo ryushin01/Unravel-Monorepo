@@ -105,7 +105,7 @@ for (const env of ENVS) {
       await page.goto(`${env.web}/intro`);
       await expect(page.getByRole("heading", { level: 1, name: /Unravel/i })).toBeVisible();
       await expectNoAxeViolations(page);
-      expect(await loadedFonts(page)).toEqual(expect.arrayContaining(["Druk", "Supply"]));
+      expect(await loadedFonts(page)).toEqual(expect.arrayContaining(["League Gothic"]));
 
       await page.goto(`${env.web}/problems`);
       await expectScreen(page, env, "문제");

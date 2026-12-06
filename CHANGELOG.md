@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.4] - 2026-12-06
+
+### 변경
+
+- 폰트: 유저 웹 한글은 국민대학교 성곡 세미세리프(눈누, 수정 금지라 통파일 woff2 239KB, 영문 Cinzel·Cormorant Garamond는 그대로). 인트로(`/intro`)는 영문 League Gothic(SIL OFL, 라틴 woff2 10KB)과 한글 MBC1961(눈누, woff2 125KB)로 바꾸고 쓰지 않게 된 Druk·Supply 글꼴 파일을 지움. 백오피스 한글은 레페리베이스(눈누, 수정 금지라 통파일 woff 보통·굵게 약 800KB씩, 영문 Geist는 그대로). 모두 한글 글자에만 `unicode-range`로 적용해 영문은 기존 글꼴을 씀
+
 ## [1.8.3] - 2026-12-06
 
 ### 수정

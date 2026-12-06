@@ -1,5 +1,5 @@
 // 글꼴은 저장소 안의 파일만 쓴다(오프라인에서도 같은 화면). 모두 SIL OFL 1.1, 라틴 글자만 담은 가변 글꼴.
-// 한글은 웹 글꼴을 받지 않고 운영체제 글꼴(Apple SD Gothic Neo, 맑은 고딕, 명조 계열)을 쓴다.
+// 한글: 유저 웹은 국민대학교 성곡 세미세리프(눈누, 웹 임베딩 허용·수정 금지라 통파일 woff2). 백오피스는 자기 테마의 레페리베이스.
 
 @font-face {
   font-family: Cinzel;
@@ -31,4 +31,14 @@
   font-weight: 400 600;
   font-display: swap;
   src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+// 국민대학교 성곡 세미세리프: 굵기가 하나뿐이라 400~700으로 선언해 가짜 굵게를 막는다. 한글 글자에만 쓴다.
+@font-face {
+  font-family: "KMU Sungkok SemiSerif";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/KMU80SungkokSemiSerif.woff2") format("woff2");
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
 }

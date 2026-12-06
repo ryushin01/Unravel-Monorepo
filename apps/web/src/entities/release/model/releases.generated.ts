@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.8.4",
+    date: "2026-12-06",
+    summary:
+      "변경: 폰트: 유저 웹 한글은 국민대학교 성곡 세미세리프(눈누, 수정 금지라 통파일 woff2 239KB, 영문 Cinzel·Cormorant Garamond는 그대로).",
+  },
+  {
     version: "1.8.3",
     date: "2026-12-06",
     summary:
