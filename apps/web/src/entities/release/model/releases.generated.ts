@@ -6,7 +6,7 @@ export const releases: Release[] = [
     version: "1.8.4",
     date: "2026-12-06",
     summary:
-      "변경: 폰트: 유저 웹 한글은 국민대학교 성곡 세미세리프(눈누, 수정 금지라 통파일 woff2 239KB, 영문 Cinzel·Cormorant Garamond는 그대로).",
+      "변경: 폰트: 인트로(/intro)의 영문 글꼴을 Druk·Supply에서 League Gothic(SIL OFL, 라틴 woff2 10KB)으로 바꾸고 쓰지 않게 된 Druk·Supply 파일을 지움.",
   },
   {
     version: "1.8.3",

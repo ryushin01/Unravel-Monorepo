@@ -6,7 +6,7 @@
 
 ### 변경
 
-- 폰트: 유저 웹 한글은 국민대학교 성곡 세미세리프(눈누, 수정 금지라 통파일 woff2 239KB, 영문 Cinzel·Cormorant Garamond는 그대로). 인트로(`/intro`)는 영문 League Gothic(SIL OFL, 라틴 woff2 10KB)과 한글 MBC1961(눈누, woff2 125KB)로 바꾸고 쓰지 않게 된 Druk·Supply 글꼴 파일을 지움. 백오피스 한글은 레페리베이스(눈누, 수정 금지라 통파일 woff 보통·굵게 약 800KB씩, 영문 Geist는 그대로). 모두 한글 글자에만 `unicode-range`로 적용해 영문은 기존 글꼴을 씀
+- 폰트: 인트로(`/intro`)의 영문 글꼴을 Druk·Supply에서 League Gothic(SIL OFL, 라틴 woff2 10KB)으로 바꾸고 쓰지 않게 된 Druk·Supply 파일을 지움. 눈누 한글 글꼴(성곡 세미세리프·MBC1961·레페리베이스)은 라이선스에 복제·배포 금지가 있어 적용을 보류하고 한글은 기존대로 운영체제 글꼴을 씀
 
 ## [1.8.3] - 2026-12-06
 
