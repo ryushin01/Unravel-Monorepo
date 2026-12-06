@@ -9,6 +9,15 @@
   src: url("../fonts/cinzel-latin.woff2") format("woff2");
 }
 
+// Bellefair: 굵기가 하나뿐이라 400~600으로 선언해 가짜 굵게를 막는다. 로고 글자(Cinzel)는 그대로 둔다.
+@font-face {
+  font-family: Bellefair;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/bellefair-latin.woff2") format("woff2");
+}
+
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: normal;
@@ -31,4 +40,23 @@
   font-weight: 400 600;
   font-display: swap;
   src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+// 나눔휴먼(네이버, 수정·재배포 가능하나 받은 woff2를 그대로 둠, NOTICE-NanumHuman.txt): 유저 웹 한글. 한글 글자에만 쓴다.
+@font-face {
+  font-family: "Nanum Human";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/nanum-human-regular.woff2") format("woff2");
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
+@font-face {
+  font-family: "Nanum Human";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/nanum-human-bold.woff2") format("woff2");
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
 }

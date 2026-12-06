@@ -98,7 +98,7 @@ for (const env of ENVS) {
       await expect(page.getByRole("heading", { level: 1, name: /Unravel/ })).toBeVisible();
       await expectNoAxeViolations(page);
       expect(await loadedFonts(page)).toEqual(
-        expect.arrayContaining(["Cinzel", "Cormorant Garamond", "JetBrains Mono"]),
+        expect.arrayContaining(["Bellefair", "Cormorant Garamond", "JetBrains Mono"]),
       );
 
       // 인트로: 글꼴·지구 지도·고리 이미지가 저장소 안에서 내려와 외부 요청이 없다

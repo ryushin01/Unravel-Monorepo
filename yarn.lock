@@ -1230,6 +1230,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/nanum-pen-script@npm:5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/nanum-pen-script@npm:5.3.0"
+  checksum: 10c0/bae364fe49e708798c58be155208baa69d269c5717e78a6d78fd974a5687160de5779647ff940acfa96c4a9abd0e7f37c34bd1e3571b5f6e602161194b32e9a0
+  languageName: node
+  linkType: hard
+
 "@formatjs/ecma402-abstract@npm:2.3.6":
   version: 2.3.6
   resolution: "@formatjs/ecma402-abstract@npm:2.3.6"
@@ -4883,6 +4890,7 @@ __metadata:
     "@axe-core/playwright": "npm:^4.14.0"
     "@electric-sql/pglite": "npm:^0.5.17"
     "@feature-sliced/steiger-plugin": "npm:^0.8.2"
+    "@fontsource/nanum-pen-script": "npm:5.3.0"
     "@next/bundle-analyzer": "npm:16.4.6"
     "@playwright/test": "npm:^1.65.1"
     "@swc/core": "npm:^1.16.22"
