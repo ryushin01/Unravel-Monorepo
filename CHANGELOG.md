@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.3] - 2026-12-06
+
+### 수정
+
+- 보안: node-gyp가 끌어오는 tar 7.5.24의 경고 20건(high 19·medium 1)을 tar 8.0.2로 고침(`resolutions`). 고친 판은 8에만 있음. node-gyp는 `@parcel/watcher`가 `npm_config_build_from_source=true`일 때만 부르고 fsevents·`@parcel/watcher`는 미리 빌드된 파일을 써서, 설치·빌드에서 node-gyp(와 tar)가 실행되지 않음(GAON·kao와 같은 판단). tar 8은 Node 22 이상이 필요하고 이 저장소는 Node 24
+
 ## [1.8.2] - 2026-12-06
 
 ### 변경
