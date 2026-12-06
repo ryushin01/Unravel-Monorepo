@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@fontsource/nanum-pen-script/korean-400.css";
 import Link from "next/link";
 import styles from "./intro.module.scss";
 import { IntroScene } from "./intro-scene";

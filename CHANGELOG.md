@@ -6,7 +6,7 @@
 
 ### 변경
 
-- 폰트: 유저 웹 영문 제목 글꼴을 Cinzel에서 Bellefair(SIL OFL, 라틴 woff2 16KB, `--u-font-display`)로 바꿈. 로고 글자는 그대로 Cinzel(`--u-font-logo` 토큰 추가). 백오피스 한글은 구름 산스(구름, SIL OFL 1.1, 예약 글꼴 이름이라 원본 woff2 400·700을 고치지 않고 약 270KB씩, 한글 글자에만 `unicode-range`), 영문 Geist는 그대로
+- 폰트: 유저 웹 영문 제목 글꼴을 Cinzel에서 Bellefair(SIL OFL, 라틴 woff2 16KB, `--u-font-display`)로 바꿈. 로고 글자는 그대로 Cinzel(`--u-font-logo` 토큰 추가). 유저 웹 한글은 나눔휴먼(네이버, 눈누, 받은 woff2 400·700을 고치지 않고 약 340KB씩), 인트로 한글은 Nanum Pen Script(`@fontsource/nanum-pen-script` 한글 조각, SIL OFL, 인트로 영문 League Gothic은 그대로), 백오피스 한글은 카카오 큰글씨(카카오, SIL OFL 1.1, 눈누, 받은 woff2 400·700을 고치지 않고 약 820KB씩), 영문 Geist는 그대로. 모두 한글 글자에만 `unicode-range`
 
 ## [1.8.5] - 2026-12-07
 
