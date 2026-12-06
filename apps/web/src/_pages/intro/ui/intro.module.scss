@@ -1,28 +1,12 @@
 // 인트로 화면: CSS Design Awards 'Moment Zero'(Locomotive)의 첫 화면을 따라 만들었다(docs/design.md).
-// 글꼴(Druk·Supply)과 지도·고리 이미지는 사용 허락을 받아 저장소(`public/intro`)에 넣었다.
+// 지도·고리 이미지는 사용 허락을 받아 저장소(`public/intro`)에 넣었다. 글꼴은 League Gothic(SIL OFL, 라틴 글자만).
 
 @font-face {
-  font-family: Druk;
+  font-family: "League Gothic";
   font-style: normal;
-  font-weight: 500;
+  font-weight: 300 500;
   font-display: swap;
-  src: url("/intro/hinted-Druk-Medium.woff") format("woff");
-}
-
-@font-face {
-  font-family: Supply;
-  font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("/intro/hinted-Supply-Light.woff") format("woff");
-}
-
-@font-face {
-  font-family: Supply;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/intro/hinted-Supply-Regular.woff2") format("woff2");
+  src: url("/intro/league-gothic-latin-400.woff2") format("woff2");
 }
 
 $ease: cubic-bezier(0.645, 0.045, 0.355, 1);
@@ -50,7 +34,7 @@ $white: #fff;
     radial-gradient(50% 55% at 12% 48%, rgb(0 36 120 / 55%), transparent 100%),
     radial-gradient(55% 45% at 55% 2%, rgb(0 30 100 / 40%), transparent 100%),
     radial-gradient(45% 45% at 92% 50%, rgb(0 26 90 / 40%), transparent 100%), #000818;
-  font-family: Supply, sans-serif;
+  font-family: "League Gothic", sans-serif;
 }
 
 .scene {
@@ -142,7 +126,7 @@ $white: #fff;
 .title,
 .subtitle {
   display: block;
-  font-family: Druk, sans-serif;
+  font-family: "League Gothic", sans-serif;
   font-weight: 500;
   text-transform: uppercase;
   animation: settle 0.8s $ease both;
@@ -190,7 +174,7 @@ $white: #fff;
   position: absolute;
   top: 50%;
   margin-top: -1.2rem;
-  font-family: Supply, sans-serif;
+  font-family: "League Gothic", sans-serif;
   font-size: 0.875rem;
   font-weight: 300;
   letter-spacing: 0.1em;

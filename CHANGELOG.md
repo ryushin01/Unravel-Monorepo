@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.4] - 2026-12-06
+
+### 변경
+
+- 폰트: 인트로(`/intro`)의 영문 글꼴을 Druk·Supply에서 League Gothic(SIL OFL, 라틴 woff2 10KB)으로 바꾸고 쓰지 않게 된 Druk·Supply 파일을 지움. 눈누 한글 글꼴(성곡 세미세리프·MBC1961·레페리베이스)은 라이선스에 복제·배포 금지가 있어 적용을 보류하고 한글은 기존대로 운영체제 글꼴을 씀
+
 ## [1.8.3] - 2026-12-06
 
 ### 수정

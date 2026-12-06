@@ -1,7 +1,7 @@
 # 디자인 레퍼런스
 
 - 레퍼런스: CSS Design Awards 2026-05-02 Website of the Day 'Event Horizon'(Cleanly, 프랑스) — 블랙홀로 들어가는 9장짜리 스크롤 여정. 사용 허락을 받아 레이아웃·연출·인터랙션·붉은 색감·타이포 구성을 최대한 같게 따라 만들었습니다.
-- 인트로(`/intro`): CSS Design Awards 'Moment Zero'(Locomotive, 2018-09 Website of the Month)의 첫 화면. 사용 허락을 받아 원본 글꼴(Druk·Supply)과 지구 지도·고리 이미지를 `apps/web/public/intro`에 넣어 썼습니다. 원 사이트가 내려가 있어 Wayback Machine 보관본에서 받았고, 지구·별·지진 점은 이미지 지도로 캔버스 2D에서 새로 그립니다(WebGL·three.js 미사용).
+- 인트로(`/intro`): CSS Design Awards 'Moment Zero'(Locomotive, 2018-09 Website of the Month)의 첫 화면. 사용 허락을 받아 지구 지도·고리 이미지를 `apps/web/public/intro`에 넣어 썼습니다. 원 사이트가 내려가 있어 Wayback Machine 보관본에서 받았고, 지구·별·지진 점은 이미지 지도로 캔버스 2D에서 새로 그립니다(WebGL·three.js 미사용).
 - 원본 사이트(fade.run)는 2026-11-22 확인 때 배포가 중지되어(402) 직접 볼 수 없습니다. 그래서 ① 웹 보관본(2026-05-12, HTML 구조와 인라인 색: 바탕 `#050505`, 호박색 `#FFB347`, 보라 `#592187`, 글꼴 Cinzel·Outfit) ② Awwwards 대표 화면(팔레트 `#130805`·`#f8c869`) ③ CSS Design Awards 캡처를 보고 구현했습니다. 원본의 CSS·JS·이미지·영상·글꼴 파일·문구·로고는 가져오지 않았습니다.
 - 1.1.0: 장면을 다시 그렸습니다. 수평선 아래는 붉은 갈색 구리빛 면(결 무늬), 광자 고리는 가늘고 어둡게, 제목은 작고 자간 넓은 연한 분홍 세리프로 바꾸고 장을 9개로 늘렸습니다.
 
