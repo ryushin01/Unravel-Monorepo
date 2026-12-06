@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.8.3",
+    date: "2026-12-06",
+    summary:
+      "수정: 보안: node-gyp가 끌어오는 tar 7.5.24의 경고 20건(high 19·medium 1)을 tar 8.0.2로 고침(resolutions).",
+  },
+  {
     version: "1.8.2",
     date: "2026-12-06",
     summary:
