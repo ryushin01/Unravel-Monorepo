@@ -46,7 +46,7 @@
 
 ## 배포
 
-저장소에 Cloudflare 시크릿이 없어 GitHub Actions로 배포하지 않습니다. squash 병합 뒤 이 Mac에서 `main`을 받아 올립니다(wrangler는 `wrangler login` OAuth).
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`를 돌립니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜁니다. 손으로 올릴 때는 Actions에서 Deploy를 실행하거나, 이 Mac에서 `main`을 받아 올립니다(wrangler는 `wrangler login` OAuth).
 
 ```bash
 git switch main && git pull --ff-only

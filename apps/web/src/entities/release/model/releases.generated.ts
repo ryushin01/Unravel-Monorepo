@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.8.2",
+    date: "2026-12-06",
+    summary:
+      "변경: 배포 자동화: main에 병합되면 .github/workflows/deploy.yml이 yarn deploy:pages로 두 Pages 프로젝트에 올림. 배포 문서(AGENTS·DEPLOYMENT·RUNBOOK)를 자동 배포 기준으로 고침",
+  },
+  {
     version: "1.8.1",
     date: "2026-12-06",
     summary:

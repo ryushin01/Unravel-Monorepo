@@ -67,7 +67,7 @@
 
 ## 7. 배포·릴리스
 
-- Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)·`unravel-admin-ryushin01`(`apps/admin/out`), 운영 브랜치 `main`. GitHub 연결·배포 워크플로는 없고(저장소에 Cloudflare 시크릿 없음), 병합 뒤 이 Mac에서 `main`을 받아 `yarn deploy:pages`(wrangler OAuth)로 올립니다(1.8.0부터, Vercel 팀 일시 중지로 이전).
+- Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)·`unravel-admin-ryushin01`(`apps/admin/out`), 운영 브랜치 `main`. `main`에 병합되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`로 올립니다(1.8.2부터, 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth). 1.8.0에 Vercel 팀 일시 중지로 옮겼습니다.
 - 두 앱 모두 정적 브라우저 데모입니다(`NEXT_PUBLIC_DEMO=1`·`NEXT_PUBLIC_STATIC_DEMO=1`, 데이터는 방문자 브라우저의 PGlite). 보안 헤더는 `out/_headers`, 동적 주소(id·slug)는 `out/_redirects`가 자리표시 쪽(`_`)으로 보냅니다(`scripts/pages-files.mjs`). 서버 모드로 되돌리는 법은 `DEPLOYMENT.md`.
 - 배포 뒤 운영·백오피스·Storybook 주소가 200인지, `yarn workspace @unravel/web test:e2e:static`이 통과하는지 확인합니다.
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절. 이어서 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `Unravel-Monorepo v1.0.0 고도화 계획.md`에 기록.
