@@ -9,6 +9,15 @@
   src: url("../fonts/cinzel-latin.woff2") format("woff2");
 }
 
+// Bellefair: 굵기가 하나뿐이라 400~600으로 선언해 가짜 굵게를 막는다. 로고 글자(Cinzel)는 그대로 둔다.
+@font-face {
+  font-family: Bellefair;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("../fonts/bellefair-latin.woff2") format("woff2");
+}
+
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: normal;

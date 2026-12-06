@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.8.6] - 2026-12-07
+
+### 변경
+
+- 폰트: 유저 웹 영문 제목 글꼴을 Cinzel에서 Bellefair(SIL OFL, 라틴 woff2 16KB, `--u-font-display`)로 바꿈. 로고 글자는 그대로 Cinzel(`--u-font-logo` 토큰 추가). 백오피스 한글은 구름 산스(구름, SIL OFL 1.1, 예약 글꼴 이름이라 원본 woff2 400·700을 고치지 않고 약 270KB씩, 한글 글자에만 `unicode-range`), 영문 Geist는 그대로
+
 ## [1.8.5] - 2026-12-07
 
 ### 변경

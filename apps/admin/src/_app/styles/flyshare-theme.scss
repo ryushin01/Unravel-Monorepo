@@ -5,6 +5,25 @@
 // 색 대비(흰 바탕 / #f2f2f2 카드): 글자 #000 21:1, 보조 #6e6e6e 5.1:1 / 4.6:1,
 // 붉은 글자 #d70015 5.4:1 / 4.8:1(레퍼런스 #e11c16은 카드 위 4.3:1이라 같은 계열에서 한 단계 진하게 보정).
 
+// 한글은 구름 산스(구름, SIL OFL 1.1, 예약 글꼴 이름이라 받은 woff2를 고치지 않고 그대로). 한글 글자에만 쓴다.
+@font-face {
+  font-family: "Goorm Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/goorm-sans-regular.woff2") format("woff2");
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
+@font-face {
+  font-family: "Goorm Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/goorm-sans-bold.woff2") format("woff2");
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
+}
+
 @font-face {
   font-family: Geist;
   font-style: normal;
@@ -49,9 +68,10 @@
   --u-danger: #c4170f;
   --u-radius: 12px;
   --u-radius-lg: 24px;
-  --u-font-display: geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-  --u-font-serif: geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-  --u-font-sans: geist, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-logo: geist, "Goorm Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-display: geist, "Goorm Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-serif: geist, "Goorm Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --u-font-sans: geist, "Goorm Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --u-font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", menlo, monospace;
   --u-button-bg: #fff;
   --u-button-bg-hover: #f2f2f2;

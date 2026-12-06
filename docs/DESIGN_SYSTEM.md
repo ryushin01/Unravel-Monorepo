@@ -7,7 +7,7 @@
 - `packages/ui/src/styles/_tokens.scss`가 SCSS 변수로 토큰 이름을 정하고 값은 CSS 사용자 속성(`--u-*`)입니다. 컴포넌트는 이 토큰만 씁니다(색을 직접 쓰지 않음).
 - 기본값(유저 웹, Event Horizon을 따른 붉은 원반·검은 우주)은 `_theme-defaults.scss`, 백오피스는 `apps/admin/src/_app/styles/flyshare-theme.scss`가 같은 이름을 덮어씁니다.
 - 글자 색은 배경 `ink` 위에서 대비 4.5:1 이상이며 대비값이 토큰 주석에 적혀 있습니다(예: `cream` 18.5:1, `muted` 10.2:1, `dim` 6.1:1, `ember` 7.1:1).
-- 글꼴은 저장소 안 파일입니다(`packages/ui/src/fonts`, 백오피스는 Geist·Geist Mono). 인트로 영문은 League Gothic.
+- 글꼴은 저장소 안 파일입니다(`packages/ui/src/fonts`, 백오피스는 Geist·Geist Mono와 한글 구름 산스). 유저 웹 제목은 Bellefair(로고 글자만 `--u-font-logo`의 Cinzel), 인트로 영문은 League Gothic.
 
 ## 공용 컴포넌트(`packages/ui/src/components`)
 
