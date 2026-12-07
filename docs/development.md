@@ -100,7 +100,7 @@ packages/
 
 - `yarn check` = `yarn check:static`(린트·타입·단위 테스트와 커버리지 기준·커버리지 표) + `yarn check:e2e`(빌드 → `yarn size` → `yarn test:e2e` → `yarn perf:lighthouse`). CI의 두 작업이 같은 스크립트를 부릅니다.
 - 커버리지: Jest 내장(V8). 공통 설정은 `@unravel/config/jest-coverage`. judge·markdown·domain과 core 게이트웨이 네 파일은 80% 미만이면 실패하고, 나머지 패키지는 1.6.2 측정값이 기준선입니다(값은 각 `jest.config.mjs` 주석). 기준선은 올리기만 하고 내리지 않습니다. `yarn coverage:summary`가 표를 만들고 CI는 `$GITHUB_STEP_SUMMARY`에 붙입니다.
-- 번들 크기: `.size-limit.json`(brotli, 1.6.2 측정값). Lighthouse CI: `lighthouse/`(데스크톱 설정, 카테고리 점수 최솟값은 1.6.2 CI 측정값), 결과는 `.lighthouseci/`에 파일로만 남습니다.
+- 번들 크기: `.size-limit.json`(brotli, 1.6.2 측정값). 예외로 2026-12-08 Next.js 16.5.0으로 올릴 때 런타임이 커져 유저 웹 JS를 344→345kB, 백오피스 JS를 199→200kB로 올렸습니다(사용자 결정). Lighthouse CI: `lighthouse/`(데스크톱 설정, 카테고리 점수 최솟값은 1.6.2 CI 측정값), 결과는 `.lighthouseci/`에 파일로만 남습니다.
 - API 부하: `yarn build` 뒤 `yarn perf:api`가 메모리 PGlite API를 3430 포트에 띄워 autocannon으로 잽니다(로컬 전용, 운영 DB·주소에 쓰지 않음).
 - 시각 회귀: `e2e/visual.spec.ts`(유저 웹·백오피스 주요 화면 데스크톱·모바일, Storybook 모든 스토리). 글꼴 렌더링이 운영체제마다 달라 Linux(CI)에서만 돌고 macOS에서는 건너뜁니다. CI는 `VISUAL_UPDATE=missing`으로 돌아 기준 이미지(`e2e/__screenshots__/`)가 있는 화면은 비교하고 없는 화면만 새로 만들어 `visual-baseline` 아티팩트로 올립니다. 화면을 일부러 바꿨다면 그 화면의 기준 이미지만 지운 채 푸시해, 아티팩트의 새 이미지를 받아 커밋합니다.
 - 접근성: 모든 화면·상태를 axe로 봅니다(`web`·`admin`·`offline`·`a11y`(공개 문제 100개 × 설명·모든 단계·모범 답안 해설)·`storybook`). Storybook a11y 애드온은 `a11y.test: "error"`라 위반이 있으면 실패합니다.

@@ -29,7 +29,7 @@
     "drizzle-orm": "^0.45.4",
     "js-cookie": "^3.0.8",
     "jsonwebtoken": "^9.0.3",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "openapi-fetch": "0.17.0",
     "postgres": "^4.2.0",
     "react": "^19.3.1",
@@ -40,7 +40,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@feature-sliced/steiger-plugin": "^0.8.2",
-    "@next/bundle-analyzer": "16.4.6",
+    "@next/bundle-analyzer": "16.5.0",
     "@playwright/test": "^1.65.2",
     "@swc/core": "^1.16.22",
     "@swc/jest": "^0.2.39",
