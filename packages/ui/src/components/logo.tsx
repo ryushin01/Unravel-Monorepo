@@ -56,11 +56,11 @@ export function Logo({
   return (
     <span className={cx(styles.logo, tone === "dark" && styles.dark)}>
       <LogoMark size={size} tone={tone} />
-      {/* 눈에 보이는 글자는 숨기고, 아래의 srOnly 글자를 대신 읽게 합니다(자간을 넓힌 대문자는 한 글자씩 읽힐 수 있습니다). */}
+      {/* 눈에 보이는 글자는 숨기고, 아래의 visuallyHidden 글자를 대신 읽게 합니다(자간을 넓힌 대문자는 한 글자씩 읽힐 수 있습니다). */}
       <span className={styles.word} aria-hidden="true">
         UNRAVEL
       </span>
-      <span className={styles.srOnly}>Unravel{suffix ? ` ${suffix}` : ""}</span>
+      <span className="visuallyHidden">Unravel{suffix ? ` ${suffix}` : ""}</span>
       {suffix ? (
         <span className={styles.suffix} aria-hidden="true">
           {suffix}

@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.9.2-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.10.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -35,7 +35,7 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 - 채점은 브라우저 안의 격리된 Web Worker에서만: 사례마다 2초 제한, 무한 반복은 워커를 끝내고 다음 사례는 새 워커, 워커에서는 네트워크·저장소 불가
 - 단계별 해설을 한 단계씩 펼치기(펼친 단계는 이 브라우저가 기억), 문제별 학습 노트(Tiptap), 내 제출 기록(TanStack Query), 내 학습 요약
 - **모범 답안 해설**: 접근 방법·핵심 아이디어·시간/공간 복잡도·흔한 실수와 언어별 모범 답안. 스포일러 경고를 먼저 보여 주고, 정답을 맞혔거나 '해설 보기'를 한 번 더 확인한 뒤에만 펼칩니다(코딩 테스트 응시 중에는 내려 주지 않음)
-- 기업: 코딩 테스트 만들기(문제 1~5개, 10~240분), 초대 코드, 지원자별 점수와 제출 코드, **브라우저에서 다시 채점**으로 기록 확인, 마감·다시 열기
+- 기업: 코딩 테스트 만들기(문제 1~5개를 제목·태그로 찾고 난이도별로 골라 출제 순서를 정함, 10~240분), 초대 코드, 지원자별 점수와 제출 코드, **브라우저에서 다시 채점**으로 기록 확인, 마감·다시 열기
 - 지원자: 초대 코드로 응시, 남은 시간(10·5·1분 알림), 문제 탭, 문제별 최고 결과로 점수, 응시 마치기(응시 중에는 해설 숨김)
 - 문제 설명·단계별 해설·모범 답안 해설은 마크다운을 서버에서 그립니다: 수식(KaTeX, MathML 함께), 표, 언어 이름표 달린 코드 강조(Shiki), 제목 앵커 링크. 서버 모드의 사용자 번들에는 파이프라인이 실리지 않습니다(공개 브라우저 데모는 같은 파이프라인을 브라우저에서 돌립니다).
 - 백오피스: 대시보드(14일 제출 그래프와 표), 문제·해설 편집(마크다운 입력과 서버 미리보기, 테스트 JSON, 시간·메모리 제한, 모범 답안 해설, 참고 풀이·모범 답안으로 테스트 검증, 공개 전환), 사용자, 제출 기록과 다시 채점

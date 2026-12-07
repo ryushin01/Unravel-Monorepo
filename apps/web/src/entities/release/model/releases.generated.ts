@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.10.0",
+    date: "2026-12-08",
+    summary:
+      '추가: 코딩 테스트 만들기: 제목·태그로 문제 찾기, 난이도 거르기, 난이도별 묶음, "고른 문제" 목록에서 위로·아래로·빼기로 출제 순서 정하기. / 변경: 한 화면에서만 쓰던 만들기 폼·상태 전환을 각 화면 슬라이스(pages/company-new·pages/company-detail)로 옮기고 features/assessment-manage를 없앰. 컴포넌트마다 따로 두던 화면 읽기 전용 클래스(srOnly)를 전역 visuallyHidden 하나로 모으고, 믹스인을 덮어쓰던 속성(푸터·코드 블록 초점)을 정리해 CSS를 줄임',
+  },
+  {
     version: "1.9.2",
     date: "2026-12-08",
     summary:

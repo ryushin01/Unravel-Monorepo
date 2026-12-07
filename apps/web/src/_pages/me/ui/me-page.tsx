@@ -71,7 +71,7 @@ export async function MeBody() {
         {submissions.length ? (
           <table className={styles.table}>
             {/* caption은 표의 이름입니다. 위에 같은 제목이 보이므로 눈에는 숨기고 화면 읽기 프로그램에만 읽어 줍니다. */}
-            <caption className={styles.srOnly}>최근 제출</caption>
+            <caption className="visuallyHidden">최근 제출</caption>
             <thead>
               <tr>
                 {/* scope="col"은 "이 칸은 아래 열의 제목"이라는 뜻입니다. */}

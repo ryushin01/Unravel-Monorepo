@@ -35,7 +35,8 @@
 | web   | `features/auth/api/actions.ts`                 | `loginAction`, `demoLoginAction`(데모 모드에서만 성공), `logoutAction`                                       |
 | web   | `features/solve/api/actions.ts`                | `fetchCasesAction`(숨은 테스트, 학습자 로그인 필요), `submitAction`(워커 결과 기록, 판정은 서버가 다시 계산) |
 | web   | `features/attempt/api/actions.ts`              | `startAttemptAction`(초대 코드로 응시 시작), `finishAttemptAction`                                           |
-| web   | `features/assessment-manage/api/actions.ts`    | `createAssessmentAction`, `setStatusAction`(기업 담당자)                                                     |
+| web   | `_pages/company-detail/api/status-actions.ts`  | `setStatusAction`(기업 담당자, 진행 중 ↔ 마감)                                                               |
+| web   | `_pages/company-new/api/actions.ts`            | `createAssessmentAction`(기업 담당자, 고른 순서대로 출제)                                                    |
 | web   | `_pages/problem/api/note-actions.ts`           | `saveNoteAction`(학습 노트)                                                                                  |
 | web   | `_pages/company-detail/api/regrade-actions.ts` | `reviewCasesAction`(브라우저 재채점용 사례)                                                                  |
 | web   | `features/demo-reset/api/actions.ts`           | `resetDemoAction`(데모 데이터 초기화)                                                                        |

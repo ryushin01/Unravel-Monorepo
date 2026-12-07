@@ -226,7 +226,21 @@ test.describe("기업 코딩 테스트", () => {
     await expectNoAxeViolations(companyPage);
 
     await companyPage.getByRole("textbox", { name: "제목 (필수)" }).fill("E2E 테스트 채용");
+    // 찾기로 문제를 좁혀 고르고, 고른 순서를 바꾸고, 하나를 뺀다.
+    const search = companyPage.getByRole("searchbox", { name: "문제 찾기" });
+    await search.fill("남은 실");
+    await expect(companyPage.getByRole("checkbox")).toHaveCount(1);
+    await companyPage.getByRole("checkbox", { name: /남은 실 모두 더하기/ }).check();
+    await search.fill("");
     await companyPage.getByRole("checkbox", { name: /이어진 k가닥의 가장 큰 합/ }).check();
+    const picked = companyPage
+      .getByRole("region", { name: /고른 문제 2\/5/ })
+      .getByRole("listitem");
+    await expect(picked.first()).toContainText("남은 실 모두 더하기");
+    await companyPage.getByRole("button", { name: "이어진 k가닥의 가장 큰 합 위로" }).click();
+    await expect(picked.first()).toContainText("이어진 k가닥의 가장 큰 합");
+    await companyPage.getByRole("button", { name: "남은 실 모두 더하기 빼기" }).click();
+    await expect(companyPage.getByRole("heading", { name: "고른 문제 1/5" })).toBeVisible();
     await companyPage.getByRole("button", { name: "코딩 테스트 만들기" }).click();
     await expect(companyPage.getByText("코딩 테스트를 만들었습니다.")).toBeVisible();
     const code = (await companyPage.locator("dd").first().textContent())?.trim() ?? "";

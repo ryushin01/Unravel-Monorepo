@@ -1,13 +1,21 @@
 // 새 코딩 테스트를 만드는 폼입니다. 오류 요약, 필드별 오류, 문제 고르기(체크박스)가 있습니다.
 "use client";
 
-import { levelLabel, type ProblemSummary } from "@unravel/domain";
+import type { Level, ProblemSummary } from "@unravel/domain";
 import { Button, StatusMessage, TextAreaField, TextField } from "@unravel/ui";
 import { useActionState, useEffect, useRef } from "react";
 import { type CreateState, createAssessmentAction } from "../api/actions";
 import styles from "./manage.module.scss";
+import { ProblemPicker } from "./problem-picker";
 
-export function CreateAssessmentForm({ problems }: { problems: ProblemSummary[] }) {
+export function CreateAssessmentForm({
+  problems,
+  levels,
+}: {
+  problems: ProblemSummary[];
+  // 난이도와 그 이름입니다(예: Lv.1 입문). 서버 화면이 만들어 넘깁니다.
+  levels: { level: Level; label: string }[];
+}) {
   // 폼과 서버 액션을 잇습니다.
   const [state, action, pending] = useActionState<CreateState, FormData>(
     createAssessmentAction,
@@ -76,41 +84,8 @@ export function CreateAssessmentForm({ problems }: { problems: ProblemSummary[] 
         error={errors.durationMinutes}
         hint="10분 이상 240분 이하"
       />
-      {/* 체크박스 묶음은 <fieldset>과 <legend>로 감싸야 화면 읽기 프로그램이 "무엇에 대한 선택인지"를 읽어 줍니다. */}
-      <fieldset
-        id="field-problemSlugs"
-        className={styles.fieldset}
-        // 오류가 있으면 오류 문구를, 없으면 도움말을 설명으로 잇습니다.
-        aria-describedby={errors.problemSlugs ? "problems-error" : "problems-hint"}
-        aria-invalid={errors.problemSlugs ? true : undefined}
-      >
-        <legend>문제 고르기 (필수, 1~5개)</legend>
-        <p id="problems-hint" className={styles.hint}>
-          지원자는 고른 순서대로 문제를 봅니다. 응시 중에는 단계별 해설이 보이지 않습니다.
-        </p>
-        <ul className={styles.checks}>
-          {/* 공개 문제마다 체크박스 하나입니다. 같은 name이라 서버에서 getAll로 배열로 받습니다. */}
-          {problems.map((problem) => (
-            <li key={problem.slug}>
-              {/* <label>로 감싸면 글자를 눌러도 체크됩니다(누를 수 있는 넓이가 넓어집니다). */}
-              <label className={styles.check}>
-                <input type="checkbox" name="problemSlugs" value={problem.slug} />
-                <span>
-                  {problem.title}
-                  <span className={styles.meta}>
-                    Lv.{problem.level} {levelLabel[problem.level]} · {problem.tags.join(", ")}
-                  </span>
-                </span>
-              </label>
-            </li>
-          ))}
-        </ul>
-        {errors.problemSlugs ? (
-          <p id="problems-error" className={styles.error}>
-            {errors.problemSlugs}
-          </p>
-        ) : null}
-      </fieldset>
+      {/* 문제 고르기는 찾기·순서 바꾸기가 있어 따로 된 컴포넌트입니다. */}
+      <ProblemPicker problems={problems} levels={levels} error={errors.problemSlugs} />
       <TextAreaField
         id="field-description"
         label="지원자 안내"

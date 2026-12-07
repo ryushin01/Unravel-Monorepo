@@ -71,9 +71,6 @@
   color: $muted;
 }
 
-.srOnly {
-  @include visually-hidden;
-}
 
 @keyframes rise {
   from {

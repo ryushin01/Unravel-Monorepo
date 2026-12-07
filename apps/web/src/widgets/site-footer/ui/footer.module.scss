@@ -1,14 +1,15 @@
 @use "@unravel/ui/styles/tokens" as *;
 
+// hud-label 믹스인에서 대문자·넓은 자간만 뺀 모양이라 필요한 속성만 적습니다(덮어쓰기로 CSS가 늘지 않게).
 .footer {
-  @include hud-label;
-
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 2rem;
   justify-content: space-between;
   padding: 1.5rem clamp(1rem, 3vw, 2rem);
-  text-transform: none;
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  color: $dim;
   letter-spacing: 0.06em;
   border-top: 1px solid $line;
 }
