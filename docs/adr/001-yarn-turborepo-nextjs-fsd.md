@@ -29,3 +29,7 @@ Yarn 4(`node-modules` 링커) workspaces + Turborepo로 `apps/web`·`apps/admin`
 - 데모의 서버리스 인스턴스마다 DB가 따로이므로 데모 데이터는 다시 시작하면 초기화되고, 시드 행의 id는 이름에서 만든 고정 값입니다(`docs/demo.md`).
 - 타입 검사는 TypeScript 7(`tsc7`), 도구는 TypeScript 6이라 루트 `typescript`를 7로 올리지 않습니다.
 - NestJS 컨트롤러를 바꾸면 `apps/api/openapi.json`과 `ApiPaths` 타입을 다시 만들어 함께 커밋합니다.
+
+## 이후 변경
+
+- 2026-12-06(1.8.0): 공개 데모를 Vercel 서버리스에서 Cloudflare Pages의 정적 브라우저 데모로 옮겼습니다. 배경의 "공개 데모는 Vercel 서버리스에 올라가"와 이유의 Vercel 배포 항목, 결과의 "서버리스 인스턴스마다 DB가 따로"는 그때까지의 사실입니다. 지금은 방문자 브라우저마다 데이터가 따로입니다([ADR-002](002-static-browser-demo.md)). 모노레포·FSD·데이터 창구 하나라는 결정은 그대로이고, 창구 덕분에 화면 코드를 바꾸지 않고 옮길 수 있었습니다.

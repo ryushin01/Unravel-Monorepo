@@ -51,19 +51,23 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 
 ## 핵심 화면
 
-| 문제 목록(Lv.5 최상급)                                     | 문제 풀이와 단계별 해설                              |
-| ---------------------------------------------------------- | ---------------------------------------------------- |
-| ![문제 목록](docs/screenshots/problems.png)                | ![풀이·채점·해설](docs/screenshots/problem.png)      |
-| **광자 고리 장(첫 화면 스크롤)**                           | **기업 코딩 테스트 결과**                            |
-| ![광자 고리 장](docs/screenshots/landing-photon-ring.png)  | ![기업 코딩 테스트](docs/screenshots/company.png)    |
-| **모범 답안 해설(확인 뒤 펼침)**                           | **백오피스 로그인(Flyshare 하늘 장면)**              |
-| ![모범 답안 해설](docs/screenshots/problem-editorial.png)  | ![백오피스 로그인](docs/screenshots/admin-login.png) |
-| **백오피스 대시보드**                                      | **백오피스 문제 관리(생성 표지 카드)**               |
-| ![백오피스 대시보드](docs/screenshots/admin-dashboard.png) | ![문제 관리](docs/screenshots/admin-problems.png)    |
-| **백오피스 문제·해설 편집**                                | **백오피스 제출 기록**                               |
-| ![문제 편집](docs/screenshots/admin-problem.png)           | ![제출 기록](docs/screenshots/admin-submissions.png) |
-| **백오피스 좁은 화면**                                     |                                                      |
-| ![백오피스 좁은 화면](docs/screenshots/admin-mobile.png)   |                                                      |
+공개 데모(1.9.0, 정적 브라우저 데모)에서 2026-12-08에 찍었습니다.
+
+| 문제 목록(Lv.5 최상급 20문제)                             | 문제 풀이와 채점(모범 답안으로 정답)                       |
+| --------------------------------------------------------- | ---------------------------------------------------------- |
+| ![문제 목록](docs/screenshots/problems.png)               | ![풀이·채점·해설](docs/screenshots/problem.png)            |
+| **모범 답안 해설(확인 뒤 펼침)**                          | **내 학습(해결 수·난이도별 진행·최근 제출)**               |
+| ![모범 답안 해설](docs/screenshots/problem-editorial.png) | ![내 학습](docs/screenshots/me.png)                        |
+| **코딩 테스트 응시(남은 시간·문제 탭)**                   | **기업 코딩 테스트 결과**                                  |
+| ![코딩 테스트 응시](docs/screenshots/attempt.png)         | ![기업 코딩 테스트](docs/screenshots/company.png)          |
+| **광자 고리 장(첫 화면 스크롤)**                          | **인트로(`/intro`)**                                       |
+| ![광자 고리 장](docs/screenshots/landing-photon-ring.png) | ![인트로](docs/screenshots/intro.png)                      |
+| **백오피스 로그인(Flyshare 하늘 장면)**                   | **백오피스 대시보드**                                      |
+| ![백오피스 로그인](docs/screenshots/admin-login.png)      | ![백오피스 대시보드](docs/screenshots/admin-dashboard.png) |
+| **백오피스 문제 관리(생성 표지 카드)**                    | **백오피스 문제·해설 편집**                                |
+| ![문제 관리](docs/screenshots/admin-problems.png)         | ![문제 편집](docs/screenshots/admin-problem.png)           |
+| **백오피스 제출 기록**                                    | **백오피스 좁은 화면**                                     |
+| ![제출 기록](docs/screenshots/admin-submissions.png)      | ![백오피스 좁은 화면](docs/screenshots/admin-mobile.png)   |
 
 ## 기술 스택
 
@@ -76,7 +80,7 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 | 데이터      | Drizzle ORM 0.45, PostgreSQL(postgres.js) / PGlite 0.5(개발·테스트·데모·오프라인 대체)                                                                                                                                                                                                     |
 | 채점        | Web Worker + 워커 전용 CSP(`connect-src 'none'`), 사례별 시간 제한                                                                                                                                                                                                                         |
 | 품질        | TypeScript 7(타입 검사)·6(도구), ts-pattern 5.9(판별 유니온 exhaustive 분기), Biome 2.6, Stylelint 18, Husky + lint-staged(커밋 전 검사), Steiger(FSD), Jest 30(V8 커버리지 기준), Testing Library, Playwright 1.65 + axe·시각 회귀, Storybook 10.6, size-limit, Lighthouse CI, autocannon |
-| 운영        | GitHub Actions CI(`yarn check`와 같은 검사, Turborepo·Next·Playwright 캐시), CodeRabbit(한국어 리뷰 설정), Vercel                                                                                                                                                                          |
+| 운영        | GitHub Actions CI(`yarn check`와 같은 검사, Turborepo·Next·Playwright 캐시), CodeRabbit(한국어 리뷰 설정), Cloudflare Pages(`main` 병합 때 Deploy 워크플로가 정적 브라우저 데모를 올림)                                                                                                    |
 
 ## 실행 방법
 
@@ -104,7 +108,7 @@ yarn dev:api        # (선택) NestJS API http://localhost:4000 → 웹을 API_U
 ## 문서
 
 - [개발 가이드](docs/development.md) · [채점 보안](docs/judge.md) · [공개 데모](docs/demo.md) · [디자인 레퍼런스](docs/design.md) · [변경 기록](CHANGELOG.md) · [에이전트 안내](AGENTS.md)
-- [아키텍처](docs/ARCHITECTURE.md) · [API](docs/API.md) · [외부 연동](docs/INTEGRATION.md) · [디자인 시스템](docs/DESIGN_SYSTEM.md) · [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md) · [기술 결정 기록](docs/adr/001-yarn-turborepo-nextjs-fsd.md) · [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)
+- [아키텍처](docs/ARCHITECTURE.md) · [시퀀스 다이어그램](docs/sequence-diagrams.md) · [API](docs/API.md) · [외부 연동](docs/INTEGRATION.md) · [디자인 시스템](docs/DESIGN_SYSTEM.md) · [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md) · 기술 결정 기록([001 모노레포·데이터 창구](docs/adr/001-yarn-turborepo-nextjs-fsd.md), [002 정적 브라우저 데모](docs/adr/002-static-browser-demo.md)) · [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)
 
 ## 서드파티 고지
 
