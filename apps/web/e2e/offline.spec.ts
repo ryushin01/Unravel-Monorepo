@@ -109,9 +109,11 @@ for (const env of ENVS) {
 
       await page.goto(`${env.web}/problems`);
       await expectScreen(page, env, "문제");
+      // 100문제를 한 쪽에 20개씩 다섯 쪽으로 나눠 보여 줍니다.
       await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-        100,
+        20,
       );
+      await expect(page.getByText("100문제 · 1/5쪽")).toBeVisible();
       await page.goto(`${env.web}/problems?level=5`);
       await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
         20,

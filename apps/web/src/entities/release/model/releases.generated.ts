@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.11.0",
+    date: "2026-12-08",
+    summary:
+      '추가: 문제 목록 정렬: 난이도순(기본)·정답률 높은 순·최근 공개순·제출 많은 순. 학습자는 "내 풀이"로 아직 못 푼 문제·해결한 문제·도전 중인 문제만 거를 수 있음(로그인하지 않으면 보이지 않음) / 변경: 시각 회귀 CI가 항상 VISUALUPDATE=missing으로 돌아, 있는 기준 이미지는 비교하고 지운 화면만 새로 만들어 아티팩트로 올림.',
+  },
+  {
     version: "1.10.0",
     date: "2026-12-08",
     summary:
