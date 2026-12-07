@@ -63,7 +63,7 @@ jobs:
         run: yarn workspace @unravel/web test:e2e:static
       - name: 실패 기록 올리기
         if: failure() && steps.secret.outputs.ok == '1'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-static-results
           path: apps/web/test-results

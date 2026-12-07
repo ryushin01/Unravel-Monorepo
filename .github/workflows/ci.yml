@@ -118,14 +118,14 @@ jobs:
       # → Lighthouse CI. E2E와 Lighthouse는 같은 빌드 결과를 다시 쓴다.
       - run: yarn check:e2e
       - if: env.VISUAL_UPDATE == 'missing'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: visual-baseline
           path: apps/web/e2e/__screenshots__
           retention-days: 7
       # 실패할 때만 리포트·차이 이미지·Lighthouse 결과를 올린다(7일 보관).
       - if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-report
           path: |
