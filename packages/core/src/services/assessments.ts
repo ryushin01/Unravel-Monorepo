@@ -22,8 +22,9 @@ import {
 } from "../db/schema";
 import { AppError, validate } from "../errors";
 import { requireActor } from "./auth";
-import { submissionCounts, toDetail } from "./problems";
+import { detailColumns, submissionCounts, toDetail } from "./problems";
 import { deadlineOf, querySubmissions } from "./submissions";
+import { isUuid } from "./uuid";
 
 type AssessmentRow = typeof assessments.$inferSelect;
 
@@ -151,9 +152,10 @@ export async function createAssessment(
   throw new AppError("CONFLICT", "초대 코드를 만들지 못했습니다. 다시 시도해 주세요.");
 }
 
+/** 코딩 테스트에 든 문제의 이름표(주소 이름·제목·난이도)를 낸 순서대로. 본문과 테스트는 읽지 않는다. */
 async function problemsOf(db: Db, assessmentId: string) {
   return db
-    .select({ problem: problems })
+    .select({ slug: problems.slug, title: problems.title, level: problems.level })
     .from(assessmentProblems)
     .innerJoin(problems, eq(assessmentProblems.problemId, problems.id))
     .where(eq(assessmentProblems.assessmentId, assessmentId))
@@ -219,11 +221,7 @@ export async function getAssessment(
     : [];
   return {
     ...summary,
-    problems: problemRows.map(({ problem }) => ({
-      slug: problem.slug,
-      title: problem.title,
-      level: problem.level,
-    })),
+    problems: problemRows,
     attempts: attemptRows.map(({ attempt, name, email }) => {
       const subs = allSubs.filter((s) => s.attemptId === attempt.id);
       return {
@@ -313,8 +311,7 @@ export async function getAttemptView(
   attemptId: string,
 ): Promise<AttemptView> {
   const user = requireActor(actor);
-  if (!/^[0-9a-f-]{36}$/i.test(attemptId))
-    throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
+  if (!isUuid(attemptId)) throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
   const [row] = await db
     .select({ attempt: attempts, assessment: assessments })
     .from(attempts)
@@ -323,17 +320,29 @@ export async function getAttemptView(
     .limit(1);
   if (!row || row.attempt.userId !== user.id)
     throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
-  const [summary] = await summaries(db, [row.assessment]);
+  // 요약·문제 본문·이 응시의 제출은 서로 기다릴 까닭이 없으므로 함께 읽는다.
+  // 문제는 화면에 필요한 열만 고른다(숨은 테스트는 제출할 때 getJudgeCases로 따로 받는다).
+  const [[summary], problemRows, subs] = await Promise.all([
+    summaries(db, [row.assessment]),
+    db
+      .select(detailColumns)
+      .from(assessmentProblems)
+      .innerJoin(problems, eq(assessmentProblems.problemId, problems.id))
+      .where(eq(assessmentProblems.assessmentId, row.assessment.id))
+      .orderBy(asc(assessmentProblems.position)),
+    querySubmissions(db, eq(submissions.attemptId, attemptId), 500),
+  ]);
   if (!summary) throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
-  const problemRows = await problemsOf(db, row.assessment.id);
-  const counts = await submissionCounts(db);
-  const subs = await querySubmissions(db, eq(submissions.attemptId, attemptId), 500);
+  const counts = await submissionCounts(
+    db,
+    problemRows.map((problem) => problem.id),
+  );
   const best = bestBySlug(subs);
   return {
     attempt: toAttempt(row.attempt, row.assessment, user, scoreOf(best, problemRows.length)),
     assessment: summary,
     // 코딩 테스트 중에는 단계별 해설과 모범 답안 해설을 내려 주지 않는다.
-    problems: problemRows.map(({ problem }) => ({
+    problems: problemRows.map((problem) => ({
       ...toDetail(problem, counts),
       steps: [],
       editorial: null,

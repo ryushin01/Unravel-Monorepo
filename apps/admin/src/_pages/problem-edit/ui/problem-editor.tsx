@@ -29,6 +29,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { z } from "zod";
+import { splitList } from "@/shared/lib";
 import { saveProblemAction } from "../api/problem-actions";
 import styles from "./editor.module.scss";
 import { MarkdownField } from "./markdown-field";
@@ -144,10 +145,7 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
         slug,
         title,
         level: Number(level),
-        tags: tags
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
+        tags: splitList(tags, ","),
         summary,
         // 1.5.0부터 본문은 마크다운으로 저장한다.
         statement: markdown(statement),
@@ -168,10 +166,7 @@ export function ProblemEditor({ initial }: { initial?: ProblemFull }) {
               timeComplexity,
               spaceComplexity,
               complexityNote,
-              pitfalls: pitfalls
-                .split("\n")
-                .map((line) => line.trim())
-                .filter(Boolean),
+              pitfalls: splitList(pitfalls, "\n"),
               modelAnswers: [javascriptAnswer(modelAnswer)],
             }
           : null,

@@ -13,11 +13,13 @@ export {
 export * as schema from "./db/schema";
 export { type AppGateway, gatewayFromEnv } from "./env-gateway";
 export {
+  type ActionResult,
   AppError,
   type AppErrorCode,
   fieldErrorsOf,
   httpStatusOf,
   isAppError,
+  runAction,
   validate,
 } from "./errors";
 export { createLocalGateway, type Gateway } from "./gateway";

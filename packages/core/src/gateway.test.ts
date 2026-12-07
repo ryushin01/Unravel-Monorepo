@@ -121,6 +121,34 @@ describe("문제와 제출", () => {
     });
   });
 
+  it("작성 중 문제는 상세·채점용 테스트·노트·제출 어디에서도 찾을 수 없다", async () => {
+    const token = await login(seedAccounts.learner.email);
+    const hidden = { code: "NOT_FOUND" };
+    await expect(gateway.getProblem("zigzag-reading")).rejects.toMatchObject(hidden);
+    await expect(gateway.getJudgeCases(token, "zigzag-reading")).rejects.toMatchObject(hidden);
+    await expect(gateway.getNote(token, "zigzag-reading")).rejects.toMatchObject(hidden);
+    await expect(
+      gateway.createSubmission(token, {
+        problemSlug: "zigzag-reading",
+        code: "function solution() {}",
+        results: passed(3),
+      }),
+    ).rejects.toMatchObject(hidden);
+  });
+
+  it("문제 상세의 숨은 테스트 수와 제출 수는 그 문제의 것만 센다", async () => {
+    // 큰 숨은 테스트가 있는 문제도 개수만 내려온다(내용은 제출할 때 따로 받는다).
+    const big = await gateway.getProblem("tension-log");
+    expect(big.hiddenCount).toBe(5);
+    expect(big).not.toHaveProperty("referenceSolution");
+    // 시드 기록: '남은 실 모두 더하기'는 세 학습자가 한 번씩 냈고 그중 둘이 정답이다.
+    const seeded = await gateway.getProblem("thread-total");
+    expect(seeded.submissionCount).toBe(3);
+    expect(seeded.acceptedCount).toBe(2);
+    const untouched = await gateway.getProblem("overlap-area");
+    expect(untouched.submissionCount).toBe(0);
+  });
+
   it("제출하면 서버가 사례별 결과로 판정을 다시 계산하고 기록한다", async () => {
     const token = await login(seedAccounts.learner3.email);
     const created = await gateway.createSubmission(token, {

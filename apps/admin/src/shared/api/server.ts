@@ -1,4 +1,4 @@
-import { gatewayFromEnv, isAppError, TOKEN_MAX_AGE_SECONDS } from "@unravel/core";
+import { gatewayFromEnv, TOKEN_MAX_AGE_SECONDS } from "@unravel/core";
 import type { SessionUser } from "@unravel/domain";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -47,25 +47,8 @@ export async function clearSession() {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-export type ActionResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; message: string; fieldErrors: Record<string, string> };
-
-/** 서비스 오류를 화면에 보일 문구로 바꾼다. 예상하지 못한 오류는 기록하고 일반 문구를 돌려준다. */
-export async function runAction<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
-  try {
-    return { ok: true, data: await fn() };
-  } catch (error) {
-    if (isAppError(error))
-      return { ok: false, message: error.message, fieldErrors: error.fieldErrors };
-    console.error(error);
-    return {
-      ok: false,
-      message: "요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
-      fieldErrors: {},
-    };
-  }
-}
+// 서버 액션의 결과 모양과 오류 바꾸기는 두 앱과 정적 데모가 같이 쓰도록 @unravel/core에 있다.
+export { type ActionResult, runAction } from "@unravel/core";
 
 /** 운영자만 들어온다. 아니면 로그인 화면으로 보낸다. */
 export async function requireAdmin(): Promise<SessionUser> {

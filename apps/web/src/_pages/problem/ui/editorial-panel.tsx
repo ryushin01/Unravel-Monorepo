@@ -1,8 +1,7 @@
 "use client";
 
 import { EditorialReveal, type EditorialView } from "@unravel/ui";
-import { useEffect, useState } from "react";
-import { readNumber, writeNumber } from "@/shared/lib";
+import { useStoredNumber, writeNumber } from "@/shared/lib";
 
 /** 모범 답안 해설을 펼쳤는지 이 브라우저에 기억한다(한 번 확인했으면 다시 묻지 않음). */
 export function EditorialPanel({
@@ -14,8 +13,8 @@ export function EditorialPanel({
   editorial: EditorialView;
   solved: boolean;
 }) {
-  const [initial, setInitial] = useState<boolean | null>(null);
-  useEffect(() => setInitial(readNumber(`editorial:${slug}`) === 1), [slug]);
+  const stored = useStoredNumber(`editorial:${slug}`);
+  const initial = stored === null ? null : stored === 1;
   return (
     <EditorialReveal
       key={initial === null ? "loading" : String(initial)}

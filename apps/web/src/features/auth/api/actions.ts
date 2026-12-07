@@ -1,6 +1,5 @@
 "use server";
 
-import type { Role } from "@unravel/domain";
 import { redirect } from "next/navigation";
 import {
   type ActionResult,
@@ -9,21 +8,9 @@ import {
   runAction,
   setSession,
 } from "@/shared/api/index.server";
+import { homeOf, safeNext } from "../lib/redirect";
 
 export type LoginState = ActionResult<null> | null;
-
-const homeOf: Record<Role, string> = {
-  learner: "/problems",
-  company: "/company",
-  admin: "/problems",
-};
-
-/** 돌아갈 주소는 이 사이트 안의 경로만 허용한다(열린 리디렉트 방지). */
-function safeNext(value: FormDataEntryValue | null): string | null {
-  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//")
-    ? value
-    : null;
-}
 
 export async function loginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
   const result = await runAction(() =>

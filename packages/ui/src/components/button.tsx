@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { cx } from "../lib/cx";
 import styles from "./button.module.scss";
 
 export type ButtonVariant = "primary" | "ghost" | "danger" | "quiet";
@@ -17,15 +18,13 @@ export function buttonClass({
   block = false,
   className,
 }: Options = {}): string {
-  return [
+  return cx(
     styles.button,
     styles[variant],
     size === "small" && styles.small,
     block && styles.block,
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 }
 
 export type ButtonProps = ComponentProps<"button"> & Options;

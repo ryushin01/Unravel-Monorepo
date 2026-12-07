@@ -1,4 +1,3 @@
-import type { Role } from "@unravel/domain";
 import { navigateDemo } from "@/shared/api";
 import {
   type ActionResult,
@@ -7,22 +6,11 @@ import {
   runAction,
   setSession,
 } from "@/shared/api/index.server";
+import { homeOf, safeNext } from "../lib/redirect";
 
 // 정적 데모 빌드에서 actions.ts(서버 액션) 대신 쓰인다. 같은 서비스를 브라우저 안에서 부른다.
 
 export type LoginState = ActionResult<null> | null;
-
-const homeOf: Record<Role, string> = {
-  learner: "/problems",
-  company: "/company",
-  admin: "/problems",
-};
-
-function safeNext(value: FormDataEntryValue | null): string | null {
-  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//")
-    ? value
-    : null;
-}
 
 export async function loginAction(_prev: LoginState, form: FormData): Promise<LoginState> {
   const result = await runAction(() =>

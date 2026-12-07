@@ -3,6 +3,7 @@
 import { buttonClass, HorizonScene } from "@unravel/ui";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { pad2 } from "@/shared/lib";
 import styles from "./landing.module.scss";
 
 export type Chapter = {
@@ -80,10 +81,6 @@ export const chapters: Chapter[] = [
   },
 ];
 
-function pad(n: number) {
-  return String(n).padStart(2, "0");
-}
-
 export function HorizonJourney({
   problemCount,
   acceptedRate,
@@ -110,11 +107,13 @@ export function HorizonJourney({
       });
     };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // signal을 넘기면 정리할 때 abort() 한 번으로 리스너가 떨어진다.
+    const listeners = new AbortController();
+    window.addEventListener("scroll", onScroll, { passive: true, signal: listeners.signal });
     const started = Date.now();
     const timer = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      listeners.abort();
       cancelAnimationFrame(frame);
       clearInterval(timer);
     };
@@ -159,7 +158,7 @@ export function HorizonJourney({
           )}
           <p className={styles.body}>
             <span className={styles.srOnly}>
-              {pad(index)}장 {chapter.subtitle}.{" "}
+              {pad2(index)}장 {chapter.subtitle}.{" "}
             </span>
             {chapter.body}
           </p>
@@ -204,7 +203,7 @@ export function HorizonJourney({
         <div>
           <dt>단계</dt>
           <dd>
-            {pad(active + 1)} / {pad(chapters.length)}
+            {pad2(active + 1)} / {pad2(chapters.length)}
           </dd>
         </div>
         <div>
@@ -218,7 +217,7 @@ export function HorizonJourney({
         <div>
           <dt>경과</dt>
           <dd>
-            {pad(Math.floor(elapsed / 60))}:{pad(elapsed % 60)}
+            {pad2(Math.floor(elapsed / 60))}:{pad2(elapsed % 60)}
           </dd>
         </div>
         <div>

@@ -18,7 +18,7 @@ import {
   StatusMessage,
 } from "@unravel/ui";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { match } from "ts-pattern";
 import {
   EDITOR_FONT_SIZES,
@@ -74,13 +74,17 @@ export function SolveWorkspace({
   const router = useRouter();
 
   // 저장해 둔 코드와 글자 크기는 화면이 뜬 뒤 불러온다(서버 렌더링과 어긋나지 않게).
-  // 제출 뒤 router.refresh()로 props 객체가 새로 와도 결과를 지우지 않도록 문제(draftKey)가 바뀔 때만 초기화한다.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 문제가 바뀔 때만 다시 불러온다.
-  useEffect(() => {
-    setCode(readDraft(draftKey) ?? starterCode);
+  // Effect Event라서 starterCode·examples의 가장 최근 값을 읽지만, 그 값이 바뀌었다고 다시 실행되지는 않는다.
+  const restore = useEffectEvent((key: string) => {
+    setCode(readDraft(key) ?? starterCode);
     setFontSize(readEditorFont());
     setRows(examples.map((testCase) => ({ testCase, result: null })));
     setPhase({ kind: "idle" });
+  });
+
+  // 제출 뒤 router.refresh()로 props 객체가 새로 와도 결과를 지우지 않도록 문제(draftKey)가 바뀔 때만 초기화한다.
+  useEffect(() => {
+    restore(draftKey);
   }, [draftKey]);
 
   useEffect(() => () => abort.current?.abort(), []);

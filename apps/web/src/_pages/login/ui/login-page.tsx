@@ -3,20 +3,19 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DemoEntry, LoginForm } from "@/features/auth";
 import { adminUrl, isDemo } from "@/shared/config";
+import { type SearchParams, stringParam } from "@/shared/lib";
 import { Container, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./login.module.scss";
 
 export const loginMetadata: Metadata = { title: "로그인" };
 
-type Search = Promise<Record<string, string | string[] | undefined>>;
-
-export async function LoginBody({ searchParams }: { searchParams: Search }) {
+export async function LoginBody({ searchParams }: { searchParams: SearchParams }) {
   // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
   "use no memo";
   const params = await searchParams;
-  const next = typeof params.next === "string" ? params.next : undefined;
-  const error = typeof params.error === "string" ? params.error.slice(0, 200) : null;
+  const next = stringParam(params, "next");
+  const error = stringParam(params, "error")?.slice(0, 200) ?? null;
   return (
     <div className={styles.grid}>
       <Panel title="이메일로 로그인" id="login">
@@ -46,7 +45,7 @@ export async function LoginBody({ searchParams }: { searchParams: Search }) {
   );
 }
 
-export function LoginPage({ searchParams }: { searchParams: Search }) {
+export function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container>
       <PageHeader

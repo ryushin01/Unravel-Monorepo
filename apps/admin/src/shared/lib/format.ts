@@ -1,15 +1,2 @@
-const dateTime = new Intl.DateTimeFormat("ko-KR", {
-  timeZone: "Asia/Seoul",
-  month: "long",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-export function formatDateTime(iso: string): string {
-  return dateTime.format(new Date(iso));
-}
-
-export function percent(part: number, whole: number): string {
-  return whole ? `${Math.round((part / whole) * 100)}%` : "—";
-}
+// 날짜·비율 적기는 두 앱이 같이 쓰도록 @unravel/domain에 있다. 화면 코드는 전처럼 @/shared/lib에서 가져온다.
+export { formatDateTime, percent } from "@unravel/domain";

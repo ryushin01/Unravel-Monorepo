@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Countdown, FinishButton } from "@/features/attempt";
 import { SolveWorkspace } from "@/features/solve";
+import { pad2 } from "@/shared/lib";
 import styles from "./attempt.module.scss";
 
 /** 응시 화면: 문제 탭, 남은 시간, 문제별 최고 점수, 제출 마치기 */
@@ -26,18 +27,16 @@ export function AttemptWorkspace({
   const problem = view.problems[index];
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const last = view.problems.length - 1;
-    const next =
-      event.key === "ArrowRight"
-        ? index === last
-          ? 0
-          : index + 1
-        : event.key === "ArrowLeft"
-          ? index === 0
-            ? last
-            : index - 1
-          : null;
-    if (next === null) return;
+    const count = view.problems.length;
+    // 방향키는 양 끝에서 반대쪽으로 넘어가고, Home·End는 처음·끝 탭으로 간다(WAI-ARIA 탭 패턴).
+    const targets: Record<string, number> = {
+      ArrowRight: (index + 1) % count,
+      ArrowLeft: (index - 1 + count) % count,
+      Home: 0,
+      End: count - 1,
+    };
+    if (!Object.hasOwn(targets, event.key)) return;
+    const next = targets[event.key] ?? index;
     event.preventDefault();
     setIndex(next);
     tabs.current[next]?.focus();
@@ -75,7 +74,7 @@ export function AttemptWorkspace({
               className={styles.tab}
               onClick={() => setIndex(i)}
             >
-              <span className={styles.tabNo}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={styles.tabNo}>{pad2(i + 1)}</span>
               {p.title}
               <span className={styles.tabBest}>
                 {best ? `${best.passed}/${best.total}` : "미제출"}

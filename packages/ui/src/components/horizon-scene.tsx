@@ -1,6 +1,7 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
+import { cx } from "../lib/cx";
 import styles from "./horizon-scene.module.scss";
 
 /**
@@ -399,21 +400,20 @@ export function HorizonScene({
 
     const observer = new ResizeObserver(start);
     observer.observe(canvas);
-    window.addEventListener("pointermove", onPointer, { passive: true });
-    document.addEventListener("visibilitychange", start);
-    reduce.addEventListener("change", start);
+    // 리스너 세 개에 같은 signal을 넘기면, 정리할 때 abort() 한 번으로 모두 떨어진다(하나씩 떼다 빠뜨릴 일이 없다).
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    window.addEventListener("pointermove", onPointer, { passive: true, signal });
+    document.addEventListener("visibilitychange", start, { signal });
+    reduce.addEventListener("change", start, { signal });
     start();
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("pointermove", onPointer);
-      document.removeEventListener("visibilitychange", start);
-      reduce.removeEventListener("change", start);
+      listeners.abort();
     };
   }, [density, position, positionRef]);
 
-  return (
-    <canvas ref={canvasRef} className={[styles.canvas, className].filter(Boolean).join(" ")} />
-  );
+  return <canvas ref={canvasRef} className={cx(styles.canvas, className)} />;
 }

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ProblemTable } from "@/entities/problem";
 import { getCatalog } from "@/entities/problem/index.server";
 import { api, sessionToken } from "@/shared/api/index.server";
-import { pageAlternates } from "@/shared/lib";
+import { pageAlternates, type SearchParams } from "@/shared/lib";
 import { Container, Loading, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./problems.module.scss";
@@ -15,9 +15,7 @@ export const problemsMetadata: Metadata = {
   alternates: pageAlternates("/problems"),
 };
 
-type Search = Promise<Record<string, string | string[] | undefined>>;
-
-export async function ProblemsBody({ searchParams }: { searchParams: Search }) {
+export async function ProblemsBody({ searchParams }: { searchParams: SearchParams }) {
   // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
   "use no memo";
   const filter = parseProblemFilter(await searchParams);
@@ -67,7 +65,7 @@ export async function ProblemsBody({ searchParams }: { searchParams: Search }) {
   );
 }
 
-export function ProblemsPage({ searchParams }: { searchParams: Search }) {
+export function ProblemsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container>
       <PageHeader

@@ -19,3 +19,4 @@ export { MarkdownView } from "./components/markdown-view";
 export { DemoBanner, EmptyState, Panel, Stat, StatList, StatusMessage } from "./components/notice";
 export { ScrollRegion } from "./components/scroll-region";
 export { StepReveal, type StepRevealProps, type StepView } from "./components/step-reveal";
+export { cx } from "./lib/cx";

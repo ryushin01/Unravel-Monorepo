@@ -4,7 +4,7 @@ import { renderProblem } from "@unravel/markdown";
 import { Badge, LevelBadge, MarkdownView, Panel } from "@unravel/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { getProblemMeta } from "@/entities/problem/index.server";
 import { SolveWorkspace } from "@/features/solve";
 import { api, getSession, requestScope, sessionToken } from "@/shared/api/index.server";
@@ -81,7 +81,9 @@ export async function ProblemBody({ params }: { params: Params }) {
         <header className={styles.header}>
           <p className={styles.kicker}>KNOT · {problem.slug.toUpperCase()}</p>
           <h1 id="problem-title" className={styles.title}>
-            {problem.title}
+            <ViewTransition name={`problem-title-${problem.slug}`}>
+              <span>{problem.title}</span>
+            </ViewTransition>
           </h1>
           <p className={styles.meta}>
             <LevelBadge level={problem.level} />

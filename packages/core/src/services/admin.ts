@@ -14,6 +14,7 @@ import { AppError, validate } from "../errors";
 import { requireActor } from "./auth";
 import { submissionCounts, summaryColumns, toFull, toSummary } from "./problems";
 import { querySubmissions } from "./submissions";
+import { isUuid } from "./uuid";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -34,18 +35,25 @@ export async function adminStats(
     db.select({ verdict: submissions.verdict, createdAt: submissions.createdAt }).from(submissions),
     db.select({ count: sql<number>`count(*)::int` }).from(assessments),
   ]);
-  const accepted = subRows.filter((s) => s.verdict === "accepted").length;
   const days = Array.from({ length: 14 }, (_, i) =>
     dateKey(new Date(now.getTime() - (13 - i) * DAY)),
   );
-  const recentDays = days.map((date) => {
-    const today = subRows.filter((s) => dateKey(s.createdAt) === date);
-    return {
-      date,
-      submissions: today.length,
-      accepted: today.filter((s) => s.verdict === "accepted").length,
-    };
-  });
+  // 제출을 한 번만 훑어 전체 정답 수와 날짜별 수를 함께 센다(전에는 날마다 전체를 다시 훑었다).
+  const perDay = new Map(days.map((date) => [date, { submissions: 0, accepted: 0 }]));
+  let accepted = 0;
+  for (const submission of subRows) {
+    const isAccepted = submission.verdict === "accepted";
+    if (isAccepted) accepted += 1;
+    const day = perDay.get(dateKey(submission.createdAt));
+    if (!day) continue;
+    day.submissions += 1;
+    if (isAccepted) day.accepted += 1;
+  }
+  const recentDays = days.map((date) => ({
+    date,
+    submissions: perDay.get(date)?.submissions ?? 0,
+    accepted: perDay.get(date)?.accepted ?? 0,
+  }));
   return {
     users: userRows.length,
     learners: userRows.filter((u) => u.role === "learner").length,
@@ -77,10 +85,10 @@ export async function adminGetProblem(
   id: string,
 ): Promise<ProblemFull> {
   requireActor(actor, "admin");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError("NOT_FOUND", "문제를 찾지 못했습니다.");
+  if (!isUuid(id)) throw new AppError("NOT_FOUND", "문제를 찾지 못했습니다.");
   const [row] = await db.select().from(problems).where(eq(problems.id, id)).limit(1);
   if (!row) throw new AppError("NOT_FOUND", "문제를 찾지 못했습니다.");
-  return toFull(row, await submissionCounts(db));
+  return toFull(row, await submissionCounts(db, [row.id]));
 }
 
 /** 문제를 새로 만들거나 고친다. 주소 이름(slug)은 겹칠 수 없다. */
@@ -117,7 +125,7 @@ export async function adminSaveProblem(
         .values({ ...values, updatedAt: now })
         .returning();
   if (!row) throw new AppError("NOT_FOUND", "문제를 찾지 못했습니다.");
-  return toFull(row, await submissionCounts(db));
+  return toFull(row, await submissionCounts(db, [row.id]));
 }
 
 export async function adminListUsers(db: Db, actor: SessionUser | null): Promise<UserRow[]> {

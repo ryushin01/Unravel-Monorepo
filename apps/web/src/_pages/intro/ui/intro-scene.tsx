@@ -247,16 +247,23 @@ export function IntroScene({ className }: { className?: string }) {
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    reduce.addEventListener("change", () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(loop);
-    });
+    // 화면을 떠날 때 abort() 한 번으로 리스너를 뗀다(전에는 떼지 않아 화면을 떠난 뒤에도 남았다).
+    const listeners = new AbortController();
+    reduce.addEventListener(
+      "change",
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(loop);
+      },
+      { signal: listeners.signal },
+    );
     resize();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      listeners.abort();
     };
   }, []);
 

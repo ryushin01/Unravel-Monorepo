@@ -1,4 +1,6 @@
+import { cx } from "@unravel/ui";
 import type { ReactNode } from "react";
+import { splitWords } from "../lib";
 import styles from "./page.module.scss";
 
 /**
@@ -53,7 +55,7 @@ export function Section({
 
 /** 연회색 둥근 카드(레퍼런스 u-card). hover면 살짝 떠오른다. */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={[styles.card, className].filter(Boolean).join(" ")}>{children}</div>;
+  return <div className={cx(styles.card, className)}>{children}</div>;
 }
 
 /**
@@ -61,16 +63,10 @@ export function Card({ children, className }: { children: ReactNode; className?:
  * 스크롤 연동 애니메이션을 지원하지 않는 브라우저는 처음부터 검게 보인다.
  */
 export function Statement({ text, by }: { text: string; by: string }) {
-  let offset = 0;
-  const words = text.split(" ").map((word) => {
-    const item = { word, at: offset };
-    offset += word.length + 1;
-    return item;
-  });
   return (
     <section className={styles.statement} aria-label="한 줄 요약">
       <p className={styles.statementText}>
-        {words.map(({ word, at }) => (
+        {splitWords(text).map(({ word, at }) => (
           <span key={at} className={styles.statementWord}>
             {word}{" "}
           </span>

@@ -24,7 +24,8 @@ import {
 } from "../db/schema";
 import { AppError, validate } from "../errors";
 import { requireActor } from "./auth";
-import { findProblemRow } from "./problems";
+import { findProblemRef } from "./problems";
+import { isUuid } from "./uuid";
 
 export function deadlineOf(startedAt: Date, durationMinutes: number): Date {
   return new Date(startedAt.getTime() + durationMinutes * 60_000);
@@ -38,9 +39,8 @@ export async function createSubmission(
 ): Promise<Submission> {
   const user = requireActor(actor, "learner");
   const parsed = validate(submissionInputSchema, input);
-  const problem = await findProblemRow(db, parsed.problemSlug, { includeDraft: false });
-  const caseCount = problem.examples.length + problem.hiddenTests.length;
-  if (parsed.results.length !== caseCount) {
+  const problem = await findProblemRef(db, parsed.problemSlug);
+  if (parsed.results.length !== problem.caseCount) {
     throw new AppError("VALIDATION", "채점 결과 수가 테스트 수와 다릅니다. 다시 제출해 주세요.");
   }
 
@@ -151,7 +151,7 @@ export async function getSubmission(
   id: string,
 ): Promise<SubmissionDetail> {
   const user = requireActor(actor);
-  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new AppError("NOT_FOUND", "제출을 찾지 못했습니다.");
+  if (!isUuid(id)) throw new AppError("NOT_FOUND", "제출을 찾지 못했습니다.");
   const [row] = await db
     .select({ userId: submissions.userId, companyId: assessments.companyId })
     .from(submissions)
@@ -172,20 +172,33 @@ export async function getSubmission(
 
 export async function getLearnerStats(db: Db, actor: SessionUser | null): Promise<LearnerStats> {
   const user = requireActor(actor);
-  const published = await db
-    .select({ id: problems.id, level: problems.level })
-    .from(problems)
-    .where(eq(problems.published, true));
-  const rows = await db
-    .select({
-      problemId: submissions.problemId,
-      solved: sql<boolean>`bool_or(${submissions.verdict} = 'accepted')`,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(submissions)
-    .where(eq(submissions.userId, user.id))
-    .groupBy(submissions.problemId);
+  // 두 질의는 서로 기다릴 까닭이 없으므로 함께 보낸다.
+  const [published, rows] = await Promise.all([
+    db
+      .select({ id: problems.id, level: problems.level })
+      .from(problems)
+      .where(eq(problems.published, true)),
+    db
+      .select({
+        problemId: submissions.problemId,
+        solved: sql<boolean>`bool_or(${submissions.verdict} = 'accepted')`,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(submissions)
+      .where(eq(submissions.userId, user.id))
+      .groupBy(submissions.problemId),
+  ]);
   const solvedIds = new Set(rows.filter((r) => r.solved).map((r) => r.problemId));
+  // 공개 문제를 한 번만 훑어 난이도마다 전체 수와 해결 수를 센다.
+  const perLevel = new Map<number, { total: number; solved: number }>(
+    LEVELS.map((level) => [level, { total: 0, solved: 0 }]),
+  );
+  for (const problem of published) {
+    const tally = perLevel.get(problem.level);
+    if (!tally) continue;
+    tally.total += 1;
+    if (solvedIds.has(problem.id)) tally.solved += 1;
+  }
   return {
     solved: solvedIds.size,
     attempted: rows.length,
@@ -193,15 +206,15 @@ export async function getLearnerStats(db: Db, actor: SessionUser | null): Promis
     totalProblems: published.length,
     byLevel: LEVELS.map((level) => ({
       level,
-      total: published.filter((p) => p.level === level).length,
-      solved: published.filter((p) => p.level === level && solvedIds.has(p.id)).length,
+      total: perLevel.get(level)?.total ?? 0,
+      solved: perLevel.get(level)?.solved ?? 0,
     })),
   };
 }
 
 export async function getNote(db: Db, actor: SessionUser | null, slug: string): Promise<Note> {
   const user = requireActor(actor);
-  const problem = await findProblemRow(db, slug);
+  const problem = await findProblemRef(db, slug);
   const [row] = await db
     .select()
     .from(notes)
@@ -226,7 +239,7 @@ export async function saveNote(
       `노트는 ${NOTE_TEXT_LIMIT.toLocaleString("ko-KR")}자까지 저장할 수 있습니다.`,
     );
   }
-  const problem = await findProblemRow(db, slug);
+  const problem = await findProblemRef(db, slug);
   const now = new Date();
   await db
     .insert(notes)

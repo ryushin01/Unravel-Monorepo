@@ -1,5 +1,6 @@
-import { LOGO_PATH, LOGO_VIEWBOX } from "@unravel/ui";
+import { cx, LOGO_PATH, LOGO_VIEWBOX } from "@unravel/ui";
 import type { ReactNode } from "react";
+import { splitWords } from "@/shared/lib";
 import styles from "./sky-hero.module.scss";
 
 // 새 떼: 작은 'v' 획을 흩어 놓는다(직접 그린 그림). [x, y, 크기]
@@ -24,15 +25,9 @@ const birds: [number, number, number][] = [
 /** 문장을 낱말로 나눠 차례로 떠오르게 한다(레퍼런스 hero__w). 화면 읽기 프로그램에는 문장 그대로 읽힌다. */
 function Words({ text }: { text: string }) {
   // 낱말마다 문장 안 시작 위치를 키로 쓴다(같은 낱말이 되풀이돼도 겹치지 않음).
-  let offset = 0;
-  const words = text.split(" ").map((word, order) => {
-    const item = { word, at: offset, order };
-    offset += word.length + 1;
-    return item;
-  });
   return (
     <>
-      {words.map(({ word, at, order }) => (
+      {splitWords(text).map(({ word, at, order }) => (
         <span key={at} className={styles.word} style={{ animationDelay: `${order * 45}ms` }}>
           {word}{" "}
         </span>
@@ -61,7 +56,7 @@ export function SkyHero({
   children?: ReactNode;
 }) {
   return (
-    <section className={`${styles.hero} ${tall ? styles.tall : ""}`} aria-labelledby="hero-title">
+    <section className={cx(styles.hero, tall && styles.tall)} aria-labelledby="hero-title">
       <div className={styles.sky} aria-hidden="true">
         <span className={styles.sun} />
         <span className={`${styles.cloud} ${styles.c1}`} />

@@ -1,3 +1,4 @@
+import { cx } from "../lib/cx";
 import styles from "./logo.module.scss";
 
 // Unravel 로고: 아래로 향한 쉐브론. 사용 허락을 받은 로고(thelastreviews)의 원본 SVG를 그대로 쓴다.
@@ -48,7 +49,7 @@ export function Logo({
   tone?: LogoTone;
 }) {
   return (
-    <span className={`${styles.logo} ${tone === "dark" ? styles.dark : ""}`}>
+    <span className={cx(styles.logo, tone === "dark" && styles.dark)}>
       <LogoMark size={size} tone={tone} />
       <span className={styles.word} aria-hidden="true">
         UNRAVEL

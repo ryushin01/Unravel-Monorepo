@@ -1,6 +1,6 @@
 "use client";
 
-import { createStepRevealer, type RevealState } from "@unravel/domain";
+import { createStepRevealer, pad2, type RevealState } from "@unravel/domain";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "./button";
 import { MarkdownView } from "./markdown-view";
@@ -76,7 +76,7 @@ export function StepReveal({
               tabIndex={-1}
               className={styles.title}
             >
-              <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
+              <span className={styles.number}>{pad2(index + 1)}</span>
               {step.title}
             </Heading>
             <MarkdownView>{step.content}</MarkdownView>

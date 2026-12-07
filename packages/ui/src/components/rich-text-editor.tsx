@@ -5,6 +5,7 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { type RichDoc, richDocSchema } from "@unravel/domain";
 import { useId } from "react";
+import { cx } from "../lib/cx";
 import styles from "./rich-text-editor.module.scss";
 
 export type RichTextEditorProps = {
@@ -32,9 +33,7 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const id = useId();
   const labelId = `${id}-label`;
-  const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null]
-    .filter(Boolean)
-    .join(" ");
+  const describedBy = cx(error ? `${id}-error` : null, hint ? `${id}-hint` : null);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [

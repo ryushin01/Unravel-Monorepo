@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
+import { cx } from "../lib/cx";
 import styles from "./field.module.scss";
 
 type FieldShell = {
@@ -15,7 +16,7 @@ function describedBy(
   hint: unknown,
   error: unknown,
 ): string | undefined {
-  return [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(" ") || undefined;
+  return cx(error ? errorId : null, hint ? hintId : null) || undefined;
 }
 
 function Shell({
@@ -65,7 +66,7 @@ export function TextField({
     <Shell id={fieldId} label={label} hint={hint} error={error} requiredMark={requiredMark}>
       <input
         id={fieldId}
-        className={[styles.control, className].filter(Boolean).join(" ")}
+        className={cx(styles.control, className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(`${fieldId}-hint`, `${fieldId}-error`, hint, error)}
         {...props}
@@ -91,7 +92,7 @@ export function TextAreaField({
     <Shell id={fieldId} label={label} hint={hint} error={error} requiredMark={requiredMark}>
       <textarea
         id={fieldId}
-        className={[styles.control, styles.textarea, className].filter(Boolean).join(" ")}
+        className={cx(styles.control, styles.textarea, className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(`${fieldId}-hint`, `${fieldId}-error`, hint, error)}
         {...props}
@@ -119,7 +120,7 @@ export function SelectField({
     <Shell id={fieldId} label={label} hint={hint} error={error} requiredMark={requiredMark}>
       <select
         id={fieldId}
-        className={[styles.control, styles.select, className].filter(Boolean).join(" ")}
+        className={cx(styles.control, styles.select, className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(`${fieldId}-hint`, `${fieldId}-error`, hint, error)}
         {...props}

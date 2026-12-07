@@ -4,19 +4,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { InviteForm } from "@/features/attempt";
 import { getSession } from "@/shared/api/index.server";
+import { type SearchParams, stringParam } from "@/shared/lib";
 import { Container, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./tests.module.scss";
 
 export const testsMetadata: Metadata = { title: "코딩 테스트 응시" };
 
-type Search = Promise<Record<string, string | string[] | undefined>>;
-
-export async function TestsBody({ searchParams }: { searchParams: Search }) {
+export async function TestsBody({ searchParams }: { searchParams: SearchParams }) {
   // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
   "use no memo";
   const params = await searchParams;
-  const code = typeof params.code === "string" ? params.code.slice(0, 6) : undefined;
+  const code = stringParam(params, "code")?.slice(0, 6);
   const user = await getSession();
   return (
     <Panel title="초대 코드로 시작하기" id="invite">
@@ -43,7 +42,7 @@ export async function TestsBody({ searchParams }: { searchParams: Search }) {
   );
 }
 
-export function TestsPage({ searchParams }: { searchParams: Search }) {
+export function TestsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container>
       <PageHeader

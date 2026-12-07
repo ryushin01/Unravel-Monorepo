@@ -109,3 +109,12 @@ pre {
     animation-iteration-count: 1 !important;
   }
 }
+
+// 화면 전환(<ViewTransition>)의 가상 요소는 위의 `*` 선택자에 걸리지 않으므로, 움직임 줄이기 설정에서는 따로 끈다.
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

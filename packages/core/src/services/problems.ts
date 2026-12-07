@@ -9,7 +9,7 @@ import {
   type SessionUser,
   toLevel,
 } from "@unravel/domain";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { problems, submissions } from "../db/schema";
 import { AppError, validate } from "../errors";
@@ -34,12 +34,44 @@ export const summaryColumns = {
 
 type SummaryRow = Pick<ProblemRow, keyof typeof summaryColumns>;
 
+/**
+ * 문제 화면에 필요한 열. 숨은 테스트(큰 입력이 들어 있어 문제 하나에 수백 KB)와 참고 풀이는 읽지 않고,
+ * 숨은 테스트가 몇 개인지만 DB에서 센다.
+ */
+export const detailColumns = {
+  ...summaryColumns,
+  statement: problems.statement,
+  starterCode: problems.starterCode,
+  examples: problems.examples,
+  steps: problems.steps,
+  timeLimitMs: problems.timeLimitMs,
+  memoryLimitMb: problems.memoryLimitMb,
+  editorial: problems.editorial,
+  hiddenCount: sql<number>`jsonb_array_length(${problems.hiddenTests})::int`,
+};
+
+type DetailRow = SummaryRow &
+  Pick<
+    ProblemRow,
+    | "statement"
+    | "starterCode"
+    | "examples"
+    | "steps"
+    | "timeLimitMs"
+    | "memoryLimitMb"
+    | "editorial"
+  > & { hiddenCount: number };
+
+type Counts = Map<string, { total: number; accepted: number }>;
+
 /** DB 값이 범위를 벗어나면 입문으로 본다. */
 function levelOf(value: number): Level {
   return toLevel(value) ?? 1;
 }
 
-async function submissionCounts(db: Db): Promise<Map<string, { total: number; accepted: number }>> {
+/** 문제마다 제출 수와 정답 수. problemIds를 주면 그 문제들만 센다(문제 하나를 볼 때 전체를 훑지 않게). */
+async function submissionCounts(db: Db, problemIds?: string[]): Promise<Counts> {
+  if (problemIds?.length === 0) return new Map();
   const rows = await db
     .select({
       problemId: submissions.problemId,
@@ -47,6 +79,7 @@ async function submissionCounts(db: Db): Promise<Map<string, { total: number; ac
       accepted: sql<number>`count(*) filter (where ${submissions.verdict} = 'accepted')::int`,
     })
     .from(submissions)
+    .where(problemIds ? inArray(submissions.problemId, problemIds) : undefined)
     .groupBy(submissions.problemId);
   return new Map(
     rows.map((row) => [
@@ -56,10 +89,7 @@ async function submissionCounts(db: Db): Promise<Map<string, { total: number; ac
   );
 }
 
-export function toSummary(
-  row: SummaryRow,
-  counts: Map<string, { total: number; accepted: number }>,
-): ProblemSummary {
+export function toSummary(row: SummaryRow, counts: Counts): ProblemSummary {
   const count = counts.get(row.id);
   return {
     id: row.id,
@@ -75,29 +105,23 @@ export function toSummary(
   };
 }
 
-export function toDetail(
-  row: ProblemRow,
-  counts: Map<string, { total: number; accepted: number }>,
-): ProblemDetail {
+export function toDetail(row: DetailRow, counts: Counts): ProblemDetail {
   return {
     ...toSummary(row, counts),
     statement: row.statement,
     starterCode: row.starterCode,
     examples: row.examples,
     steps: row.steps,
-    hiddenCount: row.hiddenTests.length,
+    hiddenCount: Number(row.hiddenCount),
     timeLimitMs: row.timeLimitMs,
     memoryLimitMb: row.memoryLimitMb,
     editorial: row.editorial ?? null,
   };
 }
 
-export function toFull(
-  row: ProblemRow,
-  counts: Map<string, { total: number; accepted: number }>,
-): ProblemFull {
+export function toFull(row: ProblemRow, counts: Counts): ProblemFull {
   return {
-    ...toDetail(row, counts),
+    ...toDetail({ ...row, hiddenCount: row.hiddenTests.length }, counts),
     hiddenTests: row.hiddenTests,
     referenceSolution: row.referenceSolution,
   };
@@ -128,20 +152,38 @@ export async function listProblems(db: Db, filter: unknown = {}): Promise<Proble
     .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title, "ko"));
 }
 
-export async function findProblemRow(
+/** 공개된 문제 하나를 주소 이름으로 찾는 조건 */
+const publishedBySlug = (slug: string) =>
+  and(eq(problems.slug, slug), eq(problems.published, true));
+
+const notFound = () => new AppError("NOT_FOUND", "문제를 찾지 못했습니다.");
+
+/**
+ * 제출·노트처럼 문제의 id와 이름, 테스트 수만 필요한 곳에서 쓴다.
+ * 테스트 내용을 읽지 않고 개수만 DB에서 센다.
+ */
+export async function findProblemRef(
   db: Db,
   slug: string,
-  { includeDraft = false } = {},
-): Promise<ProblemRow> {
-  const [row] = await db.select().from(problems).where(eq(problems.slug, slug)).limit(1);
-  if (!row || (!row.published && !includeDraft))
-    throw new AppError("NOT_FOUND", "문제를 찾지 못했습니다.");
-  return row;
+): Promise<{ id: string; slug: string; title: string; caseCount: number }> {
+  const [row] = await db
+    .select({
+      id: problems.id,
+      slug: problems.slug,
+      title: problems.title,
+      caseCount: sql<number>`(jsonb_array_length(${problems.examples}) + jsonb_array_length(${problems.hiddenTests}))::int`,
+    })
+    .from(problems)
+    .where(publishedBySlug(slug))
+    .limit(1);
+  if (!row) throw notFound();
+  return { ...row, caseCount: Number(row.caseCount) };
 }
 
 export async function getProblem(db: Db, slug: string): Promise<ProblemDetail> {
-  const row = await findProblemRow(db, slug);
-  return toDetail(row, await submissionCounts(db));
+  const [row] = await db.select(detailColumns).from(problems).where(publishedBySlug(slug)).limit(1);
+  if (!row) throw notFound();
+  return toDetail(row, await submissionCounts(db, [row.id]));
 }
 
 /**
@@ -154,7 +196,16 @@ export async function getJudgeCases(
   slug: string,
 ): Promise<JudgeCases> {
   requireActor(actor);
-  const row = await findProblemRow(db, slug);
+  const [row] = await db
+    .select({
+      examples: problems.examples,
+      hiddenTests: problems.hiddenTests,
+      timeLimitMs: problems.timeLimitMs,
+    })
+    .from(problems)
+    .where(publishedBySlug(slug))
+    .limit(1);
+  if (!row) throw notFound();
   return { cases: [...row.examples, ...row.hiddenTests], timeLimitMs: row.timeLimitMs };
 }
 
@@ -170,7 +221,7 @@ export async function problemStatuses(
     })
     .from(submissions)
     .innerJoin(problems, eq(submissions.problemId, problems.id))
-    .where(and(eq(submissions.userId, actor.id)))
+    .where(eq(submissions.userId, actor.id))
     .groupBy(problems.slug);
   return Object.fromEntries(rows.map((row) => [row.slug, row.solved ? "solved" : "tried"]));
 }

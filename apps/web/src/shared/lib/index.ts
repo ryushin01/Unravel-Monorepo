@@ -1,5 +1,5 @@
 export { buildRssFeed, escapeXml, type FeedChannel, type FeedItem } from "./feed";
-export { formatDateTime, percent } from "./format";
+export { formatDateTime, pad2, percent } from "./format";
 export {
   EDITOR_FONT_SIZES,
   readDraft,
@@ -9,6 +9,7 @@ export {
   writeEditorFont,
   writeNumber,
 } from "./prefs";
+export { type SearchParams, stringParam } from "./search-params";
 export {
   breadcrumbJsonLd,
   learningResourceJsonLd,
@@ -16,3 +17,4 @@ export {
   serializeJsonLd,
   websiteJsonLd,
 } from "./structured-data";
+export { useStoredNumber } from "./use-stored-number";

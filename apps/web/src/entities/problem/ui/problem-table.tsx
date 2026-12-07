@@ -1,6 +1,8 @@
 import type { ProblemSummary } from "@unravel/domain";
 import { Badge, LevelBadge } from "@unravel/ui";
 import Link from "next/link";
+import { ViewTransition } from "react";
+import { pad2, percent } from "@/shared/lib";
 import styles from "./problem.module.scss";
 
 const statusText = { solved: "해결", tried: "도전 중" } as const;
@@ -18,17 +20,16 @@ export function ProblemTable({
     <ol className={styles.list} aria-label={caption}>
       {problems.map((problem, index) => {
         const status = statuses[problem.slug];
-        const rate = problem.submissionCount
-          ? Math.round((problem.acceptedCount / problem.submissionCount) * 100)
-          : null;
         return (
           <li key={problem.slug} className={styles.item}>
             <span className={styles.index} aria-hidden="true">
-              {String(index + 1).padStart(2, "0")}
+              {pad2(index + 1)}
             </span>
             <div className={styles.main}>
               <Link href={`/problems/${problem.slug}`} className={styles.title}>
-                {problem.title}
+                <ViewTransition name={`problem-title-${problem.slug}`}>
+                  <span>{problem.title}</span>
+                </ViewTransition>
               </Link>
               <p className={styles.summary}>{problem.summary}</p>
               <p className={styles.tags}>
@@ -39,7 +40,9 @@ export function ProblemTable({
             </div>
             <div className={styles.side}>
               <LevelBadge level={problem.level} />
-              <span className={styles.rate}>정답률 {rate === null ? "—" : `${rate}%`}</span>
+              <span className={styles.rate}>
+                정답률 {percent(problem.acceptedCount, problem.submissionCount)}
+              </span>
               {status ? (
                 <Badge tone={status === "solved" ? "ok" : "ember"}>{statusText[status]}</Badge>
               ) : null}

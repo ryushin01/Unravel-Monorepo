@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { StatusToggle } from "@/features/assessment-manage";
 import { api, getSession, sessionToken } from "@/shared/api/index.server";
-import { formatDateTime } from "@/shared/lib";
+import { formatDateTime, type SearchParams } from "@/shared/lib";
 import { Container, Loading, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./detail.module.scss";
@@ -16,14 +16,13 @@ import { RegradeButton } from "./regrade-button";
 export const companyDetailMetadata: Metadata = { title: "코딩 테스트 결과" };
 
 type Params = Promise<{ id: string }>;
-type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export async function CompanyDetailBody({
   params,
   searchParams,
 }: {
   params: Params;
-  searchParams: Search;
+  searchParams: SearchParams;
 }) {
   // 정적 데모는 이 본문을 브라우저에서 함수로 불러 쓰므로(DemoAsync) React Compiler의 메모 캐시를 끈다.
   "use no memo";
@@ -152,7 +151,7 @@ export function CompanyDetailPage({
   searchParams,
 }: {
   params: Params;
-  searchParams: Search;
+  searchParams: SearchParams;
 }) {
   return (
     <Container>
