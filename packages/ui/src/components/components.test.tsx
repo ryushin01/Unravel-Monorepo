@@ -194,4 +194,28 @@ describe("EditorialReveal", () => {
     await user.click(screen.getByRole("button", { name: "모범 답안 해설 펼치기" }));
     expect(screen.getByRole("heading", { name: "접근 방법" })).toHaveFocus();
   });
+
+  it("흔한 실수와 복잡도 설명의 백틱 구간은 글자가 아니라 코드로 보여 준다", async () => {
+    const user = userEvent.setup();
+    render(
+      <EditorialReveal
+        solved
+        editorial={{
+          ...sampleEditorial,
+          complexityNote: "`Map` 조회가 O(1)이라 한 번만 훑습니다.",
+          pitfalls: ["개수만 세어 `([)]`를 통과시킵니다.", "짝이 없는 ` 하나는 그대로 둡니다."],
+        }}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "모범 답안 해설 펼치기" }));
+    const [first, second] = screen
+      .getAllByRole("listitem")
+      .filter((item) => item.closest("ul")?.className.includes("pitfalls"));
+    expect(first).toHaveTextContent("개수만 세어 ([)]를 통과시킵니다.");
+    expect(first?.querySelector("code")).toHaveTextContent("([)]");
+    // 짝이 맞지 않는 백틱은 글자 그대로 둔다.
+    expect(second).toHaveTextContent("짝이 없는 ` 하나는 그대로 둡니다.");
+    expect(second?.querySelector("code")).toBeNull();
+    expect(screen.getByText("Map")).toHaveProperty("tagName", "CODE");
+  });
 });

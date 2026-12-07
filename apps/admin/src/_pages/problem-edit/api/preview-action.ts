@@ -1,30 +1,13 @@
+// 편집 중인 마크다운을 미리 그려 주는 서버 액션입니다("use server"라 서버에서만 실행됩니다).
+// 유저 웹과 같은 파이프라인으로 그리므로 미리보기와 실제 화면이 같습니다. unified·Shiki·KaTeX 같은 무거운 도구가 편집기(브라우저) 번들에 실리지 않습니다.
 "use server";
 
-import { MARKDOWN_LIMIT } from "@unravel/domain";
-import { renderMarkdown } from "@unravel/markdown";
-import type { ReactNode } from "react";
-import { z } from "zod";
 import { requireAdmin } from "@/shared/api/index.server";
+import { type PreviewResult, renderPreview } from "../lib/render-preview";
 
-const previewSchema = z.object({
-  source: z.string().max(MARKDOWN_LIMIT),
-  headingOffset: z.number().int().min(0).max(3),
-});
-
-/**
- * 편집 중인 마크다운을 유저 웹과 같은 서버 파이프라인(sanitize 포함)으로 그려 돌려준다.
- * 편집기(클라이언트)에는 unified·Shiki·KaTeX가 실리지 않는다. 운영자만 부를 수 있다.
- */
-export async function previewMarkdownAction(
-  input: unknown,
-): Promise<{ ok: true; view: ReactNode } | { ok: false; message: string }> {
+// input이 unknown인 이유: 브라우저가 보낸 값은 믿을 수 없어 renderPreview가 zod로 검증합니다.
+export async function previewMarkdownAction(input: unknown): Promise<PreviewResult> {
+  // 서버 액션은 누구나 주소를 알면 부를 수 있는 공개 창구입니다. 그래서 액션마다 권한을 다시 확인합니다.
   await requireAdmin();
-  const parsed = previewSchema.safeParse(input);
-  if (!parsed.success)
-    return { ok: false, message: `본문은 ${MARKDOWN_LIMIT.toLocaleString("en-US")}자까지입니다.` };
-  const view = await renderMarkdown(parsed.data.source, {
-    idPrefix: "preview",
-    headingOffset: parsed.data.headingOffset,
-  });
-  return { ok: true, view };
+  return renderPreview(input);
 }

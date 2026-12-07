@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.9.1",
+    date: "2026-12-08",
+    summary:
+      "변경: 화면 전환: 문제 목록의 제목과 문제 화면의 제목(h1)에 React <ViewTransition>을 달아, 목록과 상세를 오갈 때 제목이 이어지며 움직임. 최신 React 문법: 응시 타이머(Countdown)와 풀이 화면(SolveWorkspace)의 Effect를 useEffectEvent로 바꿔 의존성 배열 예외(biome-ignore)를 없앰. / 수정: 인트로 화면의 '움직임 줄이기' 변화 리스너가 화면을 떠난 뒤에도 남던 문제 모범 답안 해설의 흔한 실수·복잡도 설명에서 백틱( )이 글자 그대로 보이던 문제. / 추가: packages/core 테스트: 노트 글자 수 한도, 공개되지 않은 문제로 코딩 테스트 만들기 거절, 초대 코드 모양, 응시 시간이 끝난 뒤의 제출 거절(서버 시각), 새 문제 만들기",
+  },
+  {
     version: "1.9.0",
     date: "2026-12-08",
     summary:

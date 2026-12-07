@@ -1,7 +1,8 @@
-// 정적 데모(NEXT_PUBLIC_STATIC_DEMO=1, Cloudflare Pages) 빌드의 라우트. next.config의 pageExtensions가 이 파일만 고른다.
-// 정적 파일에는 응답 헤더를 붙일 수 없어, 채점 워커 헤더를 내보내 두면 scripts/pages-files.mjs가 _headers로 옮기고 이 파일은 지운다.
+// 정적 데모 빌드에서만 쓰이는 파일입니다. 정적 파일에는 응답 헤더를 붙일 수 없어서, 채점 워커에 붙일 헤더를 JSON으로 내보내 둡니다.
+// 빌드 뒤 scripts/pages-files.mjs가 이 JSON을 읽어 Cloudflare Pages의 _headers 파일로 옮기고, 이 JSON 파일은 지웁니다.
 import { judgeWorkerHeaders } from "@unravel/judge/worker-source";
 
+// 빌드할 때 한 번만 만들어 파일로 둡니다.
 export const dynamic = "force-static";
 
 export function GET() {

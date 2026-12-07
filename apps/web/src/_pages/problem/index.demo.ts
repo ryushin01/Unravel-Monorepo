@@ -1,5 +1,5 @@
-// 정적 데모(NEXT_PUBLIC_STATIC_DEMO=1) 빌드에서 index.ts 대신 쓰는 공개 API(turbopack.resolveExtensions).
-// 데모 화면은 서버 빌드의 클라이언트 번들에 서버 모듈이 끌려 들어가지 않도록 여기서만 내보낸다.
+// 정적 데모 빌드에서 index.ts 대신 연결되는 공개 목록입니다(turbopack.resolveExtensions가 x.demo.ts를 먼저 고릅니다).
+// 데모 화면을 여기서만 내보내는 이유: index.ts에 넣으면 서버 빌드의 브라우저 번들에 서버 전용 모듈이 끌려 들어갑니다.
 
 export { ProblemDemoPage } from "./ui/problem-demo-page";
 export { ProblemPage, problemMetadata } from "./ui/problem-page";

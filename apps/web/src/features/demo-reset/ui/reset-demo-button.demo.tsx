@@ -1,6 +1,7 @@
+// 정적 데모 빌드에서 reset-demo-button.tsx 대신 쓰이는 파일입니다.
+// 레이아웃(서버 컴포넌트)에서 그리지만, 정적 데모의 액션은 브라우저 함수라 서버에서 브라우저로 넘길 수 없습니다. 그래서 이 버튼을 클라이언트 컴포넌트로 둡니다.
 "use client";
 
-// 정적 데모 빌드에서 reset-demo-button.tsx 대신 쓰인다. 레이아웃(서버)에서 그리지만 액션이 브라우저 함수라 클라이언트 컴포넌트로 둔다.
 import { Button } from "@unravel/ui";
 import { resetDemoAction } from "../api/actions";
 

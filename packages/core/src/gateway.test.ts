@@ -121,6 +121,34 @@ describe("문제와 제출", () => {
     });
   });
 
+  it("작성 중 문제는 상세·채점용 테스트·노트·제출 어디에서도 찾을 수 없다", async () => {
+    const token = await login(seedAccounts.learner.email);
+    const hidden = { code: "NOT_FOUND" };
+    await expect(gateway.getProblem("zigzag-reading")).rejects.toMatchObject(hidden);
+    await expect(gateway.getJudgeCases(token, "zigzag-reading")).rejects.toMatchObject(hidden);
+    await expect(gateway.getNote(token, "zigzag-reading")).rejects.toMatchObject(hidden);
+    await expect(
+      gateway.createSubmission(token, {
+        problemSlug: "zigzag-reading",
+        code: "function solution() {}",
+        results: passed(3),
+      }),
+    ).rejects.toMatchObject(hidden);
+  });
+
+  it("문제 상세의 숨은 테스트 수와 제출 수는 그 문제의 것만 센다", async () => {
+    // 큰 숨은 테스트가 있는 문제도 개수만 내려온다(내용은 제출할 때 따로 받는다).
+    const big = await gateway.getProblem("tension-log");
+    expect(big.hiddenCount).toBe(5);
+    expect(big).not.toHaveProperty("referenceSolution");
+    // 시드 기록: '남은 실 모두 더하기'는 세 학습자가 한 번씩 냈고 그중 둘이 정답이다.
+    const seeded = await gateway.getProblem("thread-total");
+    expect(seeded.submissionCount).toBe(3);
+    expect(seeded.acceptedCount).toBe(2);
+    const untouched = await gateway.getProblem("overlap-area");
+    expect(untouched.submissionCount).toBe(0);
+  });
+
   it("제출하면 서버가 사례별 결과로 판정을 다시 계산하고 기록한다", async () => {
     const token = await login(seedAccounts.learner3.email);
     const created = await gateway.createSubmission(token, {
@@ -171,6 +199,20 @@ describe("문제와 제출", () => {
         content: [{ type: "image", attrs: { src: "x" } }],
       }),
     ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
+  it("노트는 글자 수 한도를 넘으면 저장하지 않는다", async () => {
+    const token = await login(seedAccounts.learner.email);
+    const long = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "가".repeat(5_001) }] }],
+    };
+    await expect(gateway.saveNote(token, "thread-total", long)).rejects.toMatchObject({
+      code: "VALIDATION",
+      message: expect.stringContaining("5,000자"),
+    });
+    // 거절된 뒤에는 아무것도 저장되지 않아 빈 노트로 읽힌다.
+    expect((await gateway.getNote(token, "thread-total")).updatedAt).toBeNull();
   });
 });
 
@@ -227,6 +269,51 @@ describe("기업 코딩 테스트", () => {
     expect(detail.attempts[0]?.submissions[0]?.code).toBe("x");
   });
 
+  it("공개되지 않은 문제로는 테스트를 만들 수 없고, 초대 코드 모양이 틀리면 찾지 않는다", async () => {
+    const company = await login(seedAccounts.company.email);
+    await expect(
+      gateway.createAssessment(company, {
+        title: "작성 중 문제 테스트",
+        description: "",
+        durationMinutes: 30,
+        problemSlugs: ["thread-total", "zigzag-reading"],
+      }),
+    ).rejects.toMatchObject({
+      code: "VALIDATION",
+      fieldErrors: { problemSlugs: "공개된 문제만 고를 수 있습니다." },
+    });
+    await expect(gateway.getAssessmentByCode("짧음")).rejects.toMatchObject({
+      code: "VALIDATION",
+      fieldErrors: { code: "초대 코드는 영문·숫자 6자입니다." },
+    });
+  });
+
+  it("응시 시간이 끝난 뒤의 제출은 받지 않는다(서버 시각 기준)", async () => {
+    const company = await login(seedAccounts.company.email);
+    const created = await gateway.createAssessment(company, {
+      title: "시간 제한 확인",
+      description: "",
+      durationMinutes: 10,
+      problemSlugs: ["thread-total"],
+    });
+    const learner = await login(seedAccounts.learner2.email);
+    const attempt = await gateway.startAttempt(learner, created.inviteCode);
+    // 브라우저의 타이머를 믿지 않는다. 서버 시각이 마감(시작 + 10분)을 지나면 거절한다.
+    const now = jest.spyOn(Date, "now").mockReturnValue(Date.now() + 11 * 60_000);
+    try {
+      await expect(
+        gateway.createSubmission(learner, {
+          problemSlug: "thread-total",
+          code: "x",
+          results: passed(7),
+          attemptId: attempt.id,
+        }),
+      ).rejects.toMatchObject({ code: "CONFLICT", message: "응시 시간이 끝났습니다." });
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it("다른 역할은 기업 기능을 쓸 수 없고, 마감한 테스트는 초대 코드로 찾을 수 없다", async () => {
     const learner = await login(seedAccounts.learner.email);
     await expect(gateway.listAssessments(learner)).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -260,6 +347,28 @@ describe("백오피스", () => {
     ).rejects.toMatchObject({
       code: "CONFLICT",
       fieldErrors: { slug: "이미 쓰는 주소 이름입니다." },
+    });
+  });
+
+  it("id 없이 저장하면 새 문제를 만들고, 없는 id는 찾지 못한다", async () => {
+    const admin = await login(seedAccounts.admin.email);
+    const base = (await gateway.adminListProblems(admin)).find((p) => p.slug === "thread-total");
+    if (!base) throw new Error("기준 문제가 없습니다.");
+    const full = await gateway.adminGetProblem(admin, base.id);
+    const created = await gateway.adminSaveProblem(admin, {
+      ...full,
+      id: undefined,
+      slug: "thread-total-copy",
+      title: "남은 실 모두 더하기(복사)",
+      published: false,
+    });
+    expect(created.id).not.toBe(base.id);
+    expect(created.hiddenTests).toEqual(full.hiddenTests);
+    expect(created.submissionCount).toBe(0);
+    // 비공개로 만들었으므로 학습자 목록에는 나타나지 않는다.
+    expect((await gateway.listProblems()).some((p) => p.slug === "thread-total-copy")).toBe(false);
+    await expect(gateway.adminGetProblem(admin, "not-a-uuid")).rejects.toMatchObject({
+      code: "NOT_FOUND",
     });
   });
 });

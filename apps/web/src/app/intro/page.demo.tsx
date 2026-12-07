@@ -1,2 +1,2 @@
-// 정적 데모(NEXT_PUBLIC_STATIC_DEMO=1, Cloudflare Pages) 빌드의 라우트. next.config의 pageExtensions가 이 파일만 고른다.
+// 정적 데모 빌드에서 쓰이는 인트로 라우트입니다. 인트로 화면은 데이터를 읽지 않아 서버 빌드와 같은 화면을 그대로 씁니다.
 export { IntroPage as default, introMetadata as metadata } from "@/_pages/intro";
