@@ -12,17 +12,17 @@
     "openapi": "tsx scripts/openapi.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.5.17",
-    "@nestjs/common": "^12.6.0",
-    "@nestjs/core": "^12.6.0",
-    "@nestjs/platform-express": "^12.6.0",
-    "@nestjs/swagger": "^12.1.2",
+    "@electric-sql/pglite": "^0.6.1",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/swagger": "^12.1.3",
     "@unravel/core": "workspace:*",
     "@unravel/domain": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
     "openapi-fetch": "0.17.0",
-    "postgres": "^4.1.1",
+    "postgres": "^4.2.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"

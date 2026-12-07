@@ -39,16 +39,16 @@
     "prepare": "husky || true"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.10",
     "@lhci/cli": "^0.16.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@size-limit/file": "^14.3.0",
     "autocannon": "^9.0.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.3",
     "postcss": "^8",
     "size-limit": "^14.3.0",
-    "stylelint": "^18.1.0",
+    "stylelint": "^18.2.0",
     "stylelint-config-standard-scss": "^18.0.0",
     "turbo": "^2.11.13",
     "typescript": "~6.0.3"
