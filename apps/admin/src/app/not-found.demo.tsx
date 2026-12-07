@@ -1,2 +1,2 @@
-// 정적 데모(NEXT_PUBLIC_STATIC_DEMO=1, Cloudflare Pages) 빌드의 라우트. next.config의 pageExtensions가 이 파일만 고른다.
+// 정적 데모 빌드에서 쓰이는 "찾을 수 없음" 화면입니다. Cloudflare Pages가 없는 주소에 이 화면(404.html)을 보여 줍니다.
 export { NotFoundPage as default } from "@/_pages/not-found";

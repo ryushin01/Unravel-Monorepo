@@ -1,8 +1,10 @@
+// 백오피스 바닥글입니다: 가는 선, 붉은 타일 로고와 이름, 링크 묶음 세 개.
 import { LogoMark } from "@unravel/ui";
 import Link from "next/link";
 import { webUrl } from "@/shared/config";
 import styles from "./admin-footer.module.scss";
 
+// 링크 묶음을 데이터로 적어 두고 아래에서 돌며 그립니다. 다른 사이트로 가는 링크에는 external 표시를 붙입니다.
 const columns = [
   {
     title: "바로가기",
@@ -33,11 +35,11 @@ const columns = [
   },
 ];
 
-/** 아래쪽 바닥글: 가는 선, 붉은 타일 로고와 이름, 고정폭 대문자 라벨의 링크 묶음(레퍼런스 ft) */
 export function AdminFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.brand}>
+        {/* 로고는 꾸밈이라 숨깁니다(옆에 이름이 글자로 있습니다). */}
         <span className={styles.tile} aria-hidden="true">
           <LogoMark size={14} />
         </span>
@@ -47,11 +49,13 @@ export function AdminFooter() {
         </p>
       </div>
       {columns.map((column) => (
+        // 묶음마다 <nav>로 감싸고 이름을 붙입니다. 화면 읽기 프로그램에서 "바닥글 바로가기" 같은 영역으로 옮겨 갈 수 있습니다.
         <nav key={column.title} aria-label={`바닥글 ${column.title}`} className={styles.column}>
           <p className={styles.label}>{column.title}</p>
           <ul className={styles.links}>
             {column.links.map((link) => (
               <li key={link.href}>
+                {/* 다른 사이트는 <a>, 백오피스 안의 화면은 <Link>로 엽니다. "external" in link는 그 표시가 있는지 확인합니다. */}
                 {"external" in link ? (
                   <a href={link.href}>{link.label}</a>
                 ) : (
