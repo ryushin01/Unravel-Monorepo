@@ -97,7 +97,10 @@ test.describe("문제", () => {
     const list = page.getByRole("list", { name: "문제 목록" });
     await expect(list.getByRole("listitem")).toHaveCount(20);
     const pager = page.getByRole("navigation", { name: "쪽 이동" });
-    await expect(pager.getByRole("link", { name: "1쪽" })).toHaveAttribute("aria-current", "page");
+    await expect(pager.getByRole("link", { name: /^1\s?쪽$/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await pager.getByRole("link", { name: "다음" }).click();
     await expect(page).toHaveURL(/page=2/);
     await expect(page.getByText("100문제 · 2/5쪽")).toBeVisible();

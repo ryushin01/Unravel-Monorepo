@@ -44,9 +44,10 @@ export function Pagination({
               href={href(n)}
               className={styles.pageLink}
               aria-current={n === page ? "page" : undefined}
-              aria-label={`${n}쪽`}
             >
+              {/* 보이는 숫자 뒤에 화면 읽기용 "쪽"을 붙여 이름이 "2쪽"이 됩니다. 보이는 글자가 이름 안에 있어야 합니다(WCAG 2.5.3). */}
               {n}
+              <span className="visuallyHidden">쪽</span>
             </Link>
           </li>
         ))}
