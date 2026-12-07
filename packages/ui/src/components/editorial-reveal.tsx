@@ -4,6 +4,7 @@
 
 import { type Editorial, type Language, languageLabel } from "@unravel/domain";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { inlineCode } from "../lib/inline-code";
 import { Button } from "./button";
 import styles from "./editorial-reveal.module.scss";
 import { MarkdownView } from "./markdown-view";
@@ -156,7 +157,7 @@ export function EditorialReveal({
         </dl>
         {/* 복잡도 설명은 있을 때만 그립니다. */}
         {editorial.complexityNote ? (
-          <p className={styles.note}>{editorial.complexityNote}</p>
+          <p className={styles.note}>{inlineCode(editorial.complexityNote)}</p>
         ) : null}
       </section>
 
@@ -165,7 +166,7 @@ export function EditorialReveal({
         <ul className={styles.pitfalls}>
           {/* 흔한 실수 목록입니다. 문장이 서로 다르므로 문장 자체를 key로 씁니다. */}
           {editorial.pitfalls.map((pitfall) => (
-            <li key={pitfall}>{pitfall}</li>
+            <li key={pitfall}>{inlineCode(pitfall)}</li>
           ))}
         </ul>
       </section>
