@@ -1,6 +1,6 @@
 // 정적 데모(브라우저) 빌드에서 ids.ts 대신 연결되는 파일입니다. node:crypto 대신 @noble/hashes의 SHA-1로 서버와 똑같은 id를 만듭니다.
-import { sha1 } from "@noble/hashes/legacy";
-import { bytesToHex } from "@noble/hashes/utils";
+import { sha1 } from "@noble/hashes/legacy.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
 
 // 이름에서 언제나 같은 UUID를 만듭니다.
 export function seedId(name: string): string {

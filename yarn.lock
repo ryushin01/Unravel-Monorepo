@@ -2230,10 +2230,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/hashes@npm:^1.1.5, @noble/hashes@npm:^1.8.0":
+"@noble/hashes@npm:^1.1.5":
   version: 1.8.0
   resolution: "@noble/hashes@npm:1.8.0"
   checksum: 10c0/06a0b52c81a6fa7f04d67762e08b2c476a00285858150caeaaff4037356dd5e119f45b2a530f638b77a5eeca013168ec1b655db41bae3236cb2e9d511484fc77
+  languageName: node
+  linkType: hard
+
+"@noble/hashes@npm:^2.4.0":
+  version: 2.5.0
+  resolution: "@noble/hashes@npm:2.5.0"
+  checksum: 10c0/107dc0923367948e8ef08a61c1c86c60577ad355e6a551602c65cc63bbbc394c8be99ceb9d9615d4a2b4d990696df04ef7def58340ed64cef4e1357091ffb150
   languageName: node
   linkType: hard
 
@@ -4754,7 +4761,7 @@ __metadata:
   resolution: "@unravel/core@workspace:packages/core"
   dependencies:
     "@electric-sql/pglite": "npm:^0.5.17"
-    "@noble/hashes": "npm:^1.8.0"
+    "@noble/hashes": "npm:^2.4.0"
     "@swc/core": "npm:^1.16.22"
     "@swc/jest": "npm:^0.2.39"
     "@types/jest": "npm:^30.0.0"
