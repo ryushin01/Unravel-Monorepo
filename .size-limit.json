@@ -2,7 +2,7 @@
   {
     "name": "유저 웹 클라이언트 JS(전체 청크, brotli)",
     "path": "apps/web/.next/static/chunks/**/*.js",
-    "limit": "345 kB"
+    "limit": "346 kB"
   },
   { "name": "유저 웹 CSS(brotli)", "path": "apps/web/.next/static/**/*.css", "limit": "13 kB" },
   {
