@@ -1,5 +1,7 @@
+// 유저 웹 화면들이 함께 쓰는 페이지 틀(본문 폭·머리·제목) 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 본문 틀: 화면 양옆에 1rem씩 남기고 72rem까지만 넓히며 가운데에 둡니다.
 .container,
 .wide {
   display: grid;
@@ -9,10 +11,12 @@
   margin-inline: auto;
 }
 
+// 넓은 틀: 표·편집기처럼 넓은 화면은 96rem까지 넓힙니다.
 .wide {
   width: min(100% - 2rem, 96rem);
 }
 
+// 페이지 머리: 소제목·제목·안내를 쌓고 아래 구분선을 둡니다.
 .header {
   position: relative;
   display: grid;
@@ -21,12 +25,14 @@
   border-bottom: 1px solid $line;
 }
 
+// 제목 위의 작은 소제목(계기판 글자, 주황)입니다.
 .kicker {
   @include hud-label;
 
   color: $ember;
 }
 
+// 페이지 제목: 화면 폭에 따라 1.9rem~2.8rem 사이로 글자 크기가 바뀌고, 붉은 빛 번짐을 둡니다.
 .title {
   font-family: $font-serif;
   font-size: clamp(1.9rem, 4vw, 2.8rem);
@@ -35,6 +41,7 @@
   text-shadow: 0 0 24px rgb(255 45 18 / 25%);
 }
 
+// 제목 아래 안내 문단: 읽기 좋게 44rem까지만 넓히고 기울인 세리프로 둡니다.
 .lead {
   max-width: 44rem;
   font-family: $font-serif;
@@ -43,6 +50,7 @@
   color: $muted;
 }
 
+// 머리 아래 버튼 줄입니다.
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -50,6 +58,7 @@
   margin-top: 0.6rem;
 }
 
+// 불러오는 중 안내를 가운데에 둡니다.
 .loading {
   @include hud-label;
 

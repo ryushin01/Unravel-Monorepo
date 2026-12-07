@@ -1,11 +1,14 @@
+// 코딩 테스트 응시 기능(초대 코드 입력·남은 시간·응시 마치기)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 초대 코드 입력 폼: 입력칸이 너무 넓어지지 않게 26rem까지만 늘립니다.
 .invite {
   display: grid;
   gap: 1rem;
   max-width: 26rem;
 }
 
+// 남은 시간 표시 상자: 내용 크기만큼만 차지하는 격자로 라벨과 숫자를 쌓습니다.
 .countdown {
   display: inline-grid;
   gap: 0.1rem;
@@ -13,10 +16,12 @@
   border: 1px solid $line-strong;
 }
 
+// "남은 시간" 라벨은 계기판 글자 모양입니다.
 .countLabel {
   @include hud-label;
 }
 
+// 남은 시간 숫자: 고정폭 글꼴로 숫자가 바뀌어도 너비가 흔들리지 않게 합니다.
 .countValue,
 .countUrgent {
   font-family: $font-mono;
@@ -24,11 +29,13 @@
   letter-spacing: 0.08em;
 }
 
+// 남은 시간이 5분 미만이면 주황(ember)으로 바꾸고 빛 번짐을 더해 눈에 띄게 합니다.
 .countUrgent {
   color: $ember;
   text-shadow: 0 0 12px $glow;
 }
 
+// 응시 마치기 버튼과 안내를 한 줄에 두고, 좁으면 다음 줄로 넘깁니다.
 .finish {
   display: flex;
   flex-wrap: wrap;

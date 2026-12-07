@@ -1,10 +1,13 @@
+// 코딩 테스트 응시 화면(점수 줄·문제 탭·문제와 편집기)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 점수 줄, 탭, 문제 영역을 세로로 쌓습니다.
 .workspace {
   display: grid;
   gap: 1.2rem;
 }
 
+// 점수·남은 시간·마치기 버튼 줄: 양 끝으로 벌리고 좁으면 다음 줄로 넘깁니다.
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -13,6 +16,7 @@
   justify-content: space-between;
 }
 
+// 점수 숫자는 고정폭 글꼴로, 강조 부분만 크게 주황으로 둡니다.
 .score {
   font-family: $font-mono;
 
@@ -22,10 +26,12 @@
   }
 }
 
+// 응시를 마쳤다는 안내는 성공 색으로 둡니다.
 .done {
   color: $ok;
 }
 
+// 문제 탭 줄: 탭 아래에 구분선을 둡니다.
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -33,6 +39,7 @@
   border-bottom: 1px solid $line;
 }
 
+// 탭 버튼: 누르기 쉬운 높이(44px)를 두고, 아래 테두리는 없애 구분선과 이어 보이게 합니다.
 .tab {
   display: inline-flex;
   gap: 0.6rem;
@@ -45,6 +52,7 @@
   border: 1px solid transparent;
   border-bottom: 0;
 
+  // 고른 탭은 글자를 밝히고 붉은 배경과 진한 테두리로 표시합니다(aria-selected로 상태와 모양을 함께 맞춤).
   &[aria-selected="true"] {
     color: $cream;
     background: rgb(216 54 31 / 16%);
@@ -52,6 +60,7 @@
   }
 }
 
+// 탭 안의 문제 번호와 최고 결과 표시는 작은 고정폭 글자로 둡니다.
 .tabNo,
 .tabBest {
   font-family: $font-mono;
@@ -59,22 +68,26 @@
   color: $ember;
 }
 
+// 문제 본문과 편집기를 두 칸으로 나눕니다. minmax(0, …)는 긴 코드가 칸을 밀어 넓히지 않게 합니다.
 .panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 2rem;
 
+  // 64rem 이하의 좁은 화면에서는 한 칸으로 쌓습니다.
   @media (width <= 64rem) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+// 문제 본문: 내용이 짧아도 위쪽에 붙여 둡니다.
 .statement {
   display: grid;
   gap: 0.8rem;
   align-content: start;
 }
 
+// 문제 제목은 세리프 글꼴로 크게 둡니다.
 .title {
   font-family: $font-serif;
   font-size: 1.8rem;

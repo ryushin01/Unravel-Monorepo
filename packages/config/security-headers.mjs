@@ -13,12 +13,16 @@ export function securityHeaders({ sameOriginFrames = false, wasm = false } = {})
   const csp = [
     // 기본은 "같은 출처만"입니다. 아래 줄들이 종류별로 조금씩 풉니다.
     "default-src 'self'",
+    // 스크립트는 같은 출처와 인라인만 허용합니다. 개발 중엔 eval, 정적 데모엔 WASM 컴파일을 더합니다.
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${wasm ? " 'wasm-unsafe-eval'" : ""}`,
+    // 스타일은 같은 출처와 인라인(Next.js가 넣는 style)만 허용합니다.
     "style-src 'self' 'unsafe-inline'",
     // 이미지는 같은 출처와 data:·blob:만, 글꼴은 같은 출처와 data:만 허용합니다. 바깥 서버에 요청이 가지 않습니다.
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
+    // fetch·웹소켓은 같은 출처만 허용합니다. 개발 중엔 빠른 새로 고침용 웹소켓을 더합니다.
     `connect-src 'self'${dev ? " ws:" : ""}`,
+    // Web Worker(채점 워커 등)는 같은 출처 파일만 띄울 수 있습니다.
     "worker-src 'self'",
     // 플러그인(object)은 금지, base 주소와 폼 보내는 곳은 같은 출처만 허용합니다.
     "object-src 'none'",

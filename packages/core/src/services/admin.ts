@@ -81,6 +81,7 @@ export async function adminListProblems(
   actor: SessionUser | null,
 ): Promise<ProblemSummary[]> {
   requireActor(actor, "admin");
+  // 문제 목록과 문제별 제출 수를 동시에 읽습니다.
   const [rows, counts] = await Promise.all([
     db.select(summaryColumns).from(problems).orderBy(asc(problems.level), asc(problems.title)),
     submissionCounts(db),
@@ -159,6 +160,7 @@ export async function adminListUsers(db: Db, actor: SessionUser | null): Promise
       submissionCount: sql<number>`(select count(*)::int from ${submissions} where ${submissions.userId} = ${users.id})`,
     })
     .from(users)
+    // 회사가 없는 계정(학습자·운영자)도 빠지지 않게 leftJoin으로 붙입니다.
     .leftJoin(companies, eq(users.companyId, companies.id))
     .orderBy(asc(users.createdAt), asc(users.email));
   return rows.map((row) => ({
@@ -176,5 +178,6 @@ export async function adminListSubmissions(
   { days = 30 }: { days?: number } = {},
 ): Promise<SubmissionDetail[]> {
   requireActor(actor, "admin");
+  // 지금부터 days일 전 이후의 제출만 최신순으로 읽습니다.
   return querySubmissions(db, gte(submissions.createdAt, new Date(Date.now() - days * DAY)), 100);
 }

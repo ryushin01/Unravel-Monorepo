@@ -47,6 +47,7 @@ export class ActorGuard implements CanActivate {
 export const Actor = createParamDecorator(
   (_data: unknown, context: ExecutionContext): SessionUser | null => {
     const request = context.switchToHttp().getRequest<ActorRequest>();
+    // 가드가 붙인 사용자를 돌려주고, 없으면 null(로그인 안 함)입니다.
     return request.actor ?? null;
   },
 );

@@ -1,5 +1,7 @@
+// 문제 풀이 화면(문제 본문과 풀이 작업 영역 두 칸)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 문제 본문과 풀이 영역을 두 칸으로 나눕니다. minmax(0, …)는 긴 코드가 칸을 밀어 넓히지 않게 합니다.
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
@@ -8,17 +10,20 @@
   padding-block: 2rem 5rem;
   margin-inline: auto;
 
+  // 64rem 이하의 좁은 화면에서는 한 칸으로 쌓습니다.
   @media (width <= 64rem) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
+// 문제 본문 칸: 머리, 설명, 예시, 해설 등을 세로로 쌓습니다.
 .problem {
   display: grid;
   gap: 2rem;
   align-content: start;
 }
 
+// 풀이 칸: 넓은 화면에서는 본문을 스크롤해도 사이트 머리 아래에 붙어 따라오게 합니다.
 .solve {
   align-self: start;
 
@@ -28,6 +33,7 @@
   }
 }
 
+// 문제 머리: 소제목·제목·배지를 쌓고 아래 구분선을 둡니다.
 .header {
   display: grid;
   gap: 0.6rem;
@@ -35,12 +41,14 @@
   border-bottom: 1px solid $line;
 }
 
+// 제목 위의 작은 소제목(계기판 글자, 주황)입니다.
 .kicker {
   @include hud-label;
 
   color: $ember;
 }
 
+// 문제 제목: 화면 폭에 따라 2rem~2.8rem 사이로 글자 크기가 바뀌고, 붉은 빛 번짐을 둡니다.
 .title {
   font-family: $font-serif;
   font-size: clamp(2rem, 4vw, 2.8rem);
@@ -49,6 +57,7 @@
   text-shadow: 0 0 24px rgb(255 45 18 / 30%);
 }
 
+// 난이도·태그 배지 줄입니다.
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -56,17 +65,20 @@
   align-items: center;
 }
 
+// 제출 수·정답률 같은 숫자는 작은 고정폭 글자로 옅게 둡니다.
 .rate {
   font-family: $font-mono;
   font-size: 0.75rem;
   color: $dim;
 }
 
+// 설명·예시·해설 같은 각 구역입니다.
 .section {
   display: grid;
   gap: 0.9rem;
 }
 
+// 구역 제목은 세리프 글꼴에 글자 사이를 넓히고 옅은 주황으로 둡니다.
 .sectionTitle {
   font-family: $font-serif;
   font-size: 1.15rem;
@@ -75,6 +87,7 @@
   color: $ember-soft;
 }
 
+// 입출력 예시 표: 칸마다 테두리를 둘러 입력과 출력을 또렷이 나눕니다.
 .examples {
   width: 100%;
   font-size: 0.875rem;
@@ -87,17 +100,20 @@
     border: 1px solid $line;
   }
 
+  // 머리 칸은 계기판 글자에 조금 밝은 배경을 둡니다.
   th {
     @include hud-label;
 
     background: $ink-2;
   }
 
+  // 긴 값은 아무 곳에서나 줄바꿈해 표가 넓어지지 않게 합니다.
   code {
     word-break: break-all;
   }
 }
 
+// 보조 안내는 작고 옅게 둡니다.
 .hint {
   font-size: 0.8125rem;
   color: $muted;

@@ -1,8 +1,12 @@
+// 문제 화면의 학습 노트 영역 스타일입니다.
+
+// 편집기와 저장 줄을 세로로 쌓습니다.
 .note {
   display: grid;
   gap: 0.8rem;
 }
 
+// 저장 버튼과 저장 상태 안내를 한 줄에 두고, 좁은 화면에서는 다음 줄로 넘깁니다.
 .row {
   display: flex;
   flex-wrap: wrap;
