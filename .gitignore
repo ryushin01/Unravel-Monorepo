@@ -39,3 +39,7 @@ playwright/.cache/
 .lighthouseci/
 apps/*/public/pglite/
 .wrangler/
+
+# 디자인 검사(Impeccable) 캐시와 개인 설정
+.impeccable/hook.cache.json
+.impeccable/config.local.json
