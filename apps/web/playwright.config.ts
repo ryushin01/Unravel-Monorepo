@@ -8,8 +8,8 @@ const webFallback = 3412;
 const adminFallback = 3413;
 const unreachable = "http://127.0.0.1:9";
 
-// 시각 회귀(visual.spec.ts)는 글꼴 렌더링이 같은 Linux(CI)에서만 돈다. 기준 이미지가 없을 때 CI는
-// VISUAL_UPDATE=missing으로 처음 이미지를 만들어 아티팩트로 올린다.
+// 시각 회귀(visual.spec.ts)는 글꼴 렌더링이 같은 Linux(CI)에서만 돈다. CI는 VISUAL_UPDATE=missing으로 돌아
+// 기준 이미지가 있는 화면은 비교하고, 없는 화면만 새로 만들어 아티팩트로 올린다.
 const linux = process.platform === "linux";
 const visualUpdate = process.env.VISUAL_UPDATE === "missing" ? "missing" : "none";
 

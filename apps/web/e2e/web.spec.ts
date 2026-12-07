@@ -90,6 +90,44 @@ test.describe("문제", () => {
     await expect(items.first()).toContainText("Lv.5 최상급");
   });
 
+  test("쪽을 넘기고 정렬해도 검색 조건이 이어지고, 학습자는 못 푼 문제만 볼 수 있다", async ({
+    page,
+  }) => {
+    await page.goto("/problems");
+    const list = page.getByRole("list", { name: "문제 목록" });
+    await expect(list.getByRole("listitem")).toHaveCount(20);
+    const pager = page.getByRole("navigation", { name: "쪽 이동" });
+    await expect(pager.getByRole("link", { name: /^1\s?쪽$/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await pager.getByRole("link", { name: "다음" }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByText("100문제 · 2/5쪽")).toBeVisible();
+    // 둘째 쪽은 21번부터 번호를 이어 붙인다(<ol start>).
+    await expect(list).toHaveAttribute("start", "21");
+    await expectNoAxeViolations(page);
+
+    await page.getByLabel("정렬").selectOption("newest");
+    await page.getByRole("button", { name: "찾기" }).click();
+    await expect(page).toHaveURL(/sort=newest/);
+    await expect(page).not.toHaveURL(/page=/);
+    // 로그인하지 않았으면 내 풀이 칸이 없다.
+    await expect(page.getByLabel("내 풀이")).toHaveCount(0);
+
+    await demoLogin(page, "학습자");
+    await page.goto("/problems?status=solved");
+    await expect(page.getByLabel("내 풀이")).toHaveValue("solved");
+    // 목록이 다 그려진 뒤에 센다(로그인 뒤 첫 화면은 데이터를 읽는 동안 비어 있을 수 있음).
+    await expect(list.getByRole("listitem").first()).toBeVisible();
+    const solved = await list.getByRole("listitem").count();
+    expect(solved).toBeGreaterThan(0);
+    await expect(list.getByText("해결", { exact: true })).toHaveCount(solved);
+    await page.getByLabel("내 풀이").selectOption("unsolved");
+    await page.getByRole("button", { name: "찾기" }).click();
+    await expect(list.getByText("해결", { exact: true })).toHaveCount(0);
+  });
+
   test("로그인하지 않아도 예시를 브라우저 워커에서 실행한다", async ({ page }) => {
     await page.goto("/problems/knot-marks");
     await expectNoAxeViolations(page);

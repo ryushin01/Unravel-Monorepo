@@ -1,6 +1,6 @@
 # Unravel — 엉킨 문제를 한 단계씩
 
-[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.10.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
+[![CI](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Unravel-Monorepo/actions/workflows/ci.yml) ![version](https://img.shields.io/badge/version-1.11.0-d8361f) ![node](https://img.shields.io/badge/node-%3E%3D24-333)
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
@@ -32,6 +32,7 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 ### 되는 것
 
 - 문제 100개(난이도 5단계 입문·초급·중급·상급·최상급 각 20개, 배열·문자열·해시·스택/큐·투 포인터·슬라이딩 윈도·이분 탐색·누적 합·BFS 격자·다익스트라·유니온 파인드·위상 정렬·최소 신장 트리·트라이·단조 스택/덱·세그먼트 트리(느린 갱신)·펜윅 트리·백트래킹·비트마스크 DP·구간 DP·자릿수 DP·KMP·기하(볼록 껍질·넓이 합집합)·강한 연결 요소·단절선·이분 매칭·행렬 거듭제곱·최소 공통 조상)를 검색·난이도·태그로 찾고, JavaScript로 풀어 **예시 실행**·**제출하고 채점**. 문제마다 시간 제한(사례마다)·메모리 제한(안내)을 보여 줍니다
+- 문제 목록: 검색어·난이도·태그 거르기, 정렬(난이도순·정답률 높은 순·최근 공개순·제출 많은 순), 학습자는 "내 풀이"(아직 못 푼·해결한·도전 중인 문제)로 거르기, 한 쪽에 20문제씩 쪽 나누기
 - 채점은 브라우저 안의 격리된 Web Worker에서만: 사례마다 2초 제한, 무한 반복은 워커를 끝내고 다음 사례는 새 워커, 워커에서는 네트워크·저장소 불가
 - 단계별 해설을 한 단계씩 펼치기(펼친 단계는 이 브라우저가 기억), 문제별 학습 노트(Tiptap), 내 제출 기록(TanStack Query), 내 학습 요약
 - **모범 답안 해설**: 접근 방법·핵심 아이디어·시간/공간 복잡도·흔한 실수와 언어별 모범 답안. 스포일러 경고를 먼저 보여 주고, 정답을 맞혔거나 '해설 보기'를 한 번 더 확인한 뒤에만 펼칩니다(코딩 테스트 응시 중에는 내려 주지 않음)

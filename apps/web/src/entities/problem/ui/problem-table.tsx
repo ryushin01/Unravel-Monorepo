@@ -15,14 +15,17 @@ export function ProblemTable({
   // statuses를 주지 않으면 빈 객체가 기본값입니다(로그인하지 않은 경우).
   statuses = {},
   caption = "문제 목록",
+  start = 0,
 }: {
   problems: ProblemSummary[];
   statuses?: Record<string, "solved" | "tried">;
   caption?: string;
+  // 쪽을 나눴을 때 이 쪽 첫 문제의 순번(0부터)입니다. 번호를 21, 22…처럼 이어서 붙입니다.
+  start?: number;
 }) {
   return (
     // 순서가 뜻이 있는 목록이라 <ol>을 씁니다. aria-label로 목록의 이름을 알려 줍니다.
-    <ol className={styles.list} aria-label={caption}>
+    <ol className={styles.list} aria-label={caption} start={start + 1}>
       {problems.map((problem, index) => {
         // 이 문제의 내 풀이 상태입니다. 푼 적이 없으면 undefined입니다.
         const status = statuses[problem.slug];
@@ -31,7 +34,7 @@ export function ProblemTable({
           <li key={problem.slug} className={styles.item}>
             {/* 01, 02 같은 번호는 꾸밈이라 화면 읽기 프로그램에는 숨깁니다(<ol>이 이미 순서를 알려 줍니다). */}
             <span className={styles.index} aria-hidden="true">
-              {pad2(index + 1)}
+              {pad2(start + index + 1)}
             </span>
             <div className={styles.main}>
               <Link href={`/problems/${problem.slug}`} className={styles.title}>
