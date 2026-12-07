@@ -72,7 +72,7 @@ export function Countdown({ deadline, onExpire }: { deadline: string; onExpire?:
         {left === null ? "--:--" : format(left)}
       </span>
       {/* 눈에는 보이지 않고 화면 읽기 프로그램만 읽는 알림 자리입니다. 처음부터 그려 두어야 내용이 바뀔 때 읽어 줍니다. */}
-      <span role="status" className={styles.srOnly}>
+      <span role="status" className="visuallyHidden">
         {announce}
       </span>
     </div>

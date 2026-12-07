@@ -155,9 +155,9 @@
     color: $cream;
   }
 
+  // 초점 외곽선을 상자 안쪽에 그립니다(focus-ring과 같은 색·굵기, 안쪽으로 2px).
   :global(.codeScroll):focus-visible {
-    @include focus-ring;
-
+    outline: 2px solid $ember-soft;
     outline-offset: -2px;
   }
 

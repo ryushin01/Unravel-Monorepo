@@ -179,7 +179,7 @@ export function HorizonJourney({
             >
               {/* 눈에 보이는 큰 글자(UNRAVEL)는 숨기고, 화면 읽기 프로그램에는 뜻이 통하는 문장을 읽게 합니다. */}
               <span aria-hidden="true">{chapter.title}</span>
-              <span className={styles.srOnly}>Unravel: {chapter.subtitle}</span>
+              <span className="visuallyHidden">Unravel: {chapter.subtitle}</span>
             </h1>
           ) : (
             <h2 id={`chapter-${chapter.id}-title`} className={styles.title} lang="en">
@@ -187,8 +187,8 @@ export function HorizonJourney({
             </h2>
           )}
           <p className={styles.body}>
-            {/* srOnly는 눈에는 보이지 않고 화면 읽기 프로그램만 읽는 글자입니다. "몇 장인지"를 먼저 알려 줍니다. */}
-            <span className={styles.srOnly}>
+            {/* visuallyHidden(전역 클래스)은 눈에는 보이지 않고 화면 읽기 프로그램만 읽는 글자입니다. "몇 장인지"를 먼저 알려 줍니다. */}
+            <span className="visuallyHidden">
               {pad2(index)}장 {chapter.subtitle}.{" "}
             </span>
             {chapter.body}
@@ -227,7 +227,7 @@ export function HorizonJourney({
                 aria-current={index === active ? "step" : undefined}
               >
                 {/* 점 모양 링크라 글자가 보이지 않으므로, 화면 읽기 프로그램용 이름을 넣습니다. */}
-                <span className={styles.srOnly}>
+                <span className="visuallyHidden">
                   {index}장 {chapter.subtitle}
                 </span>
               </a>
@@ -290,7 +290,7 @@ export function HorizonJourney({
         <span className={styles.hintText} aria-hidden="true">
           스크롤하여 시작
         </span>
-        <span className={styles.srOnly}>아래로 이어서 보기</span>
+        <span className="visuallyHidden">아래로 이어서 보기</span>
       </a>
     </div>
   );

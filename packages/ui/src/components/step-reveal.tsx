@@ -65,7 +65,7 @@ export function StepReveal({
       <ol className={styles.track} aria-label="해설 진행">
         {steps.map((step, index) => (
           <li key={step.title} className={index < revealed ? styles.dotOn : styles.dot}>
-            <span className={styles.srOnly}>
+            <span className="visuallyHidden">
               {index + 1}단계 {step.title} {index < revealed ? "펼침" : "아직 안 봄"}
             </span>
           </li>
@@ -116,7 +116,7 @@ export function StepReveal({
         ) : null}
       </div>
       {/* 눈에는 보이지 않는 알림 자리입니다. 단계를 펼칠 때마다 화면 읽기 프로그램이 진행 상황을 읽어 줍니다. */}
-      <p role="status" className={styles.srOnly}>
+      <p role="status" className="visuallyHidden">
         {revealed > 0 ? `${steps.length}단계 가운데 ${revealed}단계까지 펼쳤습니다.` : ""}
       </p>
     </div>

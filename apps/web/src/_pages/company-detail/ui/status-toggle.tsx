@@ -1,6 +1,6 @@
 // 코딩 테스트를 마감하거나 다시 여는 버튼입니다.
 import { Button } from "@unravel/ui";
-import { setStatusAction } from "../api/actions";
+import { setStatusAction } from "../api/status-actions";
 
 export function StatusToggle({ id, status }: { id: string; status: "open" | "closed" }) {
   return (

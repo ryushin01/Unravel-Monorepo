@@ -21,9 +21,6 @@
   border: 1px solid $line-strong;
 }
 
-.srOnly {
-  @include visually-hidden;
-}
 
 // 밝은 바탕용 판
 .dark {

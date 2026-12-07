@@ -135,7 +135,7 @@ export async function ProblemBody({ params }: { params: Params }) {
           </h2>
           {/* 입출력 예시는 "넘기는 값 – 돌려줄 값"의 표입니다. */}
           <table className={styles.examples}>
-            <caption className={styles.srOnly}>입출력 예시</caption>
+            <caption className="visuallyHidden">입출력 예시</caption>
             <thead>
               <tr>
                 <th scope="col">solution(…)에 넘기는 값</th>

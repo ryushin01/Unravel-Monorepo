@@ -1,13 +1,15 @@
 // 기업 담당자가 새 코딩 테스트를 만드는 화면(/company/new)입니다.
+
+import { LEVELS, levelLabel } from "@unravel/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCatalog } from "@/entities/problem/index.server";
-import { CreateAssessmentForm } from "@/features/assessment-manage";
 import { getSession } from "@/shared/api/index.server";
 import { Container, Loading, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
+import { CreateAssessmentForm } from "./create-form";
 
 export const companyNewMetadata: Metadata = { title: "새 코딩 테스트" };
 
@@ -24,7 +26,11 @@ export async function CompanyNewBody() {
   return (
     <>
       {/* 폼은 입력을 다루므로 클라이언트 컴포넌트입니다. 서버에서 읽은 목록을 prop으로 넘깁니다. */}
-      <CreateAssessmentForm problems={problems} />
+      {/* 난이도 이름은 서버에서 붙여 넘깁니다. 클라이언트가 @unravel/domain 값을 가져오면 zod 스키마까지 번들에 들어가기 때문입니다. */}
+      <CreateAssessmentForm
+        problems={problems}
+        levels={LEVELS.map((level) => ({ level, label: `Lv.${level} ${levelLabel[level]}` }))}
+      />
       <DataNotice />
     </>
   );

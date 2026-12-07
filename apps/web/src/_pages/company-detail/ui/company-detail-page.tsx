@@ -6,13 +6,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { StatusToggle } from "@/features/assessment-manage";
 import { api, getSession, sessionToken } from "@/shared/api/index.server";
 import { formatDateTime, type SearchParams } from "@/shared/lib";
 import { Container, Loading, PageHeader } from "@/shared/ui";
 import { DataNotice } from "@/shared/ui/index.server";
 import styles from "./detail.module.scss";
 import { RegradeButton } from "./regrade-button";
+import { StatusToggle } from "./status-toggle";
 
 // 브라우저 탭에 보일 제목입니다.
 export const companyDetailMetadata: Metadata = { title: "코딩 테스트 결과" };
