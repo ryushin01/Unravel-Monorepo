@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.9.1",
+    date: "2026-12-08",
+    summary:
+      "변경: 화면 전환: 문제 목록의 제목과 문제 화면의 제목(h1)에 React <ViewTransition>을 달아, 목록과 상세를 오갈 때 제목이 이어지며 움직임. 최신 React 문법: 응시 타이머(Countdown)와 풀이 화면(SolveWorkspace)의 Effect를 useEffectEvent로 바꿔 의존성 배열 예외(biome-ignore)를 없앰. / 수정: 인트로 화면의 '움직임 줄이기' 변화 리스너가 화면을 떠난 뒤에도 남던 문제",
+  },
+  {
     version: "1.9.0",
     date: "2026-12-08",
     summary:

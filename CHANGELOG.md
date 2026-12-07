@@ -2,6 +2,21 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.9.1] - 2026-12-08
+
+### 변경
+
+- 화면 전환: 문제 목록의 제목과 문제 화면의 제목(h1)에 React `<ViewTransition>`을 달아, 목록과 상세를 오갈 때 제목이 이어지며 움직임. 움직임 줄이기를 켠 사람에게는 전역 스타일(`::view-transition-*`)이 끔
+- 최신 React 문법: 응시 타이머(`Countdown`)와 풀이 화면(`SolveWorkspace`)의 Effect를 `useEffectEvent`로 바꿔 의존성 배열 예외(`biome-ignore`)를 없앰. 인트로·첫 화면·지평선 장면의 리스너 정리를 `AbortController` signal 하나로 맞춤
+- 문제 조회를 가볍게 함: 문제 화면·응시 화면이 숨은 테스트(문제 하나에 수백 KB)와 참고 풀이를 읽지 않고 개수만 DB에서 셈(`detailColumns`·`findProblemRef`). 문제 하나를 볼 때 제출 합계를 그 문제만 셈. 학습 통계·대시보드 통계·응시 화면은 질의를 함께 보내고 한 번만 훑어 셈
+- 되풀이되던 코드를 공용 도우미로 모음: `ActionResult`·`runAction`(core), `formatDateTime`·`percent`·`pad2`(domain), `cx`(ui), `stringParam`·`useStoredNumber`·`homeOf`·`safeNext`(유저 웹), `splitWords`·`splitList`·`renderPreview`(백오피스)
+- 응시 화면의 문제 탭에 Home·End 키를 더함(WAI-ARIA 탭 패턴)
+- 두 앱·API·공용 패키지 소스의 주석을 줄마다 풀어 쓴 설명 주석으로 새로 씀. 동작은 바뀌지 않음(주석을 뺀 변환 결과가 같음을 파일마다 확인)
+
+### 수정
+
+- 인트로 화면의 '움직임 줄이기' 변화 리스너가 화면을 떠난 뒤에도 남던 문제
+
 ## [1.9.0] - 2026-12-08
 
 ### 변경
