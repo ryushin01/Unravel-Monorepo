@@ -1,6 +1,6 @@
 # Unravel-Monorepo — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/judge.md`, `docs/demo.md`, `docs/ARCHITECTURE.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/judge.md`, `docs/demo.md`, `docs/ARCHITECTURE.md`·`sequence-diagrams.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
 
 ## 1. 프로젝트 개요
 
@@ -45,13 +45,15 @@
 - E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 다른 프로젝트가 쓰는 포트(3100번대)를 피했습니다.
 - CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(이름이 main 보호의 필수 검사, `yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌립니다. 문서만 바뀐 PR은 무거운 단계를 건너뜁니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
 - 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
-- 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제는 난이도별 파일(`packages/core/src/seed/problem-sets/level-*.ts`)에 두고, `level-*.test.ts`가 참고 풀이·모범 답안·해설 코드로 기대값과 시간 제한을 다시 확인합니다. 워커 출력은 500자까지라 기대값은 짧게 둡니다.
+- 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제 100개는 난이도별 파일(`packages/core/src/seed/problem-sets/level-*.ts`, 20개씩)에 `ProblemDraft`로 적고 `buildProblems()`(`shared.ts`)가 펼칩니다. 새 문제는 배열 끝에 더하고(공개 시각이 순번으로 정해짐), `level-*.test.ts`가 참고 풀이·모범 답안·해설 코드로 기대값과 시간 제한을 다시 확인합니다. 워커 출력은 500자까지라 기대값은 짧게 둡니다.
 
 ## 5. 코드 스타일
 
 - 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(SCSS)를 돌립니다(`yarn install`의 `prepare`가 설치, `--no-verify` 금지).
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, 가져오기 정렬. Stylelint는 `stylelint-config-standard-scss`, CSS 모듈 클래스는 camelCase.
-- React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다.
+- React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다. React 19.3 문법을 씁니다: `ref`는 prop으로, Effect 안의 최신 값은 `useEffectEvent`, 문제 제목의 화면 전환은 `<ViewTransition>`, 리스너 정리는 `AbortController` signal.
+- 같은 코드를 두 번 쓰지 않습니다. 공용 도우미(`runAction`·`formatDateTime`·`percent`·`pad2`·`cx`·`inlineCode`·`stringParam`·`useStoredNumber` 등, `docs/development.md` "공용 도우미")를 먼저 찾습니다. `"use client"` 모듈은 `shared/lib` 목록(`index.ts`)에 넣지 않고 직접 경로로 가져옵니다(번들 중복).
+- 주석은 처음 읽는 사람에게 설명하듯 존댓말로 씁니다(파일 맨 위에 역할, 함수·주요 줄 위에 무엇을·왜). JSX 자식 자리는 `{/* … */}`. 지시 주석(`biome-ignore`·`v8 ignore`·`@param`)과 `"use …"` 지시문은 지우지 않습니다.
 - TypeScript strict(+`noUncheckedIndexedAccess`). `any`·`as` 단언·`@ts-ignore`를 쓰지 않고, 외부 입력(폼·URL·API 응답·Tiptap JSON)은 `@unravel/domain`의 zod 스키마로 검증합니다. 서비스는 `validate()`와 `requireActor()`로 시작합니다.
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소 먼저, 대비 4.5:1(토큰 주석에 대비값), `:focus-visible` 외곽선, 조작 크기 44px, 레이블·오류 연결과 오류 요약으로 초점 이동, 바뀌는 안내는 `StatusMessage`(`role="status"`, 처음부터 둠), 스크롤 영역은 `ScrollRegion`, 움직임 줄이기 존중, 본문 바로가기·페이지별 제목.
 - 문구는 한국어 존댓말. 디자인 토큰은 `packages/ui/src/styles/_tokens.scss`만 씁니다.
@@ -62,14 +64,14 @@
 - 커밋: Conventional Commits `<타입>: <한국어 요약> x.y.z`(버전을 올린 PR만 끝에 버전). 본문은 `-` 목록. squash 병합이 `(#PR)`을 붙입니다.
 - 기여자는 ryushin01만 남깁니다. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드(NestJS·DB)가 있어 본문 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다. Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다.
 - 버전: SemVer. 루트와 모든 앱·패키지 `package.json`의 `version`과 README 배지를 함께 맞춥니다. 문서만 바뀐 PR은 올리지 않습니다.
-- 변경 기록: Keep a Changelog(`CHANGELOG.md`), `## [x.y.z] - YYYY-MM-DD` 아래 `### 추가`·`### 바뀜`·`### 수정`·`### 제거`.
+- 변경 기록: Keep a Changelog(`CHANGELOG.md`), `## [x.y.z] - YYYY-MM-DD` 아래 `### 추가`·`### 변경`·`### 수정`·`### 제거`(1.7.x까지의 절은 `### 바뀜`).
 - CI가 통과하면 바로 병합합니다. CodeRabbit(`.coderabbit.yaml`, 한국어) 리뷰는 기다리지 않고 이미 달린 맞는 지적만 반영합니다.
 
 ## 7. 배포·릴리스
 
 - Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)·`unravel-admin-ryushin01`(`apps/admin/out`), 운영 브랜치 `main`. `main`에 병합되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`로 올립니다(1.8.2부터, 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth). 1.8.0에 Vercel 팀 일시 중지로 옮겼습니다.
 - 두 앱 모두 정적 브라우저 데모입니다(`NEXT_PUBLIC_DEMO=1`·`NEXT_PUBLIC_STATIC_DEMO=1`, 데이터는 방문자 브라우저의 PGlite). 보안 헤더는 `out/_headers`, 동적 주소(id·slug)는 `out/_redirects`가 자리표시 쪽(`_`)으로 보냅니다(`scripts/pages-files.mjs`). 서버 모드로 되돌리는 법은 `DEPLOYMENT.md`.
-- 배포 뒤 운영·백오피스·Storybook 주소가 200인지, `yarn workspace @unravel/web test:e2e:static`이 통과하는지 확인합니다.
+- 배포 뒤 운영·백오피스·Storybook 주소가 200인지, `yarn workspace @unravel/web test:e2e:static`이 통과하는지 확인합니다. 이 명세(`apps/web/e2e-static/`)는 CI에서 돌지 않으므로, 문제 이름·화면 문구를 바꾸면 함께 고칩니다.
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절. 이어서 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `Unravel-Monorepo v1.0.0 고도화 계획.md`에 기록.
 
 ## 8. 오프라인·보안·주의사항

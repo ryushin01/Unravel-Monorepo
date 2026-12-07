@@ -50,9 +50,43 @@ packages/
 
 ## 시드 문제 추가
 
-1. 난이도별 파일 `packages/core/src/seed/problem-sets/level-*.ts`에 문제를 더합니다. 본문은 `./markdown`의 `doc`·`p`·`h`·`ul`·`codeBlock` 도우미로 쓰면 마크다운으로 바뀌고(글자 속 기호는 이스케이프), 수식·표는 `md("…")`로 마크다운을 직접 넣습니다.
-2. `yarn workspace @unravel/core test`: 입력 규칙, 참고 풀이와 해설 코드가 모든 테스트를 통과하는지, 시작 코드가 정답이 아닌지 확인합니다.
-3. 문제는 직접 만든 원본만 씁니다.
+1. 난이도별 파일 `packages/core/src/seed/problem-sets/level-*.ts`의 배열에 `ProblemDraft`(`shared.ts`) 하나를 더합니다. 문제마다 달라지는 것만 적습니다: 주소 이름·제목·태그·한 줄 소개, 본문(`story`·`inputs`·`output`, 표·수식은 `extra`), 시작 코드의 매개변수와 돌려줄 값(`params`·`fallback`), 예시와 숨은 테스트(`c([인자], 기대값)`), 해설(`reread`·`trace`·`plan`·`edges`), 주석을 단 모범 답안(`answer`)과 다른 방법으로 쓴 기준 풀이(`reference`), 해설 정보(`approach`·`keyIdea`·`time`·`space`·`note`·`pitfalls`). 본문은 처음부터 마크다운으로 씁니다.
+2. `buildProblems(level, drafts)`가 본문 제목(입력·출력), 시작 코드, 해설 5단계, 모범 답안 해설, 공개 시각(`publishedAt(level, 순번)`)을 채워 시드 모양으로 펼칩니다. 배열에 적은 순서가 공개 순서이므로 **끝에 더합니다**(가운데에 끼우면 뒤 문제들의 공개 시각이 밀려 피드 날짜가 바뀝니다).
+3. `yarn workspace @unravel/core test`: 입력 규칙, 기준 풀이·모범 답안·해설 코드가 모든 테스트를 시간 제한 안에 통과하는지, 시작 코드가 정답이 아닌지 확인합니다(`level-*.test.ts` → `check-problems.ts`). 큰 입력은 파일 맨 위에서 식으로 만들고, 워커 출력이 500자까지라 기대값은 짧게 둡니다.
+4. 문제 수가 바뀌면 개수를 적은 테스트(`gateway.test.ts`·`env-gateway.test.ts`·`http-gateway.test.ts`, E2E의 문제 수)와 README·`docs/demo.md`를 함께 고칩니다.
+5. 문제는 직접 만든 원본만 씁니다.
+
+## 공용 도우미(같은 코드를 두 번 쓰지 않기)
+
+| 있는 곳                     | 이름                                                                                           | 쓰는 곳                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `@unravel/core`             | `ActionResult`, `runAction()`                                                                  | 두 앱의 서버 액션과 정적 데모의 브라우저 함수(`shared/api/server*.ts`가 다시 내보냄)                    |
+| `@unravel/core` 서비스      | `summaryColumns`·`detailColumns`, `findProblemRef()`, `submissionCounts(db, ids?)`, `isUuid()` | 큰 jsonb 열(숨은 테스트·참고 풀이)을 읽지 않고 필요한 열·개수만 읽을 때                                 |
+| `@unravel/domain`           | `formatDateTime()`, `percent()`, `pad2()`                                                      | 두 앱과 `@unravel/ui`(각 앱 `shared/lib`가 다시 내보냄)                                                 |
+| `@unravel/ui`               | `cx()`, `inlineCode()`                                                                         | 클래스 이름 잇기(조건부 클래스), 평문 속 백틱 구간을 `<code>`로(모범 답안 해설의 흔한 실수·복잡도 설명) |
+| 유저 웹 `shared/lib`        | `SearchParams`, `stringParam()`, `useStoredNumber()`, `readDraft()` 등                         | 주소의 `?` 값 읽기, 브라우저에 기억한 숫자(펼친 단계 수 등)                                             |
+| 유저 웹 `features/auth/lib` | `homeOf`, `safeNext()`                                                                         | 로그인 뒤 갈 곳(서버 액션과 정적 데모가 같이 씀)                                                        |
+| 백오피스                    | `shared/lib`의 `splitWords()`·`splitList()`, `_pages/problem-edit/lib/render-preview.ts`       | 낱말 애니메이션, 쉼표·줄 목록, 미리보기(서버 액션과 정적 데모가 같이 씀)                                |
+
+새 도우미는 쓰는 곳이 둘 이상일 때만 만들고, 가장 가까운 공통 층에 둡니다(한 앱 안이면 `shared/lib`, 두 앱이면 패키지).
+
+번들 크기를 지키는 두 가지(1.9.1에서 유저 웹 JS가 기준을 3.27 kB 넘었다가 찾은 것):
+
+- `"use client"` 모듈(훅 등)은 `shared/lib/index.ts` 목록에 넣지 않습니다. 목록을 가져오는 서버 컴포넌트마다 그 모듈과 의존 모듈이 라우트 청크에 실립니다. 쓰는 쪽이 `@/shared/lib/use-stored-number`처럼 직접 가져옵니다.
+- 앱 코드의 목록(`@/shared/lib`)은 안 쓰는 모듈이 빠지지 않습니다(패키지는 `sideEffects: false`라 빠짐). 브라우저에서 도는 컴포넌트가 `pad2` 하나만 필요하면 `@unravel/domain`에서 바로 가져옵니다. 번들이 늘면 `yarn size`와 `yarn analyze:web`으로 어느 모듈이 여러 청크에 들어갔는지 봅니다.
+
+## React 19.3 문법을 쓰는 곳
+
+- `<ViewTransition name="problem-title-<slug>">`: 문제 목록의 제목(`entities/problem/ui/problem-table.tsx`)과 문제 화면의 h1(`_pages/problem/ui/problem-page.tsx`)을 같은 이름으로 이어 줍니다. 움직임 줄이기는 `packages/ui/src/styles/global.scss`의 `::view-transition-*`가 끕니다.
+- `useEffectEvent`: 응시 타이머(`features/attempt/ui/countdown.tsx`)와 풀이 화면(`features/solve/ui/solve-workspace.tsx`). Effect 안에서 최신 props를 읽되 그 값 때문에 Effect가 다시 돌지 않게 합니다. 의존성 배열을 `biome-ignore`로 피하지 않습니다.
+- `ref`는 prop으로 넘깁니다(`forwardRef` 없음). `useActionState`·`useTransition`으로 폼 상태를 다룹니다.
+- 리스너를 여러 개 붙이는 Effect는 `AbortController`의 `signal` 하나로 정리합니다(`intro-scene.tsx`·`horizon-journey.tsx`·`horizon-scene.tsx`).
+
+## 주석
+
+- 소스 주석은 처음 읽는 사람에게 설명하듯 존댓말로 씁니다: 파일 맨 위에 그 파일의 역할, 함수·주요 줄 위에 "무엇을, 왜". JSX 자식 자리에서는 `{/* … */}`로 씁니다(`//`로 쓰면 글자로 그려지고 Biome `noCommentText`가 잡습니다).
+- 지시 주석(`biome-ignore`, `/* v8 ignore */`, `@param`·`@returns`)과 `"use client"`·`"use server"`·`"use no memo"`·`"use cache"` 지시문은 뜻이 있는 코드입니다. 주석을 정리할 때 지우지 않습니다.
+- 채점 워커(`packages/judge/src/core.ts`)의 두 함수는 `.toString()`으로 워커 파일이 됩니다. 주석은 달아도 되지만 함수 밖의 것을 참조하면 안 됩니다.
 
 ## 검색·피드·구조화 데이터
 

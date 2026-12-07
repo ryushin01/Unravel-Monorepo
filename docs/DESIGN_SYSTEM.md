@@ -1,6 +1,6 @@
 # 디자인 시스템
 
-토큰과 공용 컴포넌트는 `packages/ui`에 있습니다. 두 앱의 디자인 레퍼런스(사용 허락)와 옮긴 요소는 [design.md](design.md)에 있습니다.
+토큰과 공용 컴포넌트는 `packages/ui`에 있습니다. 이 문서는 **지금 쓰는 규칙**(토큰·컴포넌트·접근성 기준)을, [design.md](design.md)는 **어디서 왔는지**(두 앱의 디자인 레퍼런스와 사용 허락, 옮긴 요소, 버전별 이력)를 적습니다. 역할이 달라 두 문서로 둡니다.
 
 ## 토큰
 
@@ -12,6 +12,14 @@
 ## 공용 컴포넌트(`packages/ui/src/components`)
 
 `Badge`, `Button`, `CaseResults`, `CodeEditor`, `EditorialReveal`, `Field`, `HorizonScene`, `Logo`, `MarkdownView`, `Notice`, `RichTextEditor`, `ScrollRegion`, `StepReveal` 등. 한 페이지에서만 쓰는 UI는 그 페이지 슬라이스(`ui`)에 둡니다. 모든 컴포넌트에 Storybook 스토리가 있습니다.
+
+- 조건부 클래스는 `cx()`(`packages/ui/src/lib/cx.ts`)로 잇습니다. `cx(styles.button, small && styles.small, className)`.
+- 폼 컴포넌트(`TextField`·`TextAreaField`·`SelectField`·`CodeEditor`·`RichTextEditor`)는 레이블·도움말·오류를 `aria-describedby`·`aria-invalid`로 스스로 잇습니다. 쓰는 쪽은 `label`·`hint`·`error`만 넘깁니다.
+
+## 움직임
+
+- 화면 전환: 문제 목록 ↔ 문제 화면의 제목만 React `<ViewTransition>`으로 잇습니다. 꾸밈 캔버스(`HorizonScene`, 인트로 `IntroScene`)는 `requestAnimationFrame`으로 그리고, `HorizonScene`은 탭이 가려지면 그리기를 멈춥니다.
+- 움직임 줄이기(`prefers-reduced-motion: reduce`)를 켜면 전역 스타일(`global.scss`)이 애니메이션·전환 시간을 0에 가깝게 줄이고 `::view-transition-*`를 끄며, 캔버스는 한 장만 그립니다. Storybook E2E는 이 설정을 켠 채 axe를 돌립니다.
 
 ## Storybook
 
