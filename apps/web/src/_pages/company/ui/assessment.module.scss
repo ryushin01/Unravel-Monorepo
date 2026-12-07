@@ -1,5 +1,7 @@
+// 기업 화면의 코딩 테스트 목록 카드 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 카드 목록: 목록 기호와 기본 여백을 없애고 카드 사이를 띄웁니다.
 .list {
   display: grid;
   gap: 0.8rem;
@@ -8,9 +10,11 @@
   list-style: none;
 }
 
+// 카드: 모서리에 꺾쇠 장식을 두르고, 반투명 어두운 배경을 깝니다.
 .card {
   @include bracket-frame(12px, $ember);
 
+  // 제목 링크의 ::after가 카드 전체를 덮을 수 있게 기준 위치를 만듭니다.
   position: relative;
   display: grid;
   gap: 0.5rem;
@@ -18,12 +22,14 @@
   background: rgb(18 11 9 / 70%);
   border: 1px solid $line;
 
+  // 카드 안 링크에 초점이 오거나 마우스를 올리면 테두리를 진하게 해 알려 줍니다.
   &:focus-within,
   &:hover {
     border-color: $line-strong;
   }
 }
 
+// 카드 제목(상세로 가는 링크)입니다.
 .title {
   font-family: $font-serif;
   font-size: 1.3rem;
@@ -31,6 +37,7 @@
   color: $cream;
   text-decoration: none;
 
+  // 링크의 투명한 덧칠을 카드 전체에 깔아, 카드 어디를 눌러도 상세로 갑니다.
   &::after {
     position: absolute;
     inset: 0;
@@ -38,6 +45,7 @@
   }
 }
 
+// 상태 배지·초대 코드·문제 수 같은 부가 정보 줄입니다.
 .meta {
   display: flex;
   flex-wrap: wrap;

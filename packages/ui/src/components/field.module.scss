@@ -1,21 +1,26 @@
+// 입력칸 묶음(Field: 레이블·입력칸·도움말·오류)의 스타일입니다.
 @use "../styles/tokens" as *;
 
+// 레이블, 입력칸, 도움말, 오류를 세로로 쌓습니다.
 .field {
   display: grid;
   gap: 0.4rem;
 }
 
+// 레이블은 본문보다 조금 작고 굵게 둡니다.
 .label {
   font-size: 0.875rem;
   font-weight: 500;
   color: $cream;
 }
 
+// 레이블 옆 "(필수)" 표시는 굵기를 빼고 옅게 둡니다.
 .required {
   font-weight: 400;
   color: $muted;
 }
 
+// 입력칸·선택 상자·여러 줄 칸이 함께 쓰는 모양입니다. 누르기 쉬운 높이(44px)를 둡니다.
 .control {
   width: 100%;
   min-height: 44px;
@@ -24,44 +29,57 @@
   background: $control-bg;
   border: 1px solid $line-strong;
   border-radius: $radius;
+
+  // 테두리 색이 바뀔 때 부드럽게 넘어갑니다.
   transition: border-color 200ms $ease-out;
 
+  // 예시 글자(placeholder)는 입력한 글자와 구분되게 옅게 둡니다.
   &::placeholder {
     color: $dim;
   }
 
+  // 마우스를 올리면 테두리를 강조색으로 바꿉니다.
   &:hover {
     border-color: $ember;
   }
 
+  // 오류가 있는 칸(aria-invalid)은 테두리를 위험 색으로 바꿔, 스크린 리더와 화면이 같은 상태를 알립니다.
   &[aria-invalid="true"] {
     border-color: $danger;
   }
 }
 
+// 여러 줄 칸은 처음 높이를 6rem으로 두고, 세로로만 크기를 바꿀 수 있습니다.
 .textarea {
   min-height: 6rem;
   resize: vertical;
 }
 
+// 선택 상자: 브라우저 기본 화살표를 없애고 디자인에 맞는 화살표를 그립니다.
 .select {
   appearance: none;
   padding-right: 2.2rem;
+
+  // 두 개의 45도 그라데이션 삼각형을 붙여 아래를 향한 화살표(V)를 그립니다.
   background-image:
     linear-gradient(45deg, transparent 50%, $muted 50%),
     linear-gradient(135deg, $muted 50%, transparent 50%);
   background-repeat: no-repeat;
+
+  // 두 삼각형을 오른쪽 끝 가까이에 나란히 놓습니다.
   background-position:
     calc(100% - 1.1rem) 52%,
     calc(100% - 0.75rem) 52%;
   background-size: 0.35rem 0.35rem;
 }
 
+// 도움말은 작고 옅게 둡니다.
 .hint {
   font-size: 0.8125rem;
   color: $muted;
 }
 
+// 오류 문구는 작게, 위험 색으로 둡니다.
 .error {
   font-size: 0.8125rem;
   color: $danger;

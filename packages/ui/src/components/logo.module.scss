@@ -1,11 +1,14 @@
+// 로고(UNRAVEL 글자와 꼬리표)의 스타일입니다.
 @use "../styles/tokens" as *;
 
+// 글자와 꼬리표를 한 줄에 나란히 둡니다.
 .logo {
   display: inline-flex;
   gap: 0.7rem;
   align-items: center;
 }
 
+// 로고 글자: 로고 전용 글꼴로, 글자 사이를 넓게 벌립니다.
 .word {
   font-family: $font-logo;
   font-size: 0.95rem;
@@ -13,6 +16,7 @@
   color: $cream;
 }
 
+// 글자 옆 꼬리표(예: ADMIN)는 테두리 상자 안의 계기판 글자로 둡니다.
 .suffix {
   @include hud-label;
 

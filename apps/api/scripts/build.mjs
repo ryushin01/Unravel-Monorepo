@@ -8,13 +8,16 @@ await build({
   bundle: true,
   platform: "node",
   format: "esm",
+  // Node.js 24가 이해하는 문법은 낮추지 않고 그대로 둡니다.
   target: "node24",
   sourcemap: true,
   plugins: [
     {
       name: "external-packages",
       setup(b) {
+        // 점이나 슬래시로 시작하지 않는 경로(= 패키지 이름)를 가져올 때마다 불립니다.
         b.onResolve({ filter: /^[^./]/ }, (args) =>
+          // 우리 패키지는 묶고(undefined = 기본 처리), 바깥 패키지는 묶지 않고 실행 때 node_modules에서 읽게 둡니다.
           args.path.startsWith("@unravel/") ? undefined : { path: args.path, external: true },
         );
       },

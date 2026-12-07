@@ -45,6 +45,7 @@ export async function createApp(
       // APP_FILTER는 처리 중에 난 오류를 정해진 모양의 응답으로 바꿉니다.
     ],
   })
+  // 위 설정을 붙인 빈 클래스입니다. NestJS는 이 클래스를 보고 앱을 조립합니다.
   class AppModule {}
 
   // 앱을 만듭니다. 로그는 오류와 경고만 남깁니다.
@@ -58,5 +59,6 @@ export async function createApp(
   app.enableCors({ origin: origins.length ? origins : false });
   // "X-Powered-By: Express" 헤더를 끕니다. 어떤 서버인지 굳이 알리지 않습니다.
   app.getHttpAdapter().getInstance().disable("x-powered-by");
+  // 포트는 부르는 쪽(main.ts·테스트)이 엽니다.
   return app;
 }

@@ -1,5 +1,7 @@
+// 테스트 사례별 채점 결과 표(CaseResults)의 스타일입니다.
 @use "../styles/tokens" as *;
 
+// 표를 감싼 틀: 좁은 화면에서는 틀 안에서 가로로 스크롤합니다.
 .wrap {
   max-width: 100%;
   overflow-x: auto;
@@ -7,11 +9,13 @@
   border-radius: $radius-lg;
 }
 
+// 표를 틀 너비에 꽉 채우고 칸 사이 테두리를 하나로 합칩니다.
 .table {
   width: 100%;
   font-size: 0.8125rem;
   border-collapse: collapse;
 
+  // 칸마다 같은 여백을 두고, 긴 내용이 있어도 위쪽에 맞춥니다.
   th,
   td {
     padding: 0.55rem 0.75rem;
@@ -20,12 +24,14 @@
     border-bottom: 1px solid $line;
   }
 
+  // 머리 칸은 계기판 글자에 조금 밝은 배경을 둡니다.
   thead th {
     @include hud-label;
 
     background: $ink-2;
   }
 
+  // 줄 머리(사례 번호)는 고정폭 글자로 옅게, 줄바꿈 없이 둡니다.
   tbody th {
     font-family: $font-mono;
     font-weight: 400;
@@ -33,45 +39,54 @@
     white-space: nowrap;
   }
 
+  // 마지막 줄은 틀 테두리와 겹치지 않게 아래 구분선을 지웁니다.
   tbody tr:last-child th,
   tbody tr:last-child td {
     border-bottom: 0;
   }
 
+  // 입력·기대값·출력: 긴 값은 아무 곳에서나 줄바꿈해 표가 넓어지지 않게 합니다.
   code {
     color: $cream;
     word-break: break-all;
   }
 }
 
+// 표 제목은 화면에서 숨기고 스크린 리더에만 읽힙니다.
 .caption {
   @include visually-hidden;
 }
 
+// 아직 실행하지 않은 사례는 옅게 둡니다.
 .pending {
   color: $dim;
 }
 
+// 판정 배지와 글자를 한 줄에 둡니다.
 .verdict {
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
 }
 
+// 실행 시간은 작은 고정폭 글자로 옅게 둡니다.
 .time {
   font-family: $font-mono;
   font-size: 0.75rem;
   color: $dim;
 }
 
+// console 출력 펼치기 영역입니다.
 .logs {
   margin-top: 0.35rem;
 
+  // 펼치기 제목은 옅게, 누를 수 있음을 손가락 모양으로 알립니다.
   summary {
     color: $muted;
     cursor: pointer;
   }
 
+  // 출력 내용: 줄바꿈과 빈칸을 그대로 두되 긴 줄은 넘기고, 어두운 배경에 둡니다.
   pre {
     padding: 0.5rem;
     margin: 0.35rem 0 0;

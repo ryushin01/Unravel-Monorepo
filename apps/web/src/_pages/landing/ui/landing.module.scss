@@ -1,3 +1,4 @@
+// 유저 웹 첫 화면(장면 위를 스크롤하며 장(chapter)을 넘기는 여정)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
 // Event Horizon 구도: 검은 우주 위 가운데 정렬 제목, 자간 넓은 세리프 대문자, 기울임 세리프 부제,
@@ -8,12 +9,14 @@
   isolation: isolate; // 고정 캔버스(z-index -1)를 이 안에 가둔다. 데모 안내·머리글은 z-index로 위에 둔다.
 }
 
+// 3D 장면 캔버스 자리: 화면 뒤에 고정해 스크롤해도 움직이지 않게 합니다.
 .stage {
   position: fixed;
   inset: 0;
   z-index: -1;
 }
 
+// 장 하나: 화면 높이만큼 차지하고 내용을 가운데에 둡니다(svh는 모바일 주소창이 보일 때의 높이).
 .chapter {
   display: grid;
   gap: 1.1rem;
@@ -24,6 +27,7 @@
   text-align: center;
 
   // 스크립트가 준비되면 지금 장만 또렷하게 보인다(스크립트가 없으면 모두 보임).
+  // 스크립트가 준비된 뒤에는 장의 내용이 흐릿하고 투명하게 아래에 대기합니다.
   .journey[data-ready="true"] & > * {
     opacity: 0;
     filter: blur(6px);
@@ -35,12 +39,14 @@
       letter-spacing 1400ms $ease-out;
   }
 
+  // 지금 장(data-active)의 내용만 또렷하게 떠오릅니다.
   .journey[data-ready="true"] &[data-active="true"] > * {
     opacity: 1;
     filter: none;
     transform: none;
   }
 
+  // 키보드 초점이 들어온 장도 보이게 해, 보이지 않는 링크에 초점이 가는 일을 막습니다.
   .journey[data-ready="true"] &:focus-within > * {
     opacity: 1;
     filter: none;
@@ -48,6 +54,7 @@
   }
 }
 
+// 장 제목: 자간 넓은 세리프 대문자에 옅은 빛 번짐을 둡니다.
 .title {
   font-family: $font-display;
   font-size: clamp(1.4rem, 2.9vw, 3.2rem);
@@ -59,15 +66,18 @@
   text-shadow: 0 0 22px rgb(255 110 70 / 18%);
   margin-right: -0.55em; // 마지막 글자 뒤 자간만큼 가운데를 맞춘다.
 
+  // 지금이 아닌 장의 제목은 자간을 더 벌려 두었다가, 장이 열리면 좁혀지며 모입니다.
   .journey[data-ready="true"] .chapter:not([data-active="true"]) & {
     letter-spacing: 0.8em;
   }
 }
 
+// 첫 장 제목은 화면 폭에 따라 1.7rem~4.4rem 사이로 크게 둡니다.
 .hero {
   font-size: clamp(1.7rem, 4.2vw, 4.4rem);
 }
 
+// 장 본문: 27rem 너비까지만 넓히고 기울인 세리프로 둡니다. 그림자로 밝은 장면 위에서도 읽히게 합니다.
 .body {
   max-width: 27rem;
   font-family: $font-serif;
@@ -78,6 +88,7 @@
   text-shadow: 0 1px 12px rgb(0 0 0 / 90%);
 }
 
+// 장 아래 버튼 줄과 마지막 장의 입장 버튼 묶음을 가운데에 늘어놓습니다.
 .cta,
 .finale {
   display: flex;
@@ -86,10 +97,12 @@
   justify-content: center;
 }
 
+// 마지막 장의 버튼은 22rem 너비까지 넓혀 누르기 쉽게 합니다.
 .finale > * {
   width: min(100%, 22rem);
 }
 
+// 오른쪽 세로 장 표시: 화면 세로 가운데에 고정합니다.
 .chapterNav {
   position: fixed;
   top: 50%;
@@ -100,6 +113,7 @@
   align-items: center;
   transform: translateY(-50%);
 
+  // 장 목록을 세로로 늘어놓습니다.
   ol {
     display: grid;
     gap: 0;
@@ -108,12 +122,14 @@
     list-style: none;
   }
 
+  // 장 링크: 오른쪽 끝에 붙인 짧은 막대로 보입니다.
   a {
     display: grid;
     place-items: center end;
     width: 28px;
     height: 24px;
 
+    // 막대 자체(옅은 호박색)입니다.
     &::before {
       width: 8px;
       height: 1px;
@@ -124,6 +140,7 @@
         background 300ms;
     }
 
+    // 지금 장(aria-current="step")의 막대는 진한 호박색에 빛 번짐을 둡니다.
     &[aria-current="step"]::before {
       width: 20px;
       height: 2px;
@@ -132,11 +149,13 @@
     }
   }
 
+  // 좁은 화면에서는 장 표시를 숨깁니다(스크롤로 넘깁니다).
   @media (width <= 48rem) {
     display: none;
   }
 }
 
+// 장 표시 위의 지금 장 이름(꾸밈이라 스크린 리더에는 숨김)입니다.
 .chapterName {
   @include hud-label;
 
@@ -145,6 +164,7 @@
   white-space: nowrap;
 }
 
+// 아래 계기판(HUD): 화면 아래에 고정한 다섯 칸이며, 클릭은 아래로 지나가게 합니다.
 .hud {
   position: fixed;
   right: 0;
@@ -157,6 +177,7 @@
   margin: 0;
   pointer-events: none;
 
+  // 계기판 칸 하나: 가운데 정렬하고, 첫 칸은 왼쪽·끝 칸은 오른쪽에 붙입니다.
   div {
     display: grid;
     gap: 0.2rem;
@@ -171,6 +192,7 @@
     }
   }
 
+  // 계기판 이름은 계기판 글자 모양입니다.
   dt {
     @include hud-label;
 
@@ -178,6 +200,7 @@
     color: $hud-label;
   }
 
+  // 계기판 값입니다.
   dd {
     margin: 0;
     font-family: $font-mono;
@@ -186,6 +209,7 @@
     color: $hud-blue;
   }
 
+  // 좁은 화면에서는 세 칸만 남기고 나머지는 숨깁니다.
   @media (width <= 40rem) {
     grid-template-columns: repeat(3, 1fr);
 
@@ -195,10 +219,12 @@
   }
 }
 
+// 문제 수 같은 강조 값은 주황으로 둡니다. 계기판 기본 색을 이기려고 !important를 씁니다.
 .hudEmber {
   color: #ff8a50 !important; // 7.9:1
 }
 
+// 화면 맨 아래의 얇은 진행 막대입니다.
 .progress {
   position: fixed;
   right: 0;
@@ -210,6 +236,7 @@
   pointer-events: none;
 }
 
+// 채워진 부분: 왼쪽을 기준으로 가로로 늘어나며(scaleX) 지금까지 본 장만큼 채웁니다.
 .progressFill {
   position: absolute;
   inset: 0;
@@ -218,6 +245,7 @@
   transition: transform 900ms $ease-out;
 }
 
+// 장 사이의 눈금 선입니다(위치는 컴포넌트가 style로 정합니다).
 .progressTick {
   position: absolute;
   top: 0;
@@ -226,6 +254,7 @@
   background: rgb(5 2 3 / 70%);
 }
 
+// 화면 네 귀퉁이의 꺾쇠 장식: 화면에 고정하고 클릭은 지나가게 합니다.
 .corner {
   position: fixed;
   z-index: 5;
@@ -235,6 +264,7 @@
   border: 0 solid rgb(248 200 105 / 30%);
 }
 
+// 왼쪽 위 꺾쇠: 위·왼쪽 테두리만 그립니다(아래 셋도 같은 방식).
 .cornerTl {
   top: 1rem;
   left: 1rem;
@@ -274,6 +304,7 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
+// "스크롤" 안내: 화면 아래 가운데에 고정하고, 누르기 쉬운 크기(44px)를 둡니다.
 .scrollHint {
   position: fixed;
   bottom: 5.2rem;
@@ -287,12 +318,14 @@
   transform: translateX(-50%);
   transition: opacity 400ms;
 
+  // 스크롤을 시작하면 사라지고 클릭도 받지 않습니다.
   &[data-hidden="true"] {
     opacity: 0;
     pointer-events: none;
   }
 }
 
+// 안내 글자는 계기판 글자 모양입니다.
 .hintText {
   @include hud-label;
 
@@ -300,6 +333,7 @@
   color: $hud-label;
 }
 
+// 마우스 모양 그림: 둥근 테두리 상자입니다.
 .mouse {
   position: relative;
   width: 16px;
@@ -307,6 +341,7 @@
   border: 1.5px solid $muted;
   border-radius: 9px;
 
+  // 마우스 휠 점이 아래로 내려가며 사라지기를 되풀이합니다.
   &::after {
     position: absolute;
     top: 5px;
@@ -322,6 +357,7 @@
 }
 
 
+// 휠 점이 8px 내려가며 흐려지는 애니메이션입니다.
 @keyframes wheel {
   from {
     opacity: 1;
@@ -334,6 +370,7 @@
   }
 }
 
+// 오프라인 데이터 안내: 고정 장면 위에 보이게 z-index를 두고 가운데에 둡니다.
 .notice {
   position: relative;
   z-index: 2;

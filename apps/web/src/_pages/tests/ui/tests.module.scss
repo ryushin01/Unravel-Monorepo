@@ -1,9 +1,12 @@
+// 코딩 테스트 입장 화면(초대 코드 입력)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 안내 문단은 본문보다 옅은 색으로 둡니다.
 .lead {
   color: $muted;
 }
 
+// 응시 규칙 목록: 목록 기호가 보이도록 왼쪽 안쪽 여백을 두고 항목 사이를 좁게 띄웁니다.
 .rules {
   display: grid;
   gap: 0.3rem;

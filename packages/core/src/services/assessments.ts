@@ -39,8 +39,10 @@ function randomIndex(max: number): number {
   const limit = Math.floor(0x1_0000_0000 / max) * max;
   const buffer = new Uint32Array(1);
   for (;;) {
+    // 운영체제의 안전한 난수로 32비트 정수 하나를 채웁니다.
     crypto.getRandomValues(buffer);
     const value = buffer[0] ?? 0;
+    // 한도 안의 값만 나머지를 내어 돌려주고, 넘으면 다시 뽑습니다.
     if (value < limit) return value % max;
   }
 }
@@ -54,20 +56,24 @@ function newInviteCode(): string {
 
 // 코딩 테스트 줄들을 요약 모양으로 바꿉니다. 문제 수·응시자 수·회사 이름을 한꺼번에 읽어 붙입니다.
 async function summaries(db: Db, rows: AssessmentRow[]): Promise<AssessmentSummary[]> {
+  // 줄이 없으면 질의를 보내지 않고 끝냅니다.
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
   // 세 질의를 동시에 보냅니다. 줄마다 따로 묻지 않고 한 번에 묶어 묻습니다(N+1 질의 방지).
   const [problemCounts, attemptCounts, companyRows] = await Promise.all([
     db
+      // 코딩 테스트마다 출제 문제 수를 셉니다.
       .select({ id: assessmentProblems.assessmentId, count: sql<number>`count(*)::int` })
       .from(assessmentProblems)
       .where(inArray(assessmentProblems.assessmentId, ids))
       .groupBy(assessmentProblems.assessmentId),
     db
+      // 코딩 테스트마다 응시자 수를 셉니다.
       .select({ id: attempts.assessmentId, count: sql<number>`count(*)::int` })
       .from(attempts)
       .where(inArray(attempts.assessmentId, ids))
       .groupBy(attempts.assessmentId),
+    // 회사 이름을 붙이려고 회사 표를 읽습니다(회사 수는 적습니다).
     db.select().from(companies),
   ]);
   // id로 바로 찾을 수 있게 Map으로 바꿉니다.
@@ -82,6 +88,7 @@ async function summaries(db: Db, rows: AssessmentRow[]): Promise<AssessmentSumma
     inviteCode: row.inviteCode,
     status: row.status,
     companyName: cn.get(row.companyId) ?? "",
+    // 문제나 응시가 없는 코딩 테스트는 묶음 질의에 나오지 않으므로 0으로 둡니다.
     problemCount: pc.get(row.id) ?? 0,
     attemptCount: ac.get(row.id) ?? 0,
     createdAt: row.createdAt.toISOString(),
@@ -90,7 +97,9 @@ async function summaries(db: Db, rows: AssessmentRow[]): Promise<AssessmentSumma
 
 // 기업 담당자인지, 회사에 속해 있는지 확인하고 회사 id를 돌려줍니다.
 function companyOf(actor: SessionUser | null): { user: SessionUser; companyId: string } {
+  // 로그인하지 않았거나 기업 담당자가 아니면 여기서 오류를 던집니다.
   const user = requireActor(actor, "company");
+  // 기업 역할이라도 회사가 연결되지 않은 계정은 막습니다.
   if (!user.companyId) throw new AppError("FORBIDDEN", "회사에 속한 계정이 아닙니다.");
   return { user, companyId: user.companyId };
 }
@@ -104,6 +113,7 @@ export async function listAssessments(
   const rows = await db
     .select()
     .from(assessments)
+    // 우리 회사 것만 읽습니다.
     .where(eq(assessments.companyId, companyId))
     .orderBy(desc(assessments.createdAt));
   return summaries(db, rows);
@@ -116,6 +126,7 @@ export async function createAssessment(
   input: unknown,
 ): Promise<AssessmentSummary> {
   const { companyId } = companyOf(actor);
+  // 제목·시간·문제 목록을 zod로 검증합니다. 틀리면 칸별 오류를 던집니다.
   const parsed = validate(assessmentInputSchema, input);
   // 같은 문제를 두 번 고른 경우를 없앱니다(Set).
   const slugs = [...new Set(parsed.problemSlugs)];
@@ -124,6 +135,7 @@ export async function createAssessment(
     .select({ id: problems.id, slug: problems.slug })
     .from(problems)
     .where(and(inArray(problems.slug, slugs), eq(problems.published, true)));
+  // 찾은 수가 고른 수보다 적으면 없거나 비공개인 문제가 섞인 것입니다.
   if (found.length !== slugs.length) {
     throw new AppError("VALIDATION", "고를 수 없는 문제가 있습니다.", {
       problemSlugs: "공개된 문제만 고를 수 있습니다.",
@@ -139,6 +151,7 @@ export async function createAssessment(
       .select({ id: assessments.id })
       .from(assessments)
       .where(eq(assessments.inviteCode, inviteCode));
+    // 이미 쓰는 코드면 새로 만들어 다시 확인합니다.
     if (taken) continue;
     // 트랜잭션: 코딩 테스트와 출제 문제를 "둘 다 넣거나 둘 다 넣지 않게" 묶습니다. 중간에 실패해 반쪽만 남는 일을 막습니다.
     const created = await db.transaction(async (tx) => {
@@ -151,8 +164,10 @@ export async function createAssessment(
           durationMinutes: parsed.durationMinutes,
           inviteCode,
         })
+        // 넣은 줄(자동으로 만든 id 포함)을 돌려받습니다.
         .returning();
       if (!row) throw new Error("코딩 테스트를 저장하지 못했습니다.");
+      // 고른 순서(position)대로 출제 문제를 넣습니다.
       await tx.insert(assessmentProblems).values(
         slugs.map((slug, position) => ({
           assessmentId: row.id,
@@ -162,9 +177,11 @@ export async function createAssessment(
       );
       return row;
     });
+    // 화면에 돌려줄 요약 모양으로 바꿉니다.
     const [summary] = await summaries(db, [created]);
     if (summary) return summary;
   }
+  // 다섯 번 모두 겹치는 일은 거의 없지만, 끝없이 돌지 않게 멈춥니다.
   throw new AppError("CONFLICT", "초대 코드를 만들지 못했습니다. 다시 시도해 주세요.");
 }
 
@@ -183,6 +200,7 @@ function bestBySlug(subs: { problemSlug: string; passed: number; total: number }
   const best: Record<string, { passed: number; total: number }> = {};
   for (const s of subs) {
     const current = best[s.problemSlug];
+    // s.passed / s.total > current.passed / current.total) { || 처음 보는 문제이거나 통과 비율이 더 높으면 바꿉니다.
     if (!current || s.passed / s.total > current.passed / current.total) {
       best[s.problemSlug] = { passed: s.passed, total: s.total };
     }
@@ -203,6 +221,7 @@ function toAttempt(
     candidateName: user.name,
     candidateEmail: user.email,
     startedAt: row.startedAt.toISOString(),
+    // 시작 시각에 제한 시간을 더한 마감 시각입니다.
     deadline: deadlineOf(row.startedAt, assessment.durationMinutes).toISOString(),
     finishedAt: row.finishedAt?.toISOString() ?? null,
     score,
@@ -230,6 +249,7 @@ export async function getAssessment(
     .where(eq(attempts.assessmentId, row.id))
     .orderBy(asc(attempts.startedAt));
   // 응시가 있을 때만 그 응시들의 제출을 한 번에 읽습니다.
+  // 한 번에 최대 500건까지 읽습니다.
   const allSubs = attemptRows.length
     ? await querySubmissions(
         db,
@@ -245,8 +265,10 @@ export async function getAssessment(
     problems: problemRows,
     // 응시마다 제출을 나눠 붙이고 점수를 계산합니다.
     attempts: attemptRows.map(({ attempt, name, email }) => {
+      // 이 응시의 제출만 고릅니다.
       const subs = allSubs.filter((s) => s.attemptId === attempt.id);
       return {
+        // 문제별 최고 결과로 점수를 매깁니다(풀지 않은 문제는 0점).
         ...toAttempt(attempt, row, { name, email }, scoreOf(bestBySlug(subs), problemRows.length)),
         submissions: subs,
       };
@@ -262,6 +284,7 @@ export async function setAssessmentStatus(
   status: unknown,
 ): Promise<AssessmentSummary> {
   const { companyId } = companyOf(actor);
+  // "open"·"closed" 중 하나인지 검증합니다.
   const parsed = validate(assessmentStatusSchema, status);
   // 조건에 회사 id를 넣어, 다른 회사의 것은 고쳐지지 않게 합니다. 고쳐진 줄이 없으면 "없음"입니다.
   const [row] = await db
@@ -306,6 +329,7 @@ export async function startAttempt(
   code: unknown,
 ): Promise<Attempt> {
   const user = requireActor(actor, "learner");
+  // 코드가 맞고 진행 중인 코딩 테스트인지 먼저 확인합니다.
   const summary = await getAssessmentByCode(db, code);
   const [assessment] = await db
     .select()
@@ -330,6 +354,7 @@ export async function startAttempt(
         .returning()
     )[0];
   if (!row) throw new AppError("CONFLICT", "응시를 시작하지 못했습니다. 다시 시도해 주세요.");
+  // 막 시작했거나 이어 하는 응시입니다. 점수는 응시 화면에서 다시 계산합니다.
   return toAttempt(row, assessment, user, 0);
 }
 
@@ -369,6 +394,7 @@ export async function getAttemptView(
     db,
     problemRows.map((problem) => problem.id),
   );
+  // 문제별 최고 결과입니다. 화면이 문제마다 통과 표시를 할 때도 씁니다.
   const best = bestBySlug(subs);
   return {
     attempt: toAttempt(row.attempt, row.assessment, user, scoreOf(best, problemRows.length)),

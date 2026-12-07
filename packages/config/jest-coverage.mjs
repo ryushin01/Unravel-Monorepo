@@ -11,6 +11,7 @@
 export function coverage({ global, files = {}, exclude = [] } = {}) {
   return {
     collectCoverage: true,
+    // Node 내장(V8) 방식으로 잽니다. 코드를 바꿔 넣지 않아 빠릅니다.
     coverageProvider: "v8",
     // 소스만 잽니다. 테스트·스토리·자동 생성 파일·타입 선언은 뺍니다.
     collectCoverageFrom: [

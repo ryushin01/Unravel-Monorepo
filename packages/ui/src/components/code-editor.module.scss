@@ -1,10 +1,13 @@
+// 코드 편집기(CodeEditor: 줄 번호와 textarea)의 스타일입니다.
 @use "../styles/tokens" as *;
 
+// 머리 줄, 편집 틀, 오류를 세로로 쌓습니다.
 .root {
   display: grid;
   gap: 0.4rem;
 }
 
+// 머리 줄: 레이블과 도움말을 양 끝으로 벌리고 글자 아랫선에 맞춥니다.
 .header {
   display: flex;
   flex-wrap: wrap;
@@ -13,17 +16,20 @@
   justify-content: space-between;
 }
 
+// 편집기 레이블은 계기판 글자로 옅게 둡니다.
 .label {
   @include hud-label;
 
   color: $muted;
 }
 
+// Tab 키 안내 같은 도움말은 작고 더 옅게 둡니다.
 .help {
   font-size: 0.75rem;
   color: $dim;
 }
 
+// 편집 틀: 줄 번호 칸과 입력 칸 두 칸이며, 32rem보다 길어지면 입력 칸 안에서 스크롤합니다.
 .frame {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -35,12 +41,14 @@
   border: 1px solid $line-strong;
   border-radius: $radius-lg;
 
+  // 안의 입력 칸에 초점이 오면 틀 전체에 주황 테두리를 그려 초점 위치를 보여 줍니다.
   &:focus-within {
     border-color: $ember;
     box-shadow: 0 0 0 1px $ember;
   }
 }
 
+// 줄 번호 칸: 오른쪽 정렬하고, 끌어 선택해도 번호가 함께 복사되지 않게 선택을 막습니다.
 .gutter {
   display: grid;
   align-content: start;
@@ -54,6 +62,7 @@
   border-right: 1px solid $line;
 }
 
+// 입력 칸(textarea): 글꼴·줄 높이를 줄 번호와 똑같이 물려받아 줄이 어긋나지 않게 합니다.
 .area {
   width: 100%;
   padding: 0.75rem 0.9rem;
@@ -62,9 +71,15 @@
   font-size: inherit;
   line-height: inherit;
   color: $cream;
+
+  // 탭 하나를 빈칸 두 개 너비로 보여 줍니다.
   tab-size: 2;
+
+  // 긴 줄도 줄바꿈하지 않고 가로로 스크롤합니다(줄 번호와 맞추기 위해).
   white-space: pre;
   resize: none;
+
+  // 입력 커서를 주황으로 둬 어두운 바탕에서 잘 보이게 합니다.
   caret-color: $ember;
   background: transparent;
   border: 0;
@@ -74,6 +89,7 @@
   }
 }
 
+// 편집기 아래 오류 문구는 위험 색으로 둡니다.
 .error {
   margin: 0;
   font-size: 0.875rem;

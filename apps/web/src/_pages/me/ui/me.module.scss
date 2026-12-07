@@ -1,5 +1,7 @@
+// 내 학습 화면(난이도별 진행 막대·제출 기록 표)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 난이도별 진행 목록: 목록 기호와 기본 여백을 없앱니다.
 .levels {
   display: grid;
   gap: 0.5rem;
@@ -7,6 +9,7 @@
   margin: 1.2rem 0 0;
   list-style: none;
 
+  // 한 줄을 "난이도 이름 | 진행 막대 | 숫자" 세 칸으로 나눕니다.
   li {
     display: grid;
     grid-template-columns: 7rem 1fr 4rem;
@@ -16,6 +19,7 @@
     font-size: 0.8125rem;
   }
 
+  // 진행 막대는 칸 너비를 채우고, 채워진 부분을 강조색으로 칠합니다.
   meter {
     width: 100%;
     height: 0.5rem;
@@ -23,11 +27,13 @@
   }
 }
 
+// 제출 기록 표: 칸 너비에 꽉 채우고 칸 사이 테두리를 하나로 합칩니다.
 .table {
   width: 100%;
   font-size: 0.875rem;
   border-collapse: collapse;
 
+  // 머리 칸과 본문 칸 모두 같은 여백과 아래 구분선을 둡니다.
   th,
   td {
     padding: 0.55rem 0.6rem;
@@ -35,11 +41,13 @@
     border-bottom: 1px solid $line;
   }
 
+  // 머리 칸은 계기판 글자 모양입니다.
   th {
     @include hud-label;
   }
 }
 
+// 코딩 테스트 중에 낸 제출에 붙는 "코딩 테스트" 표시는 작게, 주황으로 둡니다.
 .tag {
   font-size: 0.75rem;
   color: $ember;

@@ -1,6 +1,7 @@
 // 인트로 화면: CSS Design Awards 'Moment Zero'(Locomotive)의 첫 화면을 따라 만들었다(docs/design.md).
 // 지도·고리 이미지는 사용 허락을 받아 저장소(`public/intro`)에 넣었다. 글꼴은 영문 League Gothic·한글 Nanum Pen Script(둘 다 SIL OFL).
 
+// 인트로 제목용 영문 글꼴(League Gothic)입니다. 이 화면에서만 씁니다.
 @font-face {
   font-family: "League Gothic";
   font-style: normal;
@@ -9,6 +10,7 @@
   src: url("/intro/league-gothic-latin-400.woff2") format("woff2");
 }
 
+// 인트로 움직임에 쓰는 부드러운 가감속 곡선과 흰색입니다.
 $ease: cubic-bezier(0.645, 0.045, 0.355, 1);
 $white: #fff;
 
@@ -19,6 +21,7 @@ $white: #fff;
   display: none;
 }
 
+// 인트로 판: 화면 전체를 덮어 고정하고, 다른 모든 것보다 위에 둡니다.
 .intro {
   position: fixed;
   inset: 0;
@@ -26,6 +29,8 @@ $white: #fff;
   overflow: hidden;
   color: $white;
   text-align: center;
+
+  // 어두운 얼룩 네 개와 짙은 파랑 번짐 세 개를 겹쳐 밤하늘 같은 바탕을 그립니다.
   background:
     radial-gradient(22% 26% at 24% 26%, rgb(0 0 0 / 85%), transparent 100%),
     radial-gradient(20% 28% at 78% 22%, rgb(0 0 0 / 70%), transparent 100%),
@@ -37,6 +42,7 @@ $white: #fff;
   font-family: "League Gothic", "Nanum Pen Script", sans-serif;
 }
 
+// 지도·고리 그림(캔버스)을 판 전체에 깝니다.
 .scene {
   position: absolute;
   inset: 0;
@@ -55,6 +61,7 @@ $white: #fff;
   text-align: left;
 }
 
+// 메뉴 점: 3px 점 아홉 개를 3×3 격자로 늘어놓습니다.
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 3px);
@@ -68,6 +75,7 @@ $white: #fff;
   }
 }
 
+// 왼쪽 위 서비스 이름입니다.
 .logo {
   margin-top: 0.7rem;
   font-size: 0.78rem;
@@ -76,6 +84,7 @@ $white: #fff;
   letter-spacing: 0.12em;
 }
 
+// 가운데 글자 묶음: 판 가운데에 세로로 쌓고, 클릭은 아래로 지나가게 합니다.
 .hero {
   position: absolute;
   inset: 0;
@@ -86,11 +95,13 @@ $white: #fff;
   pointer-events: none;
 }
 
+// 제목 요소(h1)의 기본 여백을 없앱니다.
 .heading {
   margin: 0;
   font-weight: 500;
 }
 
+// 크게 투명하던 글자가 제 크기로 줄며 나타납니다.
 @keyframes settle {
   from {
     opacity: 0;
@@ -103,6 +114,7 @@ $white: #fff;
   }
 }
 
+// 투명에서 서서히 나타납니다.
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -113,6 +125,7 @@ $white: #fff;
   }
 }
 
+// 시계 반대 방향으로 한 바퀴 돕니다.
 @keyframes spin {
   from {
     transform: rotate(360deg);
@@ -123,6 +136,7 @@ $white: #fff;
   }
 }
 
+// 제목과 부제: League Gothic 대문자로, 나타날 때 크기가 줄며 자리를 잡습니다.
 .title,
 .subtitle {
   display: block;
@@ -132,6 +146,7 @@ $white: #fff;
   animation: settle 0.8s $ease both;
 }
 
+// 제목은 0.4초 뒤에 나타납니다.
 .title {
   margin: 0 -0.5em 2rem 0;
   font-size: 1.375rem;
@@ -140,6 +155,7 @@ $white: #fff;
   animation-delay: 0.4s;
 }
 
+// 부제는 0.8초 뒤에 나타나고, 양옆에 옅은 가로선을 둡니다.
 .subtitle {
   position: relative;
   margin: 0 -0.8em 0 0;
@@ -148,6 +164,7 @@ $white: #fff;
   letter-spacing: 0.8em;
   animation-delay: 0.8s;
 
+  // 부제 양옆 가로선의 공통 모양입니다.
   &::before,
   &::after {
     position: absolute;
@@ -159,17 +176,20 @@ $white: #fff;
     opacity: 0.3;
   }
 
+  // 왼쪽 선은 부제 쪽에서 바깥으로 옅어집니다.
   &::before {
     left: -32vw;
     background: linear-gradient(to left, $white, transparent);
   }
 
+  // 오른쪽 선도 부제 쪽에서 바깥으로 옅어집니다.
   &::after {
     right: -32vw;
     background: linear-gradient(to right, $white, transparent);
   }
 }
 
+// 양옆의 연도 글자: 옅게 두고 1초 뒤에 천천히 나타납니다.
 .year {
   position: absolute;
   top: 50%;
@@ -182,14 +202,17 @@ $white: #fff;
   animation: fade-in 3s ease both 1s;
 }
 
+// 왼쪽 연도 자리입니다.
 .yearLeft {
   left: -11vw;
 }
 
+// 오른쪽 연도 자리입니다.
 .yearRight {
   right: -11vw;
 }
 
+// 한 줄 소개는 1.2초 뒤에 나타납니다.
 .tagline {
   margin: 2.6rem -0.1em 0 0;
   font-size: 0.95rem;
@@ -214,6 +237,7 @@ $white: #fff;
   transform: scale(0.8);
   animation: fade-in 2s ease both 1.6s;
 
+  // 별 모양 고리 그림을 버튼 전체에 깔고 20초에 한 바퀴씩 돌립니다.
   &::after {
     position: absolute;
     inset: 0;
@@ -222,6 +246,7 @@ $white: #fff;
     animation: spin 20s linear infinite;
   }
 
+  // 키보드 초점은 둥근 흰 외곽선을 버튼에서 4px 띄워 그립니다.
   &:focus-visible {
     border-radius: 50%;
     outline: 2px solid $white;
@@ -229,12 +254,14 @@ $white: #fff;
   }
 }
 
+// "START" 글자 묶음: 글자 사이 빈틈이 생기지 않게 바깥 글자 크기를 0으로 둡니다.
 .startLabel {
   display: block;
   margin-top: 35%;
   font-size: 0;
   line-height: 1;
 
+  // 글자 하나하나: 마우스를 올리면 아래로 내려가는데, 30ms씩 차례로 늦게 움직여 물결처럼 보입니다.
   span {
     display: inline-block;
     font-size: 0.875rem;
@@ -249,11 +276,13 @@ $white: #fff;
   }
 }
 
+// 버튼에 마우스를 올리거나 초점이 오면 글자를 10px 내립니다.
 .start:hover .startLabel span,
 .start:focus-visible .startLabel span {
   transform: translateY(10px);
 }
 
+// 버튼 아래 둥근 점: 위로 옅어지는 꼬리선을 달고 있습니다.
 .dot {
   position: relative;
   display: inline-block;
@@ -275,6 +304,7 @@ $white: #fff;
   }
 }
 
+// 버튼에 마우스를 올리거나 초점이 오면 점을 15px 내립니다.
 .start:hover .dot,
 .start:focus-visible .dot {
   transform: translateY(15px);
@@ -290,6 +320,7 @@ $white: #fff;
   align-items: flex-end;
   height: 0.7rem;
 
+  // 막대 세 개: 굵기는 2px로 같고 높이만 45%·100%·70%로 달리 둡니다.
   i {
     width: 2px;
     background: $white;
@@ -308,6 +339,7 @@ $white: #fff;
   }
 }
 
+// 움직임 줄이기를 켠 사용자에게는 나타나기·회전·글자 움직임을 모두 끕니다.
 @media (prefers-reduced-motion: reduce) {
   .title,
   .subtitle,
@@ -324,6 +356,7 @@ $white: #fff;
   }
 }
 
+// 좁은 화면: 부제 자간과 양옆 선, 연도 글자를 줄이거나 숨기고 한 줄 소개를 다시 배치합니다.
 @media (width <= 720px) {
   .subtitle {
     margin-right: -0.4em;

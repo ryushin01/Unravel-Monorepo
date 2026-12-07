@@ -1,5 +1,7 @@
+// 백오피스 로그인 화면(하늘 배경 위 카드)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 로그인 카드와 데모 카드를 나란히 두고, 칸이 20rem보다 좁아지면 한 줄에 하나씩 쌓습니다.
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -17,10 +19,15 @@
   background: rgb(255 255 255 / 92%);
   border-radius: 24px;
   box-shadow: var(--fs-card-shadow);
+
+  // 뒤의 하늘 배경을 흐리게 비쳐 보이게 합니다.
   backdrop-filter: blur(14px);
+
+  // 화면이 열리고 0.2초 뒤에 아래에서 떠오르며 나타납니다.
   animation: rise var(--fs-dur) var(--fs-ease) 200ms both;
 }
 
+// 카드 제목: 작은 굵은 고정폭 대문자로 둡니다.
 .cardTitle {
   font-family: $font-mono;
   font-size: 0.875rem;
@@ -29,25 +36,30 @@
   text-transform: uppercase;
 }
 
+// 카드 안내 문단은 옅게 둡니다.
 .lead {
   color: $muted;
 }
 
+// 개발 시드 계정 안내는 작고 옅게 둡니다.
 .hint {
   font-size: 0.8125rem;
   color: $muted;
 }
 
+// 주소의 오류 문구·초기화 완료 안내: 카드 묶음과 같은 너비로 맞춥니다.
 .notice {
   width: min(100%, 46rem);
   margin-top: 1rem;
   text-align: left;
 }
 
+// 로그인 실패 안내는 위험 색으로 둡니다.
 .error {
   color: $danger;
 }
 
+// 투명하고 14px 아래에 있던 상태에서 제자리로 떠오릅니다.
 @keyframes rise {
   from {
     opacity: 0;

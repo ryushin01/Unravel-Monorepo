@@ -30,6 +30,7 @@ import { isUuid } from "./uuid";
 
 // 응시 마감 시각을 구합니다(시작 시각 + 응시 시간).
 export function deadlineOf(startedAt: Date, durationMinutes: number): Date {
+  // 분을 밀리초로 바꿔(1분 = 60,000ms) 시작 시각에 더합니다.
   return new Date(startedAt.getTime() + durationMinutes * 60_000);
 }
 
@@ -79,6 +80,7 @@ export async function createSubmission(
         ),
       )
       .limit(1);
+    // 출제되지 않은 문제의 제출이 응시 점수에 섞이지 않게 막습니다.
     if (!included) throw new AppError("VALIDATION", "이 코딩 테스트에 없는 문제입니다.");
   }
 
@@ -95,6 +97,7 @@ export async function createSubmission(
       passed: summary.passed,
       total: summary.total,
       durationMs: summary.durationMs,
+      // 사례별 결과도 함께 남겨 제출 상세 화면에서 다시 보여 줍니다.
       results: parsed.results,
     })
     .returning();
@@ -206,6 +209,7 @@ export async function getLearnerStats(db: Db, actor: SessionUser | null): Promis
     db
       .select({
         problemId: submissions.problemId,
+        // 그 문제의 제출 중 하나라도 정답이면 참입니다.
         solved: sql<boolean>`bool_or(${submissions.verdict} = 'accepted')`,
         count: sql<number>`count(*)::int`,
       })
@@ -222,6 +226,7 @@ export async function getLearnerStats(db: Db, actor: SessionUser | null): Promis
   // 공개 문제를 한 번만 훑어 셉니다.
   for (const problem of published) {
     const tally = perLevel.get(problem.level);
+    // LEVELS에 없는 난이도는 세지 않습니다.
     if (!tally) continue;
     tally.total += 1;
     if (solvedIds.has(problem.id)) tally.solved += 1;
@@ -229,6 +234,7 @@ export async function getLearnerStats(db: Db, actor: SessionUser | null): Promis
   return {
     solved: solvedIds.size,
     attempted: rows.length,
+    // 문제별 제출 수를 모두 더한 전체 제출 수입니다.
     submissions: rows.reduce((sum, r) => sum + Number(r.count), 0),
     totalProblems: published.length,
     byLevel: LEVELS.map((level) => ({
@@ -248,6 +254,7 @@ export async function getNote(db: Db, actor: SessionUser | null, slug: string): 
     .from(notes)
     .where(and(eq(notes.userId, user.id), eq(notes.problemId, problem.id)))
     .limit(1);
+  // 저장한 적이 없으면 빈 문단 하나짜리 문서를 돌려주고, 저장 시각은 비워 둡니다.
   return row
     ? { body: row.body, updatedAt: row.updatedAt.toISOString() }
     : { body: { type: "doc", content: [{ type: "paragraph" }] }, updatedAt: null };

@@ -32,6 +32,7 @@ export class HealthController {
   // GET /health: 서버와 DB가 살아 있는지 확인하는 주소입니다. 배포 뒤 점검과 모니터링이 부릅니다.
   @Get("health")
   async health() {
+    // DB에 한 번 연결해 봅니다. 닿지 않으면 오류가 나서 실패 응답이 됩니다.
     await this.db.get();
     return { ok: true };
   }

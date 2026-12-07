@@ -1,5 +1,7 @@
+// 공용 버튼(Button)의 스타일입니다. 색은 CSS 사용자 속성 토큰이라 백오피스 테마가 덮어쓸 수 있습니다.
 @use "../styles/tokens" as *;
 
+// 기본 버튼: 네 모서리에 꺾쇠 장식을 두릅니다.
 .button {
   @include bracket-frame(9px, $ember);
 
@@ -7,6 +9,8 @@
   gap: 0.5rem;
   align-items: center;
   justify-content: center;
+
+  // 누르기 쉬운 최소 크기(44×44px)를 지킵니다.
   min-width: 44px;
   min-height: 44px;
   padding: 0.6rem 1.4rem;
@@ -15,23 +19,31 @@
   letter-spacing: 0.12em;
   color: $cream;
   text-decoration: none;
+
+  // 대문자 변환 여부도 토큰이라 테마마다 다르게 둘 수 있습니다.
   text-transform: $caps-transform;
+
+  // 버튼 글자는 줄바꿈하지 않습니다.
   white-space: nowrap;
   cursor: pointer;
   background: $button-bg;
   border: 1px solid $line-strong;
   border-radius: $radius-control;
+
+  // 배경·글자색·빛 번짐이 바뀔 때 부드럽게 넘어갑니다.
   transition:
     background 240ms $ease-out,
     color 240ms $ease-out,
     box-shadow 240ms $ease-out;
 
+  // 마우스를 올리면 배경을 바꾸고 빛 번짐을 둡니다.
   &:hover {
     color: $cream;
     background: $button-bg-hover;
     box-shadow: $button-glow;
   }
 
+  // 누를 수 없는 버튼(disabled 또는 aria-disabled)은 흐리게 하고 금지 커서를 보여 줍니다.
   &:disabled,
   &[aria-disabled="true"] {
     cursor: not-allowed;
@@ -40,6 +52,7 @@
   }
 }
 
+// 주요 동작 버튼: 채운 배경으로 가장 눈에 띄게 둡니다.
 .primary {
   color: $button-primary-fg;
   background: $button-primary-bg;
@@ -51,10 +64,12 @@
   }
 }
 
+// 배경 없는 버튼입니다.
 .ghost {
   background: transparent;
 }
 
+// 지우기 같은 위험한 동작: 글자·테두리·꺾쇠 장식을 위험 색으로 둡니다.
 .danger {
   color: $danger;
   border-color: $danger-line;
@@ -65,6 +80,7 @@
   }
 }
 
+// 조용한 버튼: 테두리·꺾쇠·대문자 없이 본문 글꼴로 둡니다(보조 동작용).
 .quiet {
   padding-inline: 0.75rem;
   font-family: $font-sans;
@@ -79,18 +95,21 @@
     display: none;
   }
 
+  // 마우스를 올리면 옅은 배경만 깔고 빛 번짐은 두지 않습니다.
   &:hover {
     background: $quiet-hover-bg;
     box-shadow: none;
   }
 }
 
+// 작은 버튼: 높이를 36px로 줄입니다. 좁은 도구 줄에서 씁니다.
 .small {
   min-height: 36px;
   padding: 0.35rem 0.9rem;
   font-size: 0.6875rem;
 }
 
+// 칸 너비를 꽉 채우는 버튼입니다.
 .block {
   width: 100%;
 }

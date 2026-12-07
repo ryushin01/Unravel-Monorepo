@@ -1,10 +1,13 @@
+// 단계별 해설을 한 단계씩 펼치는 컴포넌트(StepReveal)의 스타일입니다.
 @use "../styles/tokens" as *;
 
+// 진행 막대, 안내, 단계들, 버튼 줄을 세로로 쌓습니다.
 .root {
   display: grid;
   gap: 1.1rem;
 }
 
+// 진행 막대: 단계 수만큼 칸을 나란히 놓는 목록이며 목록 기호를 없앱니다.
 .track {
   display: flex;
   gap: 0.4rem;
@@ -13,6 +16,7 @@
   list-style: none;
 }
 
+// 진행 칸 하나: 남은 너비를 똑같이 나눠 갖는 3px 높이 막대입니다.
 .dot,
 .dotOn {
   flex: 1;
@@ -20,11 +24,13 @@
   background: $tint-strong;
 }
 
+// 이미 펼친 단계의 칸은 붉은 그라데이션과 빛 번짐으로 채웁니다.
 .dotOn {
   background: linear-gradient(90deg, $red, $ember);
   box-shadow: 0 0 8px rgb(255 45 18 / 45%);
 }
 
+// 맨 위 안내 문단은 기울인 세리프로 옅게 둡니다.
 .lead {
   font-family: $font-serif;
   font-size: 1.05rem;
@@ -32,11 +38,13 @@
   color: $muted;
 }
 
+// 펼친 단계들을 세로로 쌓습니다.
 .steps {
   display: grid;
   gap: 1.25rem;
 }
 
+// 단계 하나: 위에 구분선을 두고, 나타날 때 아래에서 살짝 떠오릅니다(rise 애니메이션).
 .step {
   display: grid;
   gap: 0.6rem;
@@ -45,6 +53,7 @@
   animation: rise 600ms $ease-out both;
 }
 
+// 단계 제목: 번호와 제목을 한 줄에 두고 글자 아랫선에 맞춥니다.
 .title {
   display: flex;
   gap: 0.8rem;
@@ -54,12 +63,14 @@
   font-weight: 600;
 }
 
+// 단계 번호는 작은 고정폭 글자, 주황으로 둡니다.
 .number {
   font-family: $font-mono;
   font-size: 0.8rem;
   color: $ember;
 }
 
+// "N단계 보기"·"처음부터 다시" 버튼 줄입니다.
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -67,11 +78,13 @@
   align-items: center;
 }
 
+// 모든 단계를 펼쳤다는 안내는 옅게 둡니다.
 .done {
   color: $muted;
 }
 
 
+// 투명하고 8px 아래에 있던 상태에서 제자리로 떠오르는 애니메이션입니다.
 @keyframes rise {
   from {
     opacity: 0;

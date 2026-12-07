@@ -1,5 +1,7 @@
+// 백오피스 대시보드(숫자 카드·14일 제출 막대그래프·최근 제출)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 숫자 카드 목록: 13rem 이상 너비의 칸으로 나눠 화면 폭에 맞게 늘어놓습니다.
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
@@ -7,17 +9,20 @@
   margin: 0;
 }
 
+// 숫자 카드 하나: 내용을 위쪽에 맞춰 쌓습니다.
 .stat {
   display: grid;
   gap: 0.35rem;
   align-content: start;
 
+  // 마우스를 올리면 그림자를 키우고 3px 떠오르게 합니다(Flyshare 테마 변수).
   &:hover {
     box-shadow: var(--fs-card-shadow-hover);
     transform: translateY(-3px);
   }
 }
 
+// 카드 이름은 작은 고정폭 대문자로 둡니다.
 .statLabel {
   font-family: $font-mono;
   font-size: 0.75rem;
@@ -25,6 +30,7 @@
   text-transform: uppercase;
 }
 
+// 숫자: 크게 두고, 숫자 폭을 고르게 해(tabular-nums) 자릿수가 바뀌어도 흔들리지 않게 합니다.
 .statValue {
   margin: 0;
   font-size: 2.25rem;
@@ -34,6 +40,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+// 숫자 아래 보조 설명입니다.
 .statNote {
   margin: 0;
   font-size: 0.8125rem;
@@ -44,6 +51,7 @@
   margin: 0;
 }
 
+// 막대그래프: 14일을 14칸으로 똑같이 나누고 막대를 바닥에 맞춥니다. 아래 여백은 날짜 글자 자리입니다.
 .bars {
   display: grid;
   grid-template-columns: repeat(14, 1fr);
@@ -54,6 +62,7 @@
   border-bottom: 1px solid rgb(0 0 0 / 10%);
 }
 
+// 하루 한 칸: 칸 높이를 꽉 채워, 막대 높이를 백분율로 정할 수 있게 합니다.
 .barCol {
   position: relative;
   display: grid;
@@ -61,6 +70,7 @@
   height: 100%;
 }
 
+// 그날 전체 제출 막대(회색): 0건이어도 2px은 보이게 하고, 아래에서 위로 자라며 나타납니다.
 .bar {
   position: relative;
   display: flex;
@@ -73,12 +83,14 @@
   animation: grow var(--fs-dur) var(--fs-ease) both;
 }
 
+// 막대 안의 정답 부분(빨강)은 아래부터 채웁니다.
 .barAccepted {
   width: 100%;
   background: $red;
   box-shadow: var(--fs-glow-halo);
 }
 
+// 날짜 글자: 막대 아래 가운데에 놓습니다.
 .barLabel {
   position: absolute;
   bottom: -1.5rem;
@@ -89,6 +101,7 @@
   transform: translateX(-50%);
 }
 
+// 범례 줄(전체·정답 색 설명)입니다.
 .legend {
   display: flex;
   gap: 0.5rem;
@@ -101,6 +114,7 @@
   text-transform: uppercase;
 }
 
+// 범례 색 견본: 작은 둥근 네모로, 전체는 회색입니다.
 .keyAll,
 .keyOk {
   display: inline-block;
@@ -110,11 +124,13 @@
   border-radius: 3px;
 }
 
+// 정답 견본은 빨강이며 앞 견본과 조금 띄웁니다.
 .keyOk {
   margin-left: 0.6rem;
   background: $red;
 }
 
+// 최근 제출 목록: 목록 기호와 기본 여백을 없앱니다.
 .recent {
   display: grid;
   padding: 0;
@@ -122,6 +138,7 @@
   list-style: none;
 }
 
+// 제출 한 줄: 내용을 한 줄에 늘어놓고, 줄 사이에 옅은 구분선을 둡니다.
 .recentItem {
   display: flex;
   flex-wrap: wrap;
@@ -130,15 +147,18 @@
   padding: 0.75rem 0.25rem;
   border-bottom: 1px solid rgb(0 0 0 / 8%);
 
+  // 마지막 줄은 구분선을 지웁니다.
   &:last-child {
     border-bottom: 0;
   }
 }
 
+// 제출한 사람·문제 제목·통과 수 부분이 남은 너비를 채웁니다.
 .recentMain {
   flex: 1 1 16rem;
 }
 
+// "모두 보기" 링크: 흰 알약 모양 버튼처럼 보이며, 누르기 쉬운 높이(44px)를 둡니다.
 .more {
   display: inline-flex;
   align-items: center;
@@ -160,15 +180,18 @@
   }
 }
 
+// 보조 정보는 작고 옅게 둡니다.
 .muted {
   font-size: 0.8125rem;
   color: $muted;
 }
 
+// 화면에서는 숨기고 스크린 리더에만 읽히는 글자입니다(그래프의 숫자 표 등).
 .srOnly {
   @include visually-hidden;
 }
 
+// 막대가 높이 0에서 제 높이로 자라는 애니메이션입니다.
 @keyframes grow {
   from {
     transform: scaleY(0);
