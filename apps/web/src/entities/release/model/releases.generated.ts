@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.9.2",
+    date: "2026-12-08",
+    summary:
+      "추가: 배포 워크플로(deploy.yml)가 Cloudflare Pages에 올린 뒤 운영 주소에서 배포본 E2E(test:e2e:static)를 돌림.",
+  },
+  {
     version: "1.9.1",
     date: "2026-12-08",
     summary:

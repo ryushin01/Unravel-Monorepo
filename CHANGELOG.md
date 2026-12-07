@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.9.2] - 2026-12-08
+
+### 추가
+
+- 배포 워크플로(`deploy.yml`)가 Cloudflare Pages에 올린 뒤 운영 주소에서 배포본 E2E(`test:e2e:static`)를 돌림. 새 판이 피드에 보일 때까지 최대 2분 기다리고, 실패하면 기록(`e2e-static-results`)을 올림. 정적 데모는 CI가 검사하지 않는 경로라 배포 뒤에야 깨진 것을 알던 일을 막음
+
 ## [1.9.1] - 2026-12-08
 
 ### 변경

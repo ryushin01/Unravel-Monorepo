@@ -60,7 +60,7 @@ yarn deploy:pages   # = yarn build:static → wrangler pages deploy apps/web/out
 ## 배포 뒤 확인
 
 - 유저 웹·백오피스·Storybook 주소가 200인지 `curl -sI <주소>`로 확인하고, `curl -sI https://unravel-web-ryushin01.pages.dev/`에 `content-security-policy`(`'wasm-unsafe-eval'` 포함)·`x-frame-options: DENY`가 붙는지 봅니다.
-- `yarn workspace @unravel/web test:e2e:static`(운영 주소 기본값): 둘러보기 로그인, 문제 풀이·제출, 코딩 테스트 만들기·응시, 백오피스 문제 편집·공개 전환, 데모 초기화, 보안 헤더와 axe.
+- `yarn workspace @unravel/web test:e2e:static`(운영 주소 기본값, 1.9.2부터 Deploy 워크플로가 배포 직후 자동으로 돌리고 실패하면 `e2e-static-results` 아티팩트를 남김): 둘러보기 로그인, 문제 풀이·제출, 코딩 테스트 만들기·응시, 백오피스 문제 편집·공개 전환, 데모 초기화, 보안 헤더와 axe.
 - 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절).
 
 ## 되돌리는 방법(서버 모드·Vercel)
