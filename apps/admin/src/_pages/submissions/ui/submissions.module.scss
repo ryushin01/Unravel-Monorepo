@@ -1,5 +1,7 @@
+// 백오피스 최근 제출 목록(접었다 펴는 카드)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 카드 목록: 목록 기호와 기본 여백을 없애고 카드 사이를 띄웁니다.
 .list {
   display: grid;
   gap: 0.6rem;
@@ -15,6 +17,7 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
   transition: box-shadow var(--fs-dur-micro) var(--fs-ease);
 
+  // 안의 details가 펼쳐지면 카드 그림자를 짙게 합니다.
   &:has(details[open]) {
     box-shadow: var(--fs-card-shadow);
   }
@@ -22,15 +25,18 @@
   details {
     padding: 0 1rem;
 
+    // 펼친 내용의 항목 사이를 띄웁니다.
     > * + * {
       margin-top: 0.8rem;
     }
   }
 
+  // 펼쳤을 때만 아래 여백을 둡니다.
   details[open] {
     padding-bottom: 1rem;
   }
 
+  // 펼치기 줄: 요약 정보를 한 줄에 늘어놓고, 누르기 쉬운 높이(56px)를 둡니다.
   summary {
     display: flex;
     flex-wrap: wrap;
@@ -39,14 +45,17 @@
     min-height: 56px;
     padding: 0.6rem 0.2rem;
     cursor: pointer;
+    // 펼침 삼각형을 글자 안쪽에 둬 카드 밖으로 나가지 않게 합니다.
     list-style-position: inside;
   }
 }
 
+// 문제 제목·제출한 사람·통과 수 부분이 남은 너비를 채웁니다.
 .summaryMain {
   flex: 1 1 16rem;
 }
 
+// 제출 코드: 20rem보다 길면 상자 안에서 스크롤합니다.
 .code {
   max-height: 20rem;
   padding: 0.9rem 1rem;
@@ -56,6 +65,7 @@
   border-radius: 16px;
 }
 
+// 시각 같은 보조 정보는 작은 고정폭 글자로 옅게 둡니다.
 .muted {
   font-family: $font-mono;
   font-size: 0.75rem;

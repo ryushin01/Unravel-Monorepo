@@ -1,5 +1,7 @@
+// 백오피스 화면들이 함께 쓰는 페이지 틀(본문 폭·머리·구역·카드·문장 구역) 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 본문 틀: 양옆에 2rem씩 남기고 88rem까지 넓히며 가운데에 둡니다.
 .container,
 .wide {
   display: grid;
@@ -8,15 +10,18 @@
   padding-block: 0 4rem;
   margin-inline: auto;
 
+  // 좁은 화면에서는 양옆 여백을 1rem으로 줄입니다.
   @media (width <= 48rem) {
     width: min(100% - 2rem, 88rem);
   }
 }
 
+// 넓은 틀: 표처럼 넓은 화면은 96rem까지 넓힙니다.
 .wide {
   width: min(100% - 2rem, 96rem);
 }
 
+// 페이지 머리: 위의 노치 메뉴에 가리지 않게 위 여백을 넉넉히 두고 가운데 정렬합니다.
 .header {
   display: grid;
   gap: 1rem;
@@ -25,6 +30,7 @@
   text-align: center;
 }
 
+// 제목 위 소제목: 작은 고정폭 대문자로 옅게 둡니다.
 .kicker {
   font-family: $font-mono;
   font-size: 0.75rem;
@@ -34,6 +40,7 @@
 }
 
 // 레퍼런스 brk__t: 48px, 자간 -0.02em
+// 제목은 20글자 너비까지만 넓히고, 줄이 나뉘면 줄 길이를 고르게 맞춥니다(text-wrap: balance).
 .title {
   max-width: 20ch;
   font-size: clamp(2.2rem, 5vw, 3rem);
@@ -44,6 +51,7 @@
   text-wrap: balance;
 }
 
+// 안내 문단: 46글자 너비까지만 넓히고, 마지막 줄에 한 단어만 남지 않게 합니다(text-wrap: pretty).
 .lead {
   max-width: 46ch;
   font-size: 1rem;
@@ -52,6 +60,7 @@
   text-wrap: pretty;
 }
 
+// 머리 아래 버튼 줄을 가운데에 둡니다.
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -60,11 +69,13 @@
   margin-top: 0.4rem;
 }
 
+// 화면의 한 구역(머리와 카드)입니다.
 .section {
   display: grid;
   gap: 1.25rem;
 }
 
+// 구역 머리: 제목과 버튼을 양 끝으로 벌리고, 좁으면 다음 줄로 넘깁니다.
 .sectionHeader {
   display: flex;
   flex-wrap: wrap;
@@ -82,11 +93,13 @@
   text-transform: uppercase;
 }
 
+// 구역 머리의 버튼 묶음입니다.
 .sectionActions {
   display: flex;
   gap: 0.5rem;
 }
 
+// 카드: 연회색 둥근 상자이며, 안쪽 여백은 화면 폭에 따라 1~1.5rem 사이로 바뀝니다.
 .card {
   padding: clamp(1rem, 2.5vw, 1.5rem);
   background: #f2f2f2;
@@ -97,6 +110,7 @@
     box-shadow var(--fs-dur-micro) var(--fs-ease);
 }
 
+// 큰 문장 구역: 위아래 여백을 화면 높이에 맞춰 넉넉히 둡니다.
 .statement {
   display: grid;
   gap: 1.6rem;
@@ -105,6 +119,7 @@
   text-align: center;
 }
 
+// 큰 문장: 22글자 너비까지만 넓히고 줄 길이를 고르게 맞춥니다.
 .statementText {
   max-width: 22ch;
   font-size: clamp(1.9rem, 4.4vw, 3rem);
@@ -115,6 +130,7 @@
   text-wrap: balance;
 }
 
+// 낱말 하나(스크롤 애니메이션 단위)입니다.
 .statementWord {
   display: inline;
 }
@@ -129,6 +145,7 @@
   }
 }
 
+// 문장 아래 출처 줄은 작은 고정폭 대문자로 옅게 둡니다.
 .statementBy {
   font-family: $font-mono;
   font-size: 0.75rem;
@@ -137,6 +154,7 @@
   text-transform: uppercase;
 }
 
+// 불러오는 중 안내: 노치 메뉴 아래로 내려 가운데에 둡니다.
 .loading {
   padding: 8rem 0 3rem;
   font-family: $font-mono;
@@ -147,12 +165,14 @@
   text-transform: uppercase;
 }
 
+// 낱말 색이 검정으로 차오르는 애니메이션입니다.
 @keyframes fill-in {
   to {
     color: #000;
   }
 }
 
+// 움직임 줄이기를 켠 사용자에게는 애니메이션 없이 처음부터 검정으로 보여 줍니다.
 @media (prefers-reduced-motion: reduce) {
   .statementWord {
     color: #000;

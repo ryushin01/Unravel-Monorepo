@@ -1,5 +1,7 @@
+// 문제 목록 표(ProblemTable: 번호·제목·난이도·정답률 줄)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 문제 목록: 목록 기호와 기본 여백을 없애고 맨 위에 구분선을 둡니다.
 .list {
   display: grid;
   padding: 0;
@@ -8,6 +10,7 @@
   border-top: 1px solid $line;
 }
 
+// 한 줄을 "번호 | 제목·요약·태그 | 난이도·정답률" 세 칸으로 나눕니다.
 .item {
   position: relative;
   display: grid;
@@ -18,27 +21,32 @@
   border-bottom: 1px solid $line;
   transition: background 300ms $ease-out;
 
+  // 마우스를 올리거나 안의 링크에 초점이 오면 왼쪽부터 붉게 번지는 바탕을 깝니다.
   &:hover,
   &:focus-within {
     background: linear-gradient(90deg, rgb(216 54 31 / 14%), transparent 70%);
   }
 
+  // 좁은 화면에서는 두 칸으로 줄이고, 오른쪽 칸은 아래로 내립니다.
   @media (width <= 40rem) {
     grid-template-columns: 2.2rem 1fr;
   }
 }
 
+// 순번은 작은 고정폭 글자, 주황으로 둡니다(꾸밈이라 스크린 리더에는 숨김).
 .index {
   font-family: $font-mono;
   font-size: 0.8rem;
   color: $ember;
 }
 
+// 제목·요약·태그를 세로로 쌓습니다.
 .main {
   display: grid;
   gap: 0.3rem;
 }
 
+// 문제 제목(링크)은 세리프 글꼴로 크게 둡니다.
 .title {
   font-family: $font-serif;
   font-size: 1.35rem;
@@ -53,32 +61,38 @@
     content: "";
   }
 
+  // 마우스를 올리면 제목 색을 옅은 주황으로 바꿉니다.
   &:hover {
     color: $ember-soft;
   }
 }
 
+// 한 줄 요약은 옅게 둡니다.
 .summary {
   color: $muted;
 }
 
+// 태그 배지들을 한 줄에 늘어놓고 좁으면 넘깁니다.
 .tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
 }
 
+// 난이도·정답률 칸: 오른쪽 끝에 맞춥니다.
 .side {
   display: grid;
   gap: 0.35rem;
   justify-items: end;
 
+  // 좁은 화면에서는 두 번째 칸 아래에 왼쪽 정렬로 둡니다.
   @media (width <= 40rem) {
     grid-column: 2;
     justify-items: start;
   }
 }
 
+// 정답률 같은 숫자는 작은 고정폭 글자로 옅게 둡니다.
 .rate {
   font-family: $font-mono;
   font-size: 0.75rem;

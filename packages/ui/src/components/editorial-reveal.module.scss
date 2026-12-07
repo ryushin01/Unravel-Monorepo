@@ -1,5 +1,7 @@
+// 모범 답안 해설을 스포일러 확인 뒤에 펼치는 컴포넌트(EditorialReveal)의 스타일입니다.
 @use "../styles/tokens" as *;
 
+// 펼치기 전 확인 상자: 경고 색 점선 테두리로 둘러 스포일러임을 알립니다.
 .gate {
   display: grid;
   gap: 0.8rem;
@@ -8,10 +10,12 @@
   border-radius: $radius-lg;
 }
 
+// 경고 문단입니다.
 .warning {
   line-height: 1.7;
   color: $cream;
 
+  // "스포일러 주의" 머리글은 작은 고정폭 글자, 경고 색으로 둡니다.
   strong {
     margin-right: 0.3rem;
     font-family: $font-mono;
@@ -21,6 +25,7 @@
   }
 }
 
+// 확인·취소 버튼 줄입니다.
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -28,12 +33,14 @@
   align-items: center;
 }
 
+// 펼친 해설: 각 부분을 쌓고, 나타날 때 아래에서 살짝 떠오릅니다.
 .root {
   display: grid;
   gap: 1.2rem;
   animation: rise 600ms $ease-out both;
 }
 
+// 해설의 한 부분(접근 방법·복잡도·흔한 실수 등): 위에 구분선을 둡니다.
 .part {
   display: grid;
   gap: 0.5rem;
@@ -41,6 +48,7 @@
   border-top: 1px solid $line;
 }
 
+// 부분 제목은 작은 굵은 고정폭 글자, 옅은 주황으로 둡니다.
 .label {
   font-family: $font-mono;
   font-size: 0.8rem;
@@ -49,12 +57,14 @@
   letter-spacing: 0.08em;
 }
 
+// 시간·공간 복잡도 목록(dl): 항목을 한 줄에 늘어놓고 좁으면 넘깁니다.
 .complexity {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 1.6rem;
   margin: 0;
 
+  // 이름(dt)과 값(dd)을 나란히 두고 글자 아랫선에 맞춥니다.
   div {
     display: flex;
     gap: 0.5rem;
@@ -65,6 +75,7 @@
     color: $muted;
   }
 
+  // 복잡도 값(O(n) 등)은 고정폭 글자로 둡니다.
   dd {
     margin: 0;
     font-family: $font-mono;
@@ -72,11 +83,13 @@
   }
 }
 
+// 복잡도 설명 문단은 옅게 둡니다.
 .note {
   line-height: 1.7;
   color: $muted;
 }
 
+// 흔한 실수 목록: 번호·기호가 보이도록 왼쪽 안쪽 여백을 둡니다.
 .pitfalls {
   display: grid;
   gap: 0.35rem;
@@ -84,6 +97,7 @@
   margin: 0;
   line-height: 1.7;
 
+  // 목록 기호를 주황으로 둡니다.
   li::marker {
     color: $ember;
   }
@@ -101,6 +115,7 @@
 }
 
 
+// 투명하고 8px 아래에 있던 상태에서 제자리로 떠오릅니다.
 @keyframes rise {
   from {
     opacity: 0;

@@ -1,3 +1,4 @@
+// 백오피스 문제 목록(그림이 있는 카드 격자)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
 // 레퍼런스 work 구역: 세 칸 카드, 위는 그림, 아래는 고정폭 제목과 오른쪽 작은 메타
@@ -10,6 +11,7 @@
   list-style: none;
 }
 
+// 카드: 위는 그림, 아래는 내용인 두 줄 격자이며, 둥근 모서리 밖으로 그림이 넘치지 않게 자릅니다.
 .card {
   position: relative;
   display: grid;
@@ -22,6 +24,7 @@
     transform var(--fs-dur-micro) var(--fs-ease),
     box-shadow var(--fs-dur-micro) var(--fs-ease);
 
+  // 마우스를 올리거나 안의 링크에 초점이 오면 그림자를 키우고 4px 떠오릅니다.
   &:hover,
   &:focus-within {
     box-shadow: var(--fs-card-shadow-hover);
@@ -29,12 +32,14 @@
   }
 }
 
+// 카드 위 그림(SVG): 16:9 비율로 둡니다.
 .cover {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
 }
 
+// 어두운 그림판: 검은 바탕에 흰 실을 그립니다.
 .coverDark {
   background: radial-gradient(80% 90% at 50% 40%, #1a1a1a, #000);
 
@@ -43,6 +48,7 @@
   }
 }
 
+// 밝은 그림판: 흰 바탕에 검은 실을 그립니다.
 .coverLight {
   background: linear-gradient(160deg, #fff, #e4e4e4);
 
@@ -51,6 +57,7 @@
   }
 }
 
+// 실 선: 점선 길이를 선 전체 길이(260)로 둬, 처음엔 안 보이다가 그려지듯 나타나게 합니다.
 .thread,
 .threadRed {
   fill: none;
@@ -60,17 +67,20 @@
   animation: draw 1.6s var(--fs-ease) both;
 }
 
+// 강조 실 선은 빨강으로 조금 굵게, 빛 번짐을 둡니다.
 .threadRed {
   stroke: $red;
   stroke-width: 1.6;
   filter: drop-shadow(0 0 2px rgb(255 59 48 / 80%));
 }
 
+// 실 매듭 점은 빨강으로 빛 번짐을 둡니다.
 .knot {
   fill: $red;
   filter: drop-shadow(0 0 3px rgb(255 59 48 / 90%));
 }
 
+// 카드 내용: 그림과 옅은 구분선으로 나눕니다.
 .body {
   display: grid;
   gap: 0.6rem;
@@ -79,6 +89,7 @@
   border-top: 1px solid rgb(0 0 0 / 8%);
 }
 
+// 제목과 주소 이름(slug)을 양 끝으로 벌리고 글자 아랫선에 맞춥니다.
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -87,6 +98,7 @@
   justify-content: space-between;
 }
 
+// 문제 제목(편집 링크)은 고정폭 글자로 둡니다.
 .title {
   font-family: $font-mono;
   font-size: 0.9375rem;
@@ -103,6 +115,7 @@
     border-radius: 24px;
   }
 
+  // 마우스를 올리면 빨간 밑줄을 글자에서 조금 띄워 그립니다.
   &:hover {
     color: #000;
     text-decoration: underline;
@@ -111,6 +124,7 @@
   }
 }
 
+// 주소 이름은 작은 고정폭 대문자로 옅게 둡니다.
 .slug {
   font-family: $font-mono;
   font-size: 0.6875rem;
@@ -119,11 +133,13 @@
   text-transform: uppercase;
 }
 
+// 한 줄 요약입니다.
 .summary {
   font-size: 0.875rem;
   line-height: 1.55;
 }
 
+// 난이도·공개 여부 배지 줄입니다.
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -131,6 +147,7 @@
   align-items: center;
 }
 
+// 카드 아래 줄(태그·제출 수)은 작은 고정폭 글자로 옅게 둡니다.
 .foot {
   display: flex;
   flex-wrap: wrap;
@@ -142,6 +159,7 @@
   color: $muted;
 }
 
+// 점선의 시작점을 옮겨 선이 처음부터 끝까지 그려지게 합니다.
 @keyframes draw {
   from {
     stroke-dashoffset: 260;
@@ -152,6 +170,7 @@
   }
 }
 
+// 움직임 줄이기를 켠 사용자에게는 실을 그리는 애니메이션 없이 바로 보여 줍니다.
 @media (prefers-reduced-motion: reduce) {
   .thread,
   .threadRed {

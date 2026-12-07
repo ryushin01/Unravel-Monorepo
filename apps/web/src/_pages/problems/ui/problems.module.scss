@@ -1,5 +1,7 @@
+// 문제 목록 화면(거르기 폼·개수·쪽 이동)의 스타일입니다.
 @use "@unravel/ui/styles/tokens" as *;
 
+// 거르기 폼: 칸들의 아랫선을 맞춰 레이블 길이가 달라도 입력칸이 한 줄로 보이게 합니다.
 .filters {
   display: grid;
 
@@ -9,6 +11,7 @@
   align-items: end;
 }
 
+// "문제 n개" 표시는 계기판 글자 모양입니다.
 .count {
   @include hud-label;
 }
@@ -28,6 +31,7 @@
   }
 }
 
+// 쪽 번호 링크: 누르기 쉬운 크기(44×44px)의 테두리 상자입니다.
 .pageLink {
   display: inline-flex;
   align-items: center;
@@ -41,10 +45,12 @@
   border: 1px solid $line;
   border-radius: $radius-control;
 
+  // 마우스를 올리면 테두리를 진하게 합니다.
   &:hover {
     border-color: $line-strong;
   }
 
+  // 지금 쪽(aria-current="page")은 주황 글자와 테두리로 표시합니다.
   &[aria-current="page"] {
     color: $ember;
     border-color: $ember;
