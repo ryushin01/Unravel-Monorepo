@@ -62,6 +62,7 @@ export function createHttpGateway(
   const client = createClient<ApiPaths>({
     // 주소의 출처(origin, 예: https://api.example.com)만 씁니다. API_URL 뒤에 경로가 붙어 있어도 붙이지 않습니다.
     baseUrl: new URL(baseUrl).origin,
+    // 실제 요청은 넘겨받은 fetcher로 보냅니다(테스트는 가짜 fetch를 넣습니다).
     fetch: (request) => fetcher(request),
     headers: { Accept: "application/json" },
   });
@@ -104,6 +105,7 @@ export function createHttpGateway(
     const result: Partial<Record<K, string>> = {};
     for (const key in params) {
       const value = params[key];
+      // 비어 있지 않은 값만 글자로 바꿔 담습니다.
       if (value !== undefined && value !== null && value !== "") result[key] = String(value);
     }
     return result;
@@ -132,6 +134,7 @@ export function createHttpGateway(
       try {
         return await parse(sessionUserSchema, client.GET("/auth/me", init(token)));
       } catch (error) {
+        // 만료되거나 틀린 토큰은 "로그인하지 않음"으로 봅니다. 다른 오류는 그대로 던집니다.
         if (error instanceof AppError && error.code === "UNAUTHORIZED") return null;
         throw error;
       }
@@ -161,6 +164,7 @@ export function createHttpGateway(
           )
         : Promise.resolve({}),
 
+    // 제출·학습 통계·노트입니다.
     createSubmission: (token, input) =>
       parse(submissionSchema, client.POST("/submissions", { ...init(token), body: input })),
     listMySubmissions: (token, slug) =>
@@ -189,6 +193,7 @@ export function createHttpGateway(
         }),
       ),
 
+    // 코딩 테스트와 응시입니다.
     listAssessments: (token) =>
       parse(z.array(assessmentSummarySchema), client.GET("/assessments", init(token))),
     createAssessment: (token, input) =>
@@ -228,6 +233,7 @@ export function createHttpGateway(
         client.POST("/attempts/{id}/finish", { ...init(token), params: { path: { id } } }),
       ),
 
+    // 백오피스(운영자) 기능입니다.
     adminStats: (token) => parse(adminStatsSchema, client.GET("/admin/stats", init(token))),
     adminListProblems: (token) =>
       parse(z.array(problemSummarySchema), client.GET("/admin/problems", init(token))),
