@@ -1,6 +1,6 @@
 name: Deploy
 
-# main에 병합되면 정적 데모(Storybook·웹·어드민)를 빌드해 Cloudflare Pages 두 프로젝트에 올립니다.
+# main에 병합되면 정적 데모(Storybook·웹·어드민)를 빌드해 Cloudflare Pages 두 프로젝트에 올리고, 운영 주소에서 배포본 E2E를 돌립니다.
 # 웹 https://unravel-web-ryushin01.pages.dev/ · 어드민 https://unravel-admin-ryushin01.pages.dev/
 # 저장소 시크릿 CLOUDFLARE_API_TOKEN(Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 배포를 건너뜁니다.
 on:
@@ -20,7 +20,7 @@ jobs:
   deploy:
     name: Cloudflare Pages
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment:
       name: production
       url: https://unravel-web-ryushin01.pages.dev/
@@ -44,3 +44,27 @@ jobs:
       - name: 빌드·배포
         if: steps.secret.outputs.ok == '1'
         run: yarn deploy:pages
+      # 정적 데모는 CI(서버 빌드 검사)가 보지 않는 경로라, 올린 직후 운영 주소에서 배포본 E2E를 돌립니다.
+      # 1.9.0에서 지운 문제 이름이 이 검사에 남아 있던 것을 배포 뒤에야 찾은 일이 있어 더했습니다.
+      - name: 새 판이 운영 주소에 올라왔는지 기다리기
+        if: steps.secret.outputs.ok == '1'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          for i in $(seq 1 24); do
+            if curl -fsS https://unravel-web-ryushin01.pages.dev/feed.xml | grep -q "Unravel ${version} 릴리스"; then echo "운영 주소에 ${version}이 올라왔습니다."; exit 0; fi
+            sleep 5
+          done
+          echo "2분 안에 ${version}이 보이지 않아 그대로 검사합니다(CHANGELOG에 새 절이 없는 병합일 수 있음)."
+      - name: 브라우저 설치
+        if: steps.secret.outputs.ok == '1'
+        run: yarn workspace @unravel/web playwright install --with-deps chromium
+      - name: 배포본 E2E(test:e2e:static)
+        if: steps.secret.outputs.ok == '1'
+        run: yarn workspace @unravel/web test:e2e:static
+      - name: 실패 기록 올리기
+        if: failure() && steps.secret.outputs.ok == '1'
+        uses: actions/upload-artifact@v5
+        with:
+          name: e2e-static-results
+          path: apps/web/test-results
+          retention-days: 7
