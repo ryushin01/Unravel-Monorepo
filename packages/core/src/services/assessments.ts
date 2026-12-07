@@ -1,3 +1,4 @@
+// 코딩 테스트(기업이 여는 시험)와 응시 서비스입니다.
 import {
   type AssessmentDetail,
   type AssessmentSummary,
@@ -26,12 +27,15 @@ import { detailColumns, submissionCounts, toDetail } from "./problems";
 import { deadlineOf, querySubmissions } from "./submissions";
 import { isUuid } from "./uuid";
 
+// 코딩 테스트 표의 한 줄 타입입니다.
 type AssessmentRow = typeof assessments.$inferSelect;
 
+// 초대 코드에 쓰는 글자입니다. 헷갈리기 쉬운 글자(0과 O, 1과 I)는 뺐습니다.
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-/** 0 이상 max 미만의 고른 난수. Web Crypto라 서버(Node)와 정적 데모(브라우저)에서 함께 쓴다. */
+// 0 이상 max 미만의 고른 난수입니다. Web Crypto라 서버(Node)와 정적 데모(브라우저)에서 함께 씁니다. 초대 코드는 추측하기 어려워야 해서 Math.random을 쓰지 않습니다.
 function randomIndex(max: number): number {
+  // 단순히 나머지(%)만 쓰면 일부 숫자가 조금 더 자주 나옵니다. 한도를 넘는 값은 버리고 다시 뽑아 치우침을 없앱니다.
   const limit = Math.floor(0x1_0000_0000 / max) * max;
   const buffer = new Uint32Array(1);
   for (;;) {
@@ -41,15 +45,18 @@ function randomIndex(max: number): number {
   }
 }
 
+// 6자 초대 코드를 만듭니다.
 function newInviteCode(): string {
   return Array.from({ length: 6 }, () => INVITE_ALPHABET[randomIndex(INVITE_ALPHABET.length)]).join(
     "",
   );
 }
 
+// 코딩 테스트 줄들을 요약 모양으로 바꿉니다. 문제 수·응시자 수·회사 이름을 한꺼번에 읽어 붙입니다.
 async function summaries(db: Db, rows: AssessmentRow[]): Promise<AssessmentSummary[]> {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
+  // 세 질의를 동시에 보냅니다. 줄마다 따로 묻지 않고 한 번에 묶어 묻습니다(N+1 질의 방지).
   const [problemCounts, attemptCounts, companyRows] = await Promise.all([
     db
       .select({ id: assessmentProblems.assessmentId, count: sql<number>`count(*)::int` })
@@ -63,6 +70,7 @@ async function summaries(db: Db, rows: AssessmentRow[]): Promise<AssessmentSumma
       .groupBy(attempts.assessmentId),
     db.select().from(companies),
   ]);
+  // id로 바로 찾을 수 있게 Map으로 바꿉니다.
   const pc = new Map(problemCounts.map((r) => [r.id, Number(r.count)]));
   const ac = new Map(attemptCounts.map((r) => [r.id, Number(r.count)]));
   const cn = new Map(companyRows.map((r) => [r.id, r.name]));
@@ -80,12 +88,14 @@ async function summaries(db: Db, rows: AssessmentRow[]): Promise<AssessmentSumma
   }));
 }
 
+// 기업 담당자인지, 회사에 속해 있는지 확인하고 회사 id를 돌려줍니다.
 function companyOf(actor: SessionUser | null): { user: SessionUser; companyId: string } {
   const user = requireActor(actor, "company");
   if (!user.companyId) throw new AppError("FORBIDDEN", "회사에 속한 계정이 아닙니다.");
   return { user, companyId: user.companyId };
 }
 
+// 우리 회사가 만든 코딩 테스트 목록입니다(최신순).
 export async function listAssessments(
   db: Db,
   actor: SessionUser | null,
@@ -99,6 +109,7 @@ export async function listAssessments(
   return summaries(db, rows);
 }
 
+// 코딩 테스트를 만듭니다.
 export async function createAssessment(
   db: Db,
   actor: SessionUser | null,
@@ -106,7 +117,9 @@ export async function createAssessment(
 ): Promise<AssessmentSummary> {
   const { companyId } = companyOf(actor);
   const parsed = validate(assessmentInputSchema, input);
+  // 같은 문제를 두 번 고른 경우를 없앱니다(Set).
   const slugs = [...new Set(parsed.problemSlugs)];
+  // 고른 문제가 모두 공개된 문제인지 확인합니다.
   const found = await db
     .select({ id: problems.id, slug: problems.slug })
     .from(problems)
@@ -116,8 +129,10 @@ export async function createAssessment(
       problemSlugs: "공개된 문제만 고를 수 있습니다.",
     });
   }
+  // 주소 이름으로 문제 id를 찾는 표입니다.
   const idOf = new Map(found.map((f) => [f.slug, f.id]));
 
+  // 초대 코드가 겹치면 다시 만듭니다(다섯 번까지).
   for (let tries = 0; tries < 5; tries++) {
     const inviteCode = newInviteCode();
     const [taken] = await db
@@ -125,6 +140,7 @@ export async function createAssessment(
       .from(assessments)
       .where(eq(assessments.inviteCode, inviteCode));
     if (taken) continue;
+    // 트랜잭션: 코딩 테스트와 출제 문제를 "둘 다 넣거나 둘 다 넣지 않게" 묶습니다. 중간에 실패해 반쪽만 남는 일을 막습니다.
     const created = await db.transaction(async (tx) => {
       const [row] = await tx
         .insert(assessments)
@@ -152,7 +168,7 @@ export async function createAssessment(
   throw new AppError("CONFLICT", "초대 코드를 만들지 못했습니다. 다시 시도해 주세요.");
 }
 
-/** 코딩 테스트에 든 문제의 이름표(주소 이름·제목·난이도)를 낸 순서대로. 본문과 테스트는 읽지 않는다. */
+// 코딩 테스트에 든 문제의 이름표(주소 이름·제목·난이도)를 출제 순서대로 읽습니다. 본문과 테스트는 읽지 않습니다.
 async function problemsOf(db: Db, assessmentId: string) {
   return db
     .select({ slug: problems.slug, title: problems.title, level: problems.level })
@@ -162,6 +178,7 @@ async function problemsOf(db: Db, assessmentId: string) {
     .orderBy(asc(assessmentProblems.position));
 }
 
+// 문제마다 가장 좋은 제출 결과를 고릅니다(통과 비율이 가장 높은 것).
 function bestBySlug(subs: { problemSlug: string; passed: number; total: number }[]) {
   const best: Record<string, { passed: number; total: number }> = {};
   for (const s of subs) {
@@ -173,6 +190,7 @@ function bestBySlug(subs: { problemSlug: string; passed: number; total: number }
   return best;
 }
 
+// 응시 줄을 화면에 돌려줄 모양으로 바꿉니다. 마감 시각을 계산해 넣습니다.
 function toAttempt(
   row: typeof attempts.$inferSelect,
   assessment: AssessmentRow,
@@ -191,6 +209,7 @@ function toAttempt(
   };
 }
 
+// 코딩 테스트 하나와 지원자 결과입니다.
 export async function getAssessment(
   db: Db,
   actor: SessionUser | null,
@@ -198,6 +217,7 @@ export async function getAssessment(
 ): Promise<AssessmentDetail> {
   const { companyId } = companyOf(actor);
   const [row] = await db.select().from(assessments).where(eq(assessments.id, id)).limit(1);
+  // 다른 회사의 코딩 테스트는 "없음"으로 답합니다.
   if (!row || row.companyId !== companyId)
     throw new AppError("NOT_FOUND", "코딩 테스트를 찾지 못했습니다.");
   const [summary] = await summaries(db, [row]);
@@ -209,6 +229,7 @@ export async function getAssessment(
     .innerJoin(users, eq(attempts.userId, users.id))
     .where(eq(attempts.assessmentId, row.id))
     .orderBy(asc(attempts.startedAt));
+  // 응시가 있을 때만 그 응시들의 제출을 한 번에 읽습니다.
   const allSubs = attemptRows.length
     ? await querySubmissions(
         db,
@@ -222,6 +243,7 @@ export async function getAssessment(
   return {
     ...summary,
     problems: problemRows,
+    // 응시마다 제출을 나눠 붙이고 점수를 계산합니다.
     attempts: attemptRows.map(({ attempt, name, email }) => {
       const subs = allSubs.filter((s) => s.attemptId === attempt.id);
       return {
@@ -232,6 +254,7 @@ export async function getAssessment(
   };
 }
 
+// 진행 중·마감 상태를 바꿉니다.
 export async function setAssessmentStatus(
   db: Db,
   actor: SessionUser | null,
@@ -240,6 +263,7 @@ export async function setAssessmentStatus(
 ): Promise<AssessmentSummary> {
   const { companyId } = companyOf(actor);
   const parsed = validate(assessmentStatusSchema, status);
+  // 조건에 회사 id를 넣어, 다른 회사의 것은 고쳐지지 않게 합니다. 고쳐진 줄이 없으면 "없음"입니다.
   const [row] = await db
     .update(assessments)
     .set({ status: parsed })
@@ -251,8 +275,9 @@ export async function setAssessmentStatus(
   return summary;
 }
 
-/** 초대 코드로 지원자에게 보여 줄 안내. 진행 중인 테스트만 */
+// 초대 코드로 지원자에게 보여 줄 안내를 읽습니다. 진행 중인 것만 찾습니다.
 export async function getAssessmentByCode(db: Db, code: unknown): Promise<AssessmentSummary> {
+  // 코드 모양이 틀리면 DB에 묻지 않고 안내합니다.
   const parsed = inviteCodeSchema.safeParse(code);
   if (!parsed.success)
     throw new AppError("VALIDATION", "초대 코드는 영문·숫자 6자입니다.", {
@@ -263,6 +288,7 @@ export async function getAssessmentByCode(db: Db, code: unknown): Promise<Assess
     .from(assessments)
     .where(eq(assessments.inviteCode, parsed.data))
     .limit(1);
+  // 없거나 마감됐으면 같은 문구로 답합니다.
   if (row?.status !== "open") {
     throw new AppError("NOT_FOUND", "진행 중인 코딩 테스트를 찾지 못했습니다.", {
       code: "코드를 다시 확인해 주세요.",
@@ -273,7 +299,7 @@ export async function getAssessmentByCode(db: Db, code: unknown): Promise<Assess
   return summary;
 }
 
-/** 응시를 시작한다. 이미 시작했으면 같은 응시를 돌려준다(시간은 처음 시작한 때부터). */
+// 응시를 시작합니다. 이미 시작했으면 같은 응시를 돌려줍니다(시간은 처음 시작한 때부터 흐릅니다).
 export async function startAttempt(
   db: Db,
   actor: SessionUser | null,
@@ -287,11 +313,13 @@ export async function startAttempt(
     .where(eq(assessments.id, summary.id))
     .limit(1);
   if (!assessment) throw new AppError("NOT_FOUND", "코딩 테스트를 찾지 못했습니다.");
+  // 이미 시작한 응시가 있는지 봅니다.
   const [existing] = await db
     .select()
     .from(attempts)
     .where(and(eq(attempts.assessmentId, assessment.id), eq(attempts.userId, user.id)))
     .limit(1);
+  // 없으면 새로 넣습니다. 두 탭에서 동시에 눌러도 고유 인덱스 때문에 하나만 들어갑니다(onConflictDoNothing).
   const row =
     existing ??
     (
@@ -305,12 +333,14 @@ export async function startAttempt(
   return toAttempt(row, assessment, user, 0);
 }
 
+// 응시 화면에 필요한 정보입니다.
 export async function getAttemptView(
   db: Db,
   actor: SessionUser | null,
   attemptId: string,
 ): Promise<AttemptView> {
   const user = requireActor(actor);
+  // UUID 모양이 아니면 DB에 묻지 않습니다.
   if (!isUuid(attemptId)) throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
   const [row] = await db
     .select({ attempt: attempts, assessment: assessments })
@@ -318,10 +348,11 @@ export async function getAttemptView(
     .innerJoin(assessments, eq(attempts.assessmentId, assessments.id))
     .where(eq(attempts.id, attemptId))
     .limit(1);
+  // 남의 응시는 "없음"으로 답합니다.
   if (!row || row.attempt.userId !== user.id)
     throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
-  // 요약·문제 본문·이 응시의 제출은 서로 기다릴 까닭이 없으므로 함께 읽는다.
-  // 문제는 화면에 필요한 열만 고른다(숨은 테스트는 제출할 때 getJudgeCases로 따로 받는다).
+  // 요약·문제 본문·이 응시의 제출은 서로 기다릴 필요가 없어 동시에 읽습니다.
+  // 문제는 화면에 필요한 열만 고릅니다(숨은 테스트는 제출할 때 getJudgeCases로 따로 받습니다).
   const [[summary], problemRows, subs] = await Promise.all([
     summaries(db, [row.assessment]),
     db
@@ -333,6 +364,7 @@ export async function getAttemptView(
     querySubmissions(db, eq(submissions.attemptId, attemptId), 500),
   ]);
   if (!summary) throw new AppError("NOT_FOUND", "응시 기록을 찾지 못했습니다.");
+  // 출제된 문제들의 제출 합계만 셉니다.
   const counts = await submissionCounts(
     db,
     problemRows.map((problem) => problem.id),
@@ -341,7 +373,7 @@ export async function getAttemptView(
   return {
     attempt: toAttempt(row.attempt, row.assessment, user, scoreOf(best, problemRows.length)),
     assessment: summary,
-    // 코딩 테스트 중에는 단계별 해설과 모범 답안 해설을 내려 주지 않는다.
+    // 코딩 테스트 중에는 단계별 해설과 모범 답안 해설을 내려 주지 않습니다. 화면에서 숨기는 것이 아니라 서버가 아예 보내지 않습니다.
     problems: problemRows.map((problem) => ({
       ...toDetail(problem, counts),
       steps: [],
@@ -351,13 +383,16 @@ export async function getAttemptView(
   };
 }
 
+// 응시를 마칩니다.
 export async function finishAttempt(
   db: Db,
   actor: SessionUser | null,
   attemptId: string,
 ): Promise<Attempt> {
   const user = requireActor(actor, "learner");
+  // 권한과 존재 여부는 getAttemptView가 확인합니다.
   const view = await getAttemptView(db, user, attemptId);
+  // 이미 마쳤으면 그대로 돌려줍니다(두 번 눌러도 안전합니다).
   if (view.attempt.finishedAt) return view.attempt;
   const [row] = await db
     .update(attempts)
