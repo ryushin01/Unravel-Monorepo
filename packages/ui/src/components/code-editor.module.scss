@@ -71,11 +71,14 @@
   font-size: inherit;
   line-height: inherit;
   color: $cream;
+
   // 탭 하나를 빈칸 두 개 너비로 보여 줍니다.
   tab-size: 2;
+
   // 긴 줄도 줄바꿈하지 않고 가로로 스크롤합니다(줄 번호와 맞추기 위해).
   white-space: pre;
   resize: none;
+
   // 입력 커서를 주황으로 둬 어두운 바탕에서 잘 보이게 합니다.
   caret-color: $ember;
   background: transparent;

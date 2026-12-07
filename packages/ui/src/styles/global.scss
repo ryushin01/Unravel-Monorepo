@@ -35,8 +35,10 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   color: $cream;
+
   // 한글 낱말 중간에서 줄이 나뉘지 않게 띄어쓰기 단위로 줄바꿈합니다.
   word-break: keep-all;
+
   // 띄어쓰기 없는 아주 긴 글자(주소 등)만은 어디서든 줄을 나눠 화면 밖으로 넘치지 않게 합니다.
   overflow-wrap: anywhere;
   background: $ink;

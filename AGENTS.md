@@ -53,7 +53,7 @@
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, 가져오기 정렬. Stylelint는 `stylelint-config-standard-scss`, CSS 모듈 클래스는 camelCase.
 - React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다. React 19.3 문법을 씁니다: `ref`는 prop으로, Effect 안의 최신 값은 `useEffectEvent`, 문제 제목의 화면 전환은 `<ViewTransition>`, 리스너 정리는 `AbortController` signal.
 - 같은 코드를 두 번 쓰지 않습니다. 공용 도우미(`runAction`·`formatDateTime`·`percent`·`pad2`·`cx`·`inlineCode`·`stringParam`·`useStoredNumber` 등, `docs/development.md` "공용 도우미")를 먼저 찾습니다. `"use client"` 모듈은 `shared/lib` 목록(`index.ts`)에 넣지 않고 직접 경로로 가져옵니다(번들 중복).
-- 주석은 처음 읽는 사람에게 설명하듯 존댓말로 씁니다(파일 맨 위에 역할, 함수·주요 줄 위에 무엇을·왜). JSX 자식 자리는 `{/* … */}`. 지시 주석(`biome-ignore`·`v8 ignore`·`@param`)과 `"use …"` 지시문은 지우지 않습니다.
+- 주석은 처음 읽는 사람에게 설명하듯 존댓말로 씁니다. 로직·화면 코드(함수·컴포넌트·스타일)는 파일 맨 위에 역할을 적고, 의미 있는 줄마다 위에 무엇을·왜를 답니다(단순 대입·단순 import처럼 뻔한 줄은 뺌). 데이터·생성 파일(시드·JSON·`*.generated.ts`)은 맨 위 설명만 둡니다. JSX 자식 자리는 `{/* … */}`. 지시 주석(`biome-ignore`·`v8 ignore`·`@param`)과 `"use …"` 지시문은 지우지 않습니다.
 - TypeScript strict(+`noUncheckedIndexedAccess`). `any`·`as` 단언·`@ts-ignore`를 쓰지 않고, 외부 입력(폼·URL·API 응답·Tiptap JSON)은 `@unravel/domain`의 zod 스키마로 검증합니다. 서비스는 `validate()`와 `requireActor()`로 시작합니다.
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소 먼저, 대비 4.5:1(토큰 주석에 대비값), `:focus-visible` 외곽선, 조작 크기 44px, 레이블·오류 연결과 오류 요약으로 초점 이동, 바뀌는 안내는 `StatusMessage`(`role="status"`, 처음부터 둠), 스크롤 영역은 `ScrollRegion`, 움직임 줄이기 존중, 본문 바로가기·페이지별 제목.
 - 문구는 한국어 존댓말. 디자인 토큰은 `packages/ui/src/styles/_tokens.scss`만 씁니다.

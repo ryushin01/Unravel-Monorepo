@@ -9,6 +9,7 @@
   gap: 0.5rem;
   align-items: center;
   justify-content: center;
+
   // 누르기 쉬운 최소 크기(44×44px)를 지킵니다.
   min-width: 44px;
   min-height: 44px;
@@ -18,14 +19,17 @@
   letter-spacing: 0.12em;
   color: $cream;
   text-decoration: none;
+
   // 대문자 변환 여부도 토큰이라 테마마다 다르게 둘 수 있습니다.
   text-transform: $caps-transform;
+
   // 버튼 글자는 줄바꿈하지 않습니다.
   white-space: nowrap;
   cursor: pointer;
   background: $button-bg;
   border: 1px solid $line-strong;
   border-radius: $radius-control;
+
   // 배경·글자색·빛 번짐이 바뀔 때 부드럽게 넘어갑니다.
   transition:
     background 240ms $ease-out,

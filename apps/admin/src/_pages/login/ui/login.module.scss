@@ -19,8 +19,10 @@
   background: rgb(255 255 255 / 92%);
   border-radius: 24px;
   box-shadow: var(--fs-card-shadow);
+
   // 뒤의 하늘 배경을 흐리게 비쳐 보이게 합니다.
   backdrop-filter: blur(14px);
+
   // 화면이 열리고 0.2초 뒤에 아래에서 떠오르며 나타납니다.
   animation: rise var(--fs-dur) var(--fs-ease) 200ms both;
 }

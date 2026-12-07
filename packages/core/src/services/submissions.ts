@@ -254,9 +254,9 @@ export async function getNote(db: Db, actor: SessionUser | null, slug: string): 
     .from(notes)
     .where(and(eq(notes.userId, user.id), eq(notes.problemId, problem.id)))
     .limit(1);
+  // 저장한 적이 없으면 빈 문단 하나짜리 문서를 돌려주고, 저장 시각은 비워 둡니다.
   return row
     ? { body: row.body, updatedAt: row.updatedAt.toISOString() }
-    // 저장한 적이 없으면 빈 문단 하나짜리 문서를 돌려주고, 저장 시각은 비워 둡니다.
     : { body: { type: "doc", content: [{ type: "paragraph" }] }, updatedAt: null };
 }
 

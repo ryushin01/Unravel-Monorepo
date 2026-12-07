@@ -29,6 +29,7 @@ $white: #fff;
   overflow: hidden;
   color: $white;
   text-align: center;
+
   // 어두운 얼룩 네 개와 짙은 파랑 번짐 세 개를 겹쳐 밤하늘 같은 바탕을 그립니다.
   background:
     radial-gradient(22% 26% at 24% 26%, rgb(0 0 0 / 85%), transparent 100%),

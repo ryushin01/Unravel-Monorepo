@@ -8,8 +8,10 @@
   z-index: 40;
   display: flex;
   justify-content: center;
+
   // 머리 자체는 높이가 없어 본문을 밀어내지 않고, 노치만 본문 위에 걸쳐 보입니다.
   height: 0;
+
   // 빈 영역은 클릭이 아래 본문으로 지나가게 하고, 노치에서만 다시 받습니다.
   pointer-events: none;
 }

@@ -52,8 +52,8 @@ try {
       `| ${target.name} | \`GET ${target.path}\` | ${Math.round(result.requests.average)} | ${result.latency.p50} | ${result.latency.p99} | ${result.non2xx + result.errors} |`,
     );
   }
-// 재다가 실패해도 띄운 서버는 꼭 끕니다.
 } finally {
+  // 재다가 실패해도 띄운 서버는 꼭 끕니다.
   server.kill();
 }
 console.info(

@@ -11,8 +11,10 @@
   gap: 0.75rem 1.5rem;
   align-items: center;
   justify-content: space-between;
+
   // 좌우 여백은 화면 폭에 따라 1rem~2rem 사이로 바뀝니다.
   padding: 0.9rem clamp(1rem, 3vw, 2rem);
+
   // 반투명 어두운 그라데이션과 흐림 효과로, 아래로 지나가는 본문 위에서도 글자가 읽히게 합니다.
   background: linear-gradient(180deg, rgb(5 3 3 / 92%), rgb(5 3 3 / 60%));
   backdrop-filter: blur(8px);
