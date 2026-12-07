@@ -1,13 +1,14 @@
 // 응시 화면의 브라우저 쪽입니다. 문제 탭, 남은 시간, 현재 점수, 제출 마치기, 풀이 편집기를 그립니다.
 "use client";
 
-import type { AttemptView } from "@unravel/domain";
+// pad2는 "@/shared/lib" 목록이 아니라 @unravel/domain에서 바로 가져옵니다. 목록에는 쿠키·저장소 도우미(js-cookie)도 들어 있어,
+// 브라우저에서 도는 이 파일이 목록을 가져오면 쓰지 않는 그 코드까지 이 화면의 번들에 실립니다(앱 코드는 패키지와 달리 "안 쓰는 모듈 빼기"가 되지 않습니다).
+import { type AttemptView, pad2 } from "@unravel/domain";
 import { LevelBadge, MarkdownView } from "@unravel/ui";
 import { useRouter } from "next/navigation";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Countdown, FinishButton } from "@/features/attempt";
 import { SolveWorkspace } from "@/features/solve";
-import { pad2 } from "@/shared/lib";
 import styles from "./attempt.module.scss";
 
 // statements는 서버에서 미리 그린 문제 설명입니다(문제 주소 이름 → React 요소).

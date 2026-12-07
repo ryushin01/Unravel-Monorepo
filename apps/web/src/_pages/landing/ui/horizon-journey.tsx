@@ -2,10 +2,12 @@
 // 스크롤 위치와 시간을 다루므로 클라이언트 컴포넌트입니다.
 "use client";
 
+// pad2는 "@/shared/lib" 목록이 아니라 @unravel/domain에서 바로 가져옵니다. 목록에는 쿠키·저장소 도우미(js-cookie)도 들어 있어,
+// 브라우저에서 도는 이 파일이 목록을 가져오면 쓰지 않는 그 코드까지 이 화면의 번들에 실립니다(앱 코드는 패키지와 달리 "안 쓰는 모듈 빼기"가 되지 않습니다).
+import { pad2 } from "@unravel/domain";
 import { buttonClass, HorizonScene } from "@unravel/ui";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { pad2 } from "@/shared/lib";
 import styles from "./landing.module.scss";
 
 // 장 하나의 모양입니다.

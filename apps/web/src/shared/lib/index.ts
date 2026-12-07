@@ -19,4 +19,7 @@ export {
   serializeJsonLd,
   websiteJsonLd,
 } from "./structured-data";
-export { useStoredNumber } from "./use-stored-number";
+// useStoredNumber(브라우저 전용 훅, "use client")는 일부러 여기서 내보내지 않습니다.
+// 이 목록은 서버 컴포넌트도 가져오는데, "use client" 모듈이 섞여 있으면 Next.js가 목록을 가져오는 화면마다
+// 그 훅과 그것이 쓰는 모듈(js-cookie 등)을 브라우저 번들에 실어 번들이 커집니다(1.9.1에서 잰 값: 약 5 kB).
+// 쓰는 쪽(클라이언트 컴포넌트)은 "@/shared/lib/use-stored-number"로 직접 가져옵니다.

@@ -2,7 +2,8 @@
 "use client";
 
 import { StepReveal, type StepView } from "@unravel/ui";
-import { useStoredNumber, writeNumber } from "@/shared/lib";
+import { writeNumber } from "@/shared/lib";
+import { useStoredNumber } from "@/shared/lib/use-stored-number";
 
 export function StepsPanel({ slug, steps }: { slug: string; steps: StepView[] }) {
   // 저장된 단계 수를 읽습니다. 읽기 전(서버 렌더링과 첫 그리기)에는 null입니다.

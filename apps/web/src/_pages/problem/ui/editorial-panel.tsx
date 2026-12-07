@@ -2,7 +2,8 @@
 "use client";
 
 import { EditorialReveal, type EditorialView } from "@unravel/ui";
-import { useStoredNumber, writeNumber } from "@/shared/lib";
+import { writeNumber } from "@/shared/lib";
+import { useStoredNumber } from "@/shared/lib/use-stored-number";
 
 // solved는 이 문제를 이미 풀었는지입니다. 풀기 전에 펼치려 하면 한 번 더 확인합니다.
 export function EditorialPanel({

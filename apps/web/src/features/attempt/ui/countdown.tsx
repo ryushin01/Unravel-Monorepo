@@ -1,9 +1,11 @@
 // 남은 응시 시간을 보여 주는 타이머입니다. 시각은 브라우저마다 다르므로 클라이언트 컴포넌트입니다.
 "use client";
 
+// pad2는 "@/shared/lib" 목록이 아니라 @unravel/domain에서 바로 가져옵니다. 목록에는 쿠키·저장소 도우미(js-cookie)도 들어 있어,
+// 브라우저에서 도는 이 파일이 목록을 가져오면 쓰지 않는 그 코드까지 이 화면의 번들에 실립니다(앱 코드는 패키지와 달리 "안 쓰는 모듈 빼기"가 되지 않습니다).
+import { pad2 } from "@unravel/domain";
 // useEffectEvent는 "effect 안에서 부르되, 의존성 목록에는 넣지 않아도 되는 함수"를 만드는 React 19.2의 훅입니다.
 import { useEffect, useEffectEvent, useState } from "react";
-import { pad2 } from "@/shared/lib";
 import styles from "./attempt.module.scss";
 
 // 밀리초를 "분:초"(한 시간이 넘으면 "시:분:초")로 적습니다.
