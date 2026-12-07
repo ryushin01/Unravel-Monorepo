@@ -35,11 +35,11 @@ test("유저 웹: 학습자 둘러보기 → 문제 풀이·제출 → 코딩 �
   await expect(page).toHaveURL(/\/problems\/$/);
   await expect(page.getByText(/\d+문제 · 해결 \d+/)).toBeVisible();
 
-  await page.getByRole("link", { name: /거울 무늬 실/ }).click();
-  await expect(page.locator("#problem-title")).toHaveText("거울 무늬 실");
-  await expect(page).toHaveTitle("거울 무늬 실 · Unravel");
+  await page.getByRole("link", { name: /남은 실 모두 더하기/ }).click();
+  await expect(page.locator("#problem-title")).toHaveText("남은 실 모두 더하기");
+  await expect(page).toHaveTitle("남은 실 모두 더하기 · Unravel");
   await page.reload();
-  await expect(page.locator("#problem-title")).toHaveText("거울 무늬 실");
+  await expect(page.locator("#problem-title")).toHaveText("남은 실 모두 더하기");
   await page.getByRole("button", { name: /제출하고 채점/ }).click();
   await expect(page.getByRole("table", { name: "내 제출 기록" }).getByRole("row")).not.toHaveCount(
     0,
