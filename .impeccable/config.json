@@ -1,0 +1,7 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": ["packages/ui/storybook-static/**", "apps/web/public/storybook/**"],
+    "ignoreValues": []
+  }
+}
