@@ -20,8 +20,8 @@ const problem = (slug: string, level: Level, day: number, published = true): Pro
 });
 
 const problems = [
-  problem("count-knots", 1, 1),
-  problem("long-threads", 3, 2),
+  problem("knot-marks", 1, 1),
+  problem("thread-total", 3, 2),
   problem("draft", 1, 3, false),
 ];
 
@@ -30,7 +30,7 @@ describe("사이트맵", () => {
     const urls = buildSitemap(problems).map((entry) => entry.url);
     expect(urls).toEqual(expect.arrayContaining([expect.stringMatching(/\/$/)]));
     expect(urls.some((url) => url.endsWith("/problems"))).toBe(true);
-    expect(urls.some((url) => url.endsWith("/problems/count-knots"))).toBe(true);
+    expect(urls.some((url) => url.endsWith("/problems/knot-marks"))).toBe(true);
     for (const url of urls) {
       expect(url).toMatch(/^https?:\/\//);
       expect(url).not.toMatch(/\/(login|me|company|tests|api|judge|storybook)(\/|$)/);
@@ -38,7 +38,7 @@ describe("사이트맵", () => {
   });
 
   it("lastmod는 문제의 수정 시각이라 요청마다 바뀌지 않는다", () => {
-    const entry = buildSitemap(problems).find((e) => e.url.endsWith("/problems/long-threads"));
+    const entry = buildSitemap(problems).find((e) => e.url.endsWith("/problems/thread-total"));
     expect(entry?.lastModified).toEqual(new Date("2026-11-02T00:00:00.000Z"));
     expect(buildSitemap(problems)).toEqual(buildSitemap(problems));
   });
@@ -69,15 +69,15 @@ describe("피드", () => {
     const channel = toFeedChannel(problems, releases);
     const titles = channel.items.map((item) => item.title);
     expect(titles.some((title) => title.includes("draft"))).toBe(false);
-    expect(titles.some((title) => title.includes("count-knots"))).toBe(true);
+    expect(titles.some((title) => title.includes("knot-marks"))).toBe(true);
     expect(titles.some((title) => title.includes("릴리스"))).toBe(true);
   });
 
   it("문제 항목은 제목·한 줄 소개·난이도·태그만 담는다(해설·풀이 없음)", () => {
-    const item = toFeedChannel(problems, []).items.find((i) => i.link.endsWith("/long-threads"));
+    const item = toFeedChannel(problems, []).items.find((i) => i.link.endsWith("/thread-total"));
     expect(item).toMatchObject({
-      title: "[중급] long-threads 제목",
-      description: "long-threads 한 줄 소개",
+      title: "[중급] thread-total 제목",
+      description: "thread-total 한 줄 소개",
       categories: ["중급", "배열", "그리디"],
       guidIsLink: true,
     });

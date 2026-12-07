@@ -236,12 +236,12 @@ describe("HTTP 게이트웨이(openapi-fetch)", () => {
       else process.env.NEXT_PUBLIC_DEMO = saved;
     }
 
-    expect((await http.listProblems()).length).toBe(50);
+    expect((await http.listProblems()).length).toBe(100);
     const level3 = await http.listProblems({ level: 3, q: "", tag: undefined });
     expect(level3.every((p) => p.level === 3)).toBe(true);
     expect(seen).toContain("GET /problems?level=3");
-    expect((await http.getProblem("count-knots")).title).toBe("매듭 세기");
-    expect((await http.getJudgeCases(token, "count-knots")).cases.length).toBe(7);
+    expect((await http.getProblem("knot-marks")).title).toBe("매듭 표시 세기");
+    expect((await http.getJudgeCases(token, "knot-marks")).cases.length).toBe(7);
     expect(await http.problemStatuses(null)).toEqual({});
     expect(typeof (await http.problemStatuses(token))).toBe("object");
   });
@@ -249,18 +249,18 @@ describe("HTTP 게이트웨이(openapi-fetch)", () => {
   it("제출·기록·노트·학습 요약", async () => {
     const token = await login(seedAccounts.learner3.email);
     const created = await http.createSubmission(token, {
-      problemSlug: "loom-window",
+      problemSlug: "window-total",
       code: "function solution() { return 0 }",
       results: passed(8),
     });
     expect(created).toMatchObject({ verdict: "accepted", passed: 8 });
-    expect((await http.listMySubmissions(token, "loom-window"))[0]?.id).toBe(created.id);
-    expect(seen).toContain("GET /submissions?problem=loom-window");
+    expect((await http.listMySubmissions(token, "window-total"))[0]?.id).toBe(created.id);
+    expect(seen).toContain("GET /submissions?problem=window-total");
     expect((await http.getSubmission(token, created.id)).code).toContain("solution");
     expect((await http.getLearnerStats(token)).solved).toBeGreaterThanOrEqual(1);
     const body = { type: "doc", content: [{ type: "paragraph", content: [] }] };
-    expect((await http.saveNote(token, "loom-window", body)).body).toEqual(body);
-    expect((await http.getNote(token, "loom-window")).body).toEqual(body);
+    expect((await http.saveNote(token, "window-total", body)).body).toEqual(body);
+    expect((await http.getNote(token, "window-total")).body).toEqual(body);
   });
 
   it("기업 코딩 테스트와 응시 흐름", async () => {
@@ -269,7 +269,7 @@ describe("HTTP 게이트웨이(openapi-fetch)", () => {
       title: "HTTP 게이트웨이 확인",
       description: "",
       durationMinutes: 30,
-      problemSlugs: ["long-threads"],
+      problemSlugs: ["thread-total"],
     });
     expect((await http.listAssessments(company)).some((a) => a.id === created.id)).toBe(true);
     expect((await http.getAssessment(company, created.id)).title).toBe("HTTP 게이트웨이 확인");
@@ -284,7 +284,7 @@ describe("HTTP 게이트웨이(openapi-fetch)", () => {
 
   it("백오피스 통계·문제·사용자·제출과 저장", async () => {
     const admin = await login(seedAccounts.admin.email);
-    expect((await http.adminStats(admin)).problems).toBe(51);
+    expect((await http.adminStats(admin)).problems).toBe(101);
     const problems = await http.adminListProblems(admin);
     const first = problems[0];
     if (!first) throw new Error("문제가 없습니다.");

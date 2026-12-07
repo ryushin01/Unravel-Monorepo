@@ -22,7 +22,7 @@ const problem = (slug: string, published = true): ProblemSummary => ({
 
 describe("GET /feed.xml", () => {
   it("RSS 콘텐츠 형식과 캐시 헤더로 올바른 XML을 돌려준다", async () => {
-    jest.mocked(getCatalog).mockResolvedValue([problem("count-knots"), problem("draft", false)]);
+    jest.mocked(getCatalog).mockResolvedValue([problem("knot-marks"), problem("draft", false)]);
     const response = await GET();
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("application/rss+xml; charset=utf-8");

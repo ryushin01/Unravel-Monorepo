@@ -20,7 +20,7 @@ test.describe("백오피스", () => {
     await adminLogin(page);
     await page.goto(`${ADMIN}/problems`);
     await expectNoAxeViolations(page);
-    await page.getByRole("link", { name: "나선 자수 (작성 중)" }).click();
+    await page.getByRole("link", { name: "지그재그로 읽기 (작성 중)" }).click();
     await page.getByRole("button", { name: "참고 풀이로 테스트 검증" }).click();
     await expect(page.getByText(/참고 풀이 검증: 정답, 3개 가운데 3개 통과/)).toBeVisible();
     await page.getByRole("checkbox", { name: "유저 웹에 공개" }).check();
@@ -90,7 +90,7 @@ test.describe("백오피스", () => {
     await page.goto(`${ADMIN}/submissions`);
     await expectNoAxeViolations(page);
     await page
-      .getByText(/긴 실만 모으기 · 한결/)
+      .getByText(/남은 실 모두 더하기 · 한결/)
       .first()
       .click();
     await page.getByRole("button", { name: "브라우저에서 다시 채점" }).first().click();

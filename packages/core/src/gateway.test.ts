@@ -68,37 +68,54 @@ describe("로그인", () => {
 
 describe("문제와 제출", () => {
   it("문제 상세에 시간·메모리 제한과 모범 답안 해설이 있다", async () => {
-    const problem = await gateway.getProblem("reweave-pattern");
+    const problem = await gateway.getProblem("splice-cost");
     expect(problem).toMatchObject({ level: 5, timeLimitMs: 3000, memoryLimitMb: 256 });
-    expect(problem.editorial?.timeComplexity).toBe("O(|a| × |b|)");
+    expect(problem.editorial?.timeComplexity).toBe("O(n^3)");
     expect(problem.editorial?.modelAnswers.map((a) => a.language)).toEqual(["javascript"]);
   });
 
   it("공개 문제만 보이고 필터가 동작한다", async () => {
     const all = await gateway.listProblems();
-    expect(all).toHaveLength(50);
-    expect(all.some((p) => p.slug === "spiral-embroidery")).toBe(false);
+    expect(all).toHaveLength(100);
+    expect(all.some((p) => p.slug === "zigzag-reading")).toBe(false);
     expect((await gateway.listProblems({ level: 3 })).every((p) => p.level === 3)).toBe(true);
-    expect((await gateway.listProblems({ level: 5 })).map((p) => p.slug)).toContain(
-      "tallest-banner",
-    );
+    expect((await gateway.listProblems({ level: 5 })).map((p) => p.slug)).toContain("tension-log");
     expect((await gateway.listProblems({ q: "스택" })).map((p) => p.slug)).toContain(
-      "balanced-stitches",
+      "stitch-brackets",
     );
-    await expect(gateway.getProblem("spiral-embroidery")).rejects.toMatchObject({
+    await expect(gateway.getProblem("zigzag-reading")).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
   });
 
+  it("갈래·검색어로 거르고, 풀이 상태는 로그인한 사람에게만 알려 준다", async () => {
+    const stacks = await gateway.listProblems({ tag: "스택" });
+    expect(stacks.length).toBeGreaterThan(0);
+    expect(stacks.every((p) => p.tags.includes("스택"))).toBe(true);
+    // 검색어는 대소문자를 가리지 않고 제목·소개·갈래·주소 이름에서 찾는다.
+    expect((await gateway.listProblems({ q: "KNOT-MARKS" })).map((p) => p.slug)).toEqual([
+      "knot-marks",
+    ]);
+    expect(await gateway.listProblems({ q: "없는검색어", level: 1, tag: "배열" })).toEqual([]);
+    expect(await gateway.listProblems({ level: 2, tag: "스택" })).toHaveLength(1);
+
+    expect(await gateway.problemStatuses(null)).toEqual({});
+    const statuses = await gateway.problemStatuses(await login(seedAccounts.learner.email));
+    // 시드 기록: 한결은 '남은 실 모두 더하기'를 풀었고 '같은 색이 가장 길게 이어진 곳'은 시도만 했다.
+    expect(statuses["thread-total"]).toBe("solved");
+    expect(statuses["longest-same-color"]).toBe("tried");
+    expect(statuses["overlap-area"]).toBeUndefined();
+  });
+
   it("문제 상세에는 숨은 테스트가 없고, 채점용 테스트는 로그인해야 받는다", async () => {
-    const detail = await gateway.getProblem("count-knots");
+    const detail = await gateway.getProblem("knot-marks");
     expect(detail).not.toHaveProperty("hiddenTests");
     expect(detail.hiddenCount).toBe(5);
-    await expect(gateway.getJudgeCases(null, "count-knots")).rejects.toMatchObject({
+    await expect(gateway.getJudgeCases(null, "knot-marks")).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });
     const token = await login(seedAccounts.learner.email);
-    expect(await gateway.getJudgeCases(token, "count-knots")).toMatchObject({
+    expect(await gateway.getJudgeCases(token, "knot-marks")).toMatchObject({
       cases: { length: 7 },
       timeLimitMs: 2000,
     });
@@ -107,21 +124,21 @@ describe("문제와 제출", () => {
   it("제출하면 서버가 사례별 결과로 판정을 다시 계산하고 기록한다", async () => {
     const token = await login(seedAccounts.learner3.email);
     const created = await gateway.createSubmission(token, {
-      problemSlug: "loom-window",
+      problemSlug: "window-total",
       code: "function solution() { return 0 }",
       results: [...passed(7), { status: "timeout", durationMs: 2000, logs: [] }],
     });
     expect(created).toMatchObject({ verdict: "timeout", passed: 7, total: 8 });
-    const mine = await gateway.listMySubmissions(token, "loom-window");
+    const mine = await gateway.listMySubmissions(token, "window-total");
     expect(mine[0]?.id).toBe(created.id);
-    expect((await gateway.problemStatuses(token))["loom-window"]).toBe("tried");
+    expect((await gateway.problemStatuses(token))["window-total"]).toBe("tried");
   });
 
   it("결과 수가 테스트 수와 다르면 거절한다", async () => {
     const token = await login(seedAccounts.learner3.email);
     await expect(
       gateway.createSubmission(token, {
-        problemSlug: "loom-window",
+        problemSlug: "window-total",
         code: "x",
         results: passed(2),
       }),
@@ -146,10 +163,10 @@ describe("문제와 제출", () => {
       type: "doc",
       content: [{ type: "paragraph", content: [{ type: "text", text: "투 포인터" }] }],
     };
-    await gateway.saveNote(token, "unbroken-thread", body);
-    expect((await gateway.getNote(token, "unbroken-thread")).body).toEqual(body);
+    await gateway.saveNote(token, "longest-same-color", body);
+    expect((await gateway.getNote(token, "longest-same-color")).body).toEqual(body);
     await expect(
-      gateway.saveNote(token, "unbroken-thread", {
+      gateway.saveNote(token, "longest-same-color", {
         type: "doc",
         content: [{ type: "image", attrs: { src: "x" } }],
       }),
@@ -164,7 +181,7 @@ describe("기업 코딩 테스트", () => {
       title: "검증용 테스트",
       description: "",
       durationMinutes: 30,
-      problemSlugs: ["long-threads", "count-knots"],
+      problemSlugs: ["thread-total", "knot-marks"],
     });
     expect(created.inviteCode).toMatch(/^[A-Z0-9]{6}$/);
 
@@ -174,21 +191,21 @@ describe("기업 코딩 테스트", () => {
     expect(again.id).toBe(attempt.id);
 
     const view = await gateway.getAttemptView(learner, attempt.id);
-    expect(view.problems.map((p) => p.slug)).toEqual(["long-threads", "count-knots"]);
+    expect(view.problems.map((p) => p.slug)).toEqual(["thread-total", "knot-marks"]);
     expect(view.problems.every((p) => p.steps.length === 0)).toBe(true);
     // 코딩 테스트 중에는 모범 답안 해설도 내려 주지 않는다.
     expect(view.problems.every((p) => p.editorial === null)).toBe(true);
     expect(view.problems.map((p) => p.timeLimitMs)).toEqual([2000, 2000]);
 
     await gateway.createSubmission(learner, {
-      problemSlug: "long-threads",
+      problemSlug: "thread-total",
       code: "x",
       results: passed(7),
       attemptId: attempt.id,
     });
     await expect(
       gateway.createSubmission(learner, {
-        problemSlug: "loom-window",
+        problemSlug: "window-total",
         code: "x",
         results: passed(8),
         attemptId: attempt.id,
@@ -197,7 +214,7 @@ describe("기업 코딩 테스트", () => {
     await gateway.finishAttempt(learner, attempt.id);
     await expect(
       gateway.createSubmission(learner, {
-        problemSlug: "count-knots",
+        problemSlug: "knot-marks",
         code: "x",
         results: passed(7),
         attemptId: attempt.id,
@@ -226,20 +243,18 @@ describe("백오피스", () => {
     await expect(gateway.adminStats(learner)).rejects.toMatchObject({ code: "FORBIDDEN" });
     const admin = await login(seedAccounts.admin.email);
     const stats = await gateway.adminStats(admin);
-    expect(stats.problems).toBe(51);
+    expect(stats.problems).toBe(101);
     expect(stats.recentDays).toHaveLength(14);
     expect((await gateway.adminListUsers(admin)).length).toBe(5);
   });
 
   it("문제를 공개로 바꾸면 학습자 목록에 나타나고, 겹치는 주소 이름은 막는다", async () => {
     const admin = await login(seedAccounts.admin.email);
-    const draft = (await gateway.adminListProblems(admin)).find(
-      (p) => p.slug === "spiral-embroidery",
-    );
+    const draft = (await gateway.adminListProblems(admin)).find((p) => p.slug === "zigzag-reading");
     if (!draft) throw new Error("작성 중 문제가 없습니다.");
     const full = await gateway.adminGetProblem(admin, draft.id);
     await gateway.adminSaveProblem(admin, { ...full, published: true });
-    expect((await gateway.listProblems()).some((p) => p.slug === "spiral-embroidery")).toBe(true);
+    expect((await gateway.listProblems()).some((p) => p.slug === "zigzag-reading")).toBe(true);
     await expect(
       gateway.adminSaveProblem(admin, { ...full, id: undefined, published: false }),
     ).rejects.toMatchObject({

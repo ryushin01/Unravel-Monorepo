@@ -43,7 +43,7 @@ describe("구조화 데이터", () => {
     const data = learningResourceJsonLd({
       name: "긴 실",
       description: "설명",
-      path: "/problems/long-threads",
+      path: "/problems/thread-total",
       level: 3,
       tags: ["배열", "투 포인터"],
       dateModified: "2026-11-02T00:00:00.000Z",
@@ -55,7 +55,7 @@ describe("구조화 데이터", () => {
       isAccessibleForFree: true,
     });
     expect(JSON.stringify(data)).not.toContain("Course");
-    expect(String(data.url)).toMatch(/\/problems\/long-threads$/);
+    expect(String(data.url)).toMatch(/\/problems\/thread-total$/);
   });
 
   it("페이지마다 정식 주소와 피드 자동 발견 링크를 함께 정한다", () => {

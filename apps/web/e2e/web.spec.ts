@@ -81,17 +81,17 @@ test.describe("문제", () => {
     await page.getByRole("button", { name: "찾기" }).click();
     await expect(page).toHaveURL(/level=3/);
     const items = page.getByRole("list", { name: "문제 목록" }).getByRole("listitem");
-    await expect(items).toHaveCount(10);
+    await expect(items).toHaveCount(20);
     await expect(items.first()).toContainText("Lv.3 중급");
 
     await page.getByLabel("난이도").selectOption("5");
     await page.getByRole("button", { name: "찾기" }).click();
-    await expect(items).toHaveCount(10);
+    await expect(items).toHaveCount(20);
     await expect(items.first()).toContainText("Lv.5 최상급");
   });
 
   test("로그인하지 않아도 예시를 브라우저 워커에서 실행한다", async ({ page }) => {
-    await page.goto("/problems/count-knots");
+    await page.goto("/problems/knot-marks");
     await expectNoAxeViolations(page);
     await page.getByRole("button", { name: "예시 실행" }).click();
     await expect(page.getByText("예시 2개 가운데 1개 통과")).toBeVisible();
@@ -99,7 +99,7 @@ test.describe("문제", () => {
   });
 
   test("모범 답안 해설은 스포일러 경고 뒤 한 번 더 확인해야 펼친다", async ({ page }) => {
-    await page.goto("/problems/count-knots");
+    await page.goto("/problems/knot-marks");
     await expect(page.getByText(/시간 제한 2초\(사례마다\) · 메모리 256MB/)).toBeVisible();
     const editorial = page.getByRole("region", { name: "모범 답안 해설" });
     await expect(editorial.getByText(/스포일러 주의/)).toBeVisible();
@@ -112,7 +112,7 @@ test.describe("문제", () => {
     await expect(editorial.getByRole("heading", { name: "모범 답안 · JavaScript" })).toBeVisible();
     // 모범 답안은 서버에서 Shiki로 강조하고, 언어 이름표와 이름 있는 스크롤 영역을 단다.
     await expect(editorial.getByRole("region", { name: "JavaScript 코드" })).toContainText(
-      "function solution(rope)",
+      "function solution(thread, mark)",
     );
     await expect(editorial.locator("figcaption", { hasText: "JavaScript" })).toBeVisible();
     await expectNoAxeViolations(page);
@@ -125,9 +125,9 @@ test.describe("문제", () => {
   test("문제·해설 마크다운: 표·수식(MathML)·강조한 코드·제목 앵커를 서버에서 그린다", async ({
     page,
   }) => {
-    await page.goto("/problems/long-threads");
+    await page.goto("/problems/short-ends");
     const statement = page.getByRole("region", { name: "문제", exact: true });
-    await expect(statement.getByRole("table")).toContainText("같아도 포함");
+    await expect(statement.getByRole("table")).toContainText("같으면 아님");
     const anchor = statement.getByRole("link", { name: "‘입력’ 제목으로 바로 가는 링크" });
     await expect(anchor).toHaveAttribute("href", "#md-statement-입력");
     await anchor.focus();
@@ -152,7 +152,7 @@ test.describe("문제", () => {
     // CI처럼 바쁜 기기를 흉내 낸다. 전에는 넣은 코드가 시작 코드로 되돌아가 시작 코드가 실행됐다(typeCode가 다시 넣음).
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 20 });
-    await page.goto("/problems/count-knots");
+    await page.goto("/problems/knot-marks");
     await typeCode(page, 'function solution() { return "typed"; }');
     await page.getByRole("button", { name: "예시 실행" }).click();
     await expect(page.getByRole("table", { name: "테스트 결과" })).toContainText('"typed"', {
@@ -161,7 +161,7 @@ test.describe("문제", () => {
   });
 
   test("무한 반복은 시간 초과로 멈추고, 워커에서는 네트워크를 쓸 수 없다", async ({ page }) => {
-    await page.goto("/problems/count-knots");
+    await page.goto("/problems/knot-marks");
     await typeCode(page, "function solution() { while (true) {} }");
     await page.getByRole("button", { name: "예시 실행" }).click();
     await expect(page.getByRole("table", { name: "테스트 결과" })).toContainText("시간 초과", {
@@ -182,7 +182,7 @@ test.describe("문제", () => {
     page,
   }) => {
     await demoLogin(page, "학습자");
-    await page.goto("/problems/loom-window");
+    await page.goto("/problems/window-total");
     await typeCode(page, LOOM_SOLUTION);
     await page.getByRole("button", { name: "제출하고 채점" }).click();
     await expect(page.getByText(/정답 — 8개 가운데 8개 통과/)).toBeVisible();
@@ -226,7 +226,7 @@ test.describe("기업 코딩 테스트", () => {
     await expectNoAxeViolations(companyPage);
 
     await companyPage.getByRole("textbox", { name: "제목 (필수)" }).fill("E2E 테스트 채용");
-    await companyPage.getByRole("checkbox", { name: /베틀 창/ }).check();
+    await companyPage.getByRole("checkbox", { name: /이어진 k가닥의 가장 큰 합/ }).check();
     await companyPage.getByRole("button", { name: "코딩 테스트 만들기" }).click();
     await expect(companyPage.getByText("코딩 테스트를 만들었습니다.")).toBeVisible();
     const code = (await companyPage.locator("dd").first().textContent())?.trim() ?? "";
@@ -240,10 +240,9 @@ test.describe("기업 코딩 테스트", () => {
     await expect(
       learnerPage.getByRole("heading", { level: 1, name: "E2E 테스트 채용" }),
     ).toBeVisible();
-    await expect(learnerPage.getByRole("tab", { name: /베틀 창/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    await expect(
+      learnerPage.getByRole("tab", { name: /이어진 k가닥의 가장 큰 합/ }),
+    ).toHaveAttribute("aria-selected", "true");
     // 코딩 테스트 중에는 단계별 해설·모범 답안 해설이 없다.
     await expect(learnerPage.getByRole("region", { name: "모범 답안 해설" })).toHaveCount(0);
     await expect(learnerPage.getByText(/스포일러 주의/)).toHaveCount(0);
@@ -257,7 +256,7 @@ test.describe("기업 코딩 테스트", () => {
 
     await companyPage.reload();
     await expect(companyPage.getByText("100점")).toBeVisible();
-    await companyPage.getByText(/베틀 창 ·/).click();
+    await companyPage.getByText(/이어진 k가닥의 가장 큰 합 ·/).click();
     await companyPage.getByRole("button", { name: "브라우저에서 다시 채점" }).click();
     await expect(companyPage.getByText(/기록과 같습니다/)).toBeVisible();
   });

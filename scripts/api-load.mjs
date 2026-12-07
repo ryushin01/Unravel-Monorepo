@@ -23,8 +23,8 @@ await new Promise((resolve, reject) => {
 const targets = [
   { name: "문제 목록", path: "/problems" },
   { name: "문제 목록(거르기)", path: "/problems?level=3" },
-  { name: "문제 상세", path: "/problems/count-knots" },
-  { name: "문제 상세(큰 숨은 테스트)", path: "/problems/xor-spools" },
+  { name: "문제 상세", path: "/problems/knot-marks" },
+  { name: "문제 상세(큰 숨은 테스트)", path: "/problems/tension-log" },
   { name: "초대 코드", path: "/invites/BYEOL1" },
 ];
 // 첫 요청은 메모리 DB 시드를 기다리므로, 재기 전에 경로마다 한 번씩 불러 데운다.

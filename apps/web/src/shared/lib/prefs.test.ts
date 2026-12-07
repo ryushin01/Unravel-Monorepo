@@ -11,8 +11,8 @@ describe("브라우저 설정", () => {
   });
 
   it("문제별 작성 중인 코드를 저장하고 다시 읽는다", () => {
-    expect(readDraft("count-knots")).toBeNull();
-    writeDraft("count-knots", "function solution() {}");
-    expect(readDraft("count-knots")).toBe("function solution() {}");
+    expect(readDraft("knot-marks")).toBeNull();
+    writeDraft("knot-marks", "function solution() {}");
+    expect(readDraft("knot-marks")).toBe("function solution() {}");
   });
 });

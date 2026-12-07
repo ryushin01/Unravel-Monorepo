@@ -69,7 +69,7 @@ packages/
 - 번들 크기: `.size-limit.json`(brotli, 1.6.2 측정값). Lighthouse CI: `lighthouse/`(데스크톱 설정, 카테고리 점수 최솟값은 1.6.2 CI 측정값), 결과는 `.lighthouseci/`에 파일로만 남습니다.
 - API 부하: `yarn build` 뒤 `yarn perf:api`가 메모리 PGlite API를 3430 포트에 띄워 autocannon으로 잽니다(로컬 전용, 운영 DB·주소에 쓰지 않음).
 - 시각 회귀: `e2e/visual.spec.ts`(유저 웹·백오피스 주요 화면 데스크톱·모바일, Storybook 모든 스토리). 글꼴 렌더링이 운영체제마다 달라 Linux(CI)에서만 돌고 macOS에서는 건너뜁니다. 기준 이미지(`e2e/__screenshots__/`)가 없으면 CI가 `VISUAL_UPDATE=missing`으로 만들어 `visual-baseline` 아티팩트로 올리므로, 화면을 일부러 바꿨다면 기준 이미지 폴더를 지운 채 푸시해 새 아티팩트를 받아 커밋합니다.
-- 접근성: 모든 화면·상태를 axe로 봅니다(`web`·`admin`·`offline`·`a11y`(공개 문제 50개 × 설명·모든 단계·모범 답안 해설)·`storybook`). Storybook a11y 애드온은 `a11y.test: "error"`라 위반이 있으면 실패합니다.
+- 접근성: 모든 화면·상태를 axe로 봅니다(`web`·`admin`·`offline`·`a11y`(공개 문제 100개 × 설명·모든 단계·모범 답안 해설)·`storybook`). Storybook a11y 애드온은 `a11y.test: "error"`라 위반이 있으면 실패합니다.
 
 ## 개발 도구
 
@@ -78,5 +78,5 @@ packages/
 
 ## E2E
 
-- `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기), `a11y`(e2e 프로젝트 안, 문제 50개 axe), Linux에서는 `visual-desktop`·`visual-mobile`(시각 회귀)을 돌립니다.
+- `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기), `a11y`(e2e 프로젝트 안, 문제 100개 axe), Linux에서는 `visual-desktop`·`visual-mobile`(시각 회귀)을 돌립니다.
 - 포트 3410~3413을 씁니다. 다른 프로젝트 서버를 끄지 않습니다.
