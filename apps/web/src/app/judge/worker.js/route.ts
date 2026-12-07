@@ -1,6 +1,7 @@
+// 주소 /judge/worker.js의 라우트 핸들러입니다. 사용자 코드를 실행하는 Web Worker의 스크립트를 내보냅니다.
 import { judgeWorkerHeaders, judgeWorkerSource } from "@unravel/judge/worker-source";
 
-// 채점 워커 스크립트. 따로 된 CSP(네트워크 차단)를 붙여 내보낸다. 내용이 빌드마다 같으므로 정적으로 만든다.
+// 워커 스크립트에는 따로 된 보안 헤더(CSP)를 붙입니다. 네트워크를 막아 사용자 코드가 밖으로 요청을 보내지 못하게 합니다.
 export function GET() {
   return new Response(judgeWorkerSource(), { headers: judgeWorkerHeaders });
 }
