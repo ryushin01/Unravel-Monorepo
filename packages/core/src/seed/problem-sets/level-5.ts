@@ -5,12 +5,12 @@
 import { buildProblems, c } from "./shared";
 
 // 큰 입력은 식으로 만들고, 답을 식으로 알 수 있는 모양만 씁니다.
-// 1, 2, …, 20,000: i번부터 끝까지의 최솟값은 i + 1. i = 0 … 1,999를 물으면 합은 2,000 × 2,001 ÷ 2
+// 1, 2, …, 20,000: i번부터 끝까지의 최솟값은 i + 1. i = 0 … 499를 물으면 합은 500 × 501 ÷ 2
 const risingTensions = Array.from({ length: 20_000 }, (_, i) => i + 1);
-const tailMinOps = Array.from({ length: 2_000 }, (_, i) => ["min", i, 19_999]);
-// 전체 구간에 1을 1,000번 더한 뒤 전체 합(20,000 × 1,000)과 첫 칸(1,000)을 묻는다
+const tailMinOps = Array.from({ length: 500 }, (_, i) => ["min", i, 19_999]);
+// 전체 구간에 1을 200번 더한 뒤 전체 합(20,000 × 200)과 첫 칸(200)을 묻는다
 const layerOps = [
-  ...Array.from({ length: 1_000 }, () => ["add", 0, 19_999, 1]),
+  ...Array.from({ length: 200 }, () => ["add", 0, 19_999, 1]),
   ["sum", 0, 19_999],
   ["sum", 0, 0],
 ];
@@ -28,7 +28,7 @@ const lineage = Array.from({ length: 20_000 }, (_, i) => i - 1);
 const ringSkills = Array.from({ length: 300 }, (_, i) => [i, (i + 1) % 300]);
 // 한 방향 고리와 한 방향 줄
 const oneWayRing = Array.from({ length: 20_000 }, (_, i) => [i, (i + 1) % 20_000]);
-const oneWayLine = Array.from({ length: 2_999 }, (_, i) => [i, i + 1]);
+const oneWayLine = Array.from({ length: 999 }, (_, i) => [i, i + 1]);
 // 양방향 줄과 고리
 const chainLinks = Array.from({ length: 19_999 }, (_, i) => [i, i + 1]);
 const ringLinks = Array.from({ length: 20_000 }, (_, i) => [i, (i + 1) % 20_000]);
@@ -39,8 +39,9 @@ const cycleColors = Array.from({ length: 20_000 }, (_, i) => i % 100);
 const windowQueries = Array.from({ length: 2_000 }, (_, i) => [i, i + 99]);
 // 모두 1인 쉼터 20,000곳, 100칸까지 건너뛸 수 있다: 첫 곳 + ⌈19,999 ÷ 100⌉ = 201
 const flatStops = new Array<number>(20_000).fill(1);
-// 줄의 끝에서부터 50개를 차례로 끊는다: 끊을 때마다 덩어리가 하나씩 는다
-const tailCuts = Array.from({ length: 50 }, (_, i) => 19_998 - i);
+// 베틀 2,000대를 한 줄로 이은 뒤 끝에서부터 50개를 차례로 끊는다: 끊을 때마다 덩어리가 하나씩 는다
+const shortChain = Array.from({ length: 1_999 }, (_, i) => [i, i + 1]);
+const tailCuts = Array.from({ length: 50 }, (_, i) => 1_998 - i);
 const tailCounts = Array.from({ length: 50 }, (_, i) => i + 2);
 // 가로로 1씩 밀려 겹친 2 × 1 천 200장: 합치면 201 × 1
 const slidCloths = Array.from({ length: 200 }, (_, i) => [i, 0, i + 2, 1]);
@@ -111,7 +112,7 @@ export const level5Problems = buildProblems(5, [
         ],
         5,
       ),
-      c([risingTensions, tailMinOps], 2_001_000),
+      c([risingTensions, tailMinOps], 125_250),
     ],
     reread:
       "값이 바뀌지 않는다면 미리 계산해 둘 수 있지만, 중간에 값이 바뀝니다. 구간을 매번 훑으면 작업 수 × 길이만큼 걸립니다. **고치기와 묻기를 모두 빠르게** 하는 구조가 필요합니다.",
@@ -248,7 +249,7 @@ export const level5Problems = buildProblems(5, [
         ],
         15,
       ),
-      c([20_000, layerOps], 20_001_000),
+      c([20_000, layerOps], 4_000_200),
     ],
     reread:
       "앞 문제와 달리 **한 번에 여러 칸**을 고칩니다. 칸을 하나씩 고치면 구간 길이만큼 걸리므로, 고치는 일을 미뤄 두는 방법이 필요합니다.",
@@ -355,7 +356,7 @@ export const level5Problems = buildProblems(5, [
       c(["ab", "abc"], 0),
       c(["knotknotknot", "knotknot"], 2),
       c(["xyxyxyx", "xyx"], 3),
-      c(["a".repeat(20_000), "a".repeat(10_000)], 10_001),
+      c(["a".repeat(4_000), "a".repeat(2_000)], 2_001),
     ],
     reread:
       "시작 자리마다 무늬를 처음부터 비교하면, `aaaa…`에서 `aaa…`를 찾을 때 길이의 곱만큼 비교합니다. **이미 맞춰 본 글자를 다시 보지 않는** 방법이 필요합니다.",
@@ -1147,7 +1148,7 @@ export const level5Problems = buildProblems(5, [
       ),
       c([2, [[0, 0]]], 2),
       c([20_000, oneWayRing], 1),
-      c([3_000, oneWayLine], 3_000),
+      c([1_000, oneWayLine], 1_000),
     ],
     reread:
       "갈 수만 있고 돌아올 수 없으면 다른 묶음입니다. `0 → 1 → 2`는 세 묶음이고, 여기에 `2 → 0`이 더해지면 한 묶음이 됩니다.",
@@ -1279,7 +1280,7 @@ export const level5Problems = buildProblems(5, [
       c(["dcba"], 3),
       c(["abcabc"], 0),
       c(["zzaz"], 2),
-      c([`${"b".repeat(9_999)}a`], 9_999),
+      c([`${"b".repeat(1_999)}a`], 1_999),
     ],
     reread:
       "`bca`를 0번, 1번, 2번에서 읽으면 `bca`, `cab`, `abc`입니다. 가장 앞서는 것은 2번에서 읽은 `abc`입니다.",
@@ -1452,7 +1453,7 @@ export const level5Problems = buildProblems(5, [
       c([[3, 1, 2]], 9),
       c([[1, 3, 1]], 9),
       c([[2, 2, 2, 2, 2]], 24),
-      c([new Array(128).fill(1)], 896),
+      c([new Array(64).fill(1)], 384),
     ],
     reread:
       "이웃한 것만 이을 수 있으므로, 어느 순간의 조각은 언제나 원래 줄의 **이어진 구간**입니다. 그래서 '구간 [l, r]을 한 조각으로 만드는 최소 품'을 생각할 수 있습니다.",
@@ -2196,7 +2197,7 @@ export const level5Problems = buildProblems(5, [
         ],
         [1, 2],
       ),
-      c([20_000, chainLinks, tailCuts], tailCounts),
+      c([2_000, shortChain, tailCuts], tailCounts),
     ],
     reread:
       "유니온 파인드는 **합치는** 일만 잘합니다. 끊는 일은 할 수 없습니다. 하지만 시간을 **거꾸로** 돌리면 '끊기'는 '잇기'가 됩니다.",

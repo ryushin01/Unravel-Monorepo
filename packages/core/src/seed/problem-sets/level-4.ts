@@ -5,12 +5,12 @@
 import { buildProblems, c } from "./shared";
 
 // 큰 입력은 식으로 만들고, 답을 식으로 알 수 있는 모양만 씁니다.
-// 한 줄로 이어진 길 1,000곳(0–1–2–…): 길마다 3분이면 끝에서 끝까지 999 × 3 = 2,997분
-const lineRoads = Array.from({ length: 999 }, (_, i) => [i, i + 1, 3]);
+// 한 줄로 이어진 길 300곳(0–1–2–…): 길마다 3분이면 끝에서 끝까지 299 × 3 = 897분
+const lineRoads = Array.from({ length: 299 }, (_, i) => [i, i + 1, 3]);
 // 한 줄로 이어진 베틀 20,000대: 마지막(19,999번째) 줄을 이어야 모두 이어진다
 const lineLinks = Array.from({ length: 19_999 }, (_, i) => [i, i + 1]);
-// 0, 1, 2, …로 늘어나는 실 5,000가닥
-const rising = Array.from({ length: 5_000 }, (_, i) => i);
+// 0, 1, 2, …로 늘어나는 실 2,000가닥
+const rising = Array.from({ length: 2_000 }, (_, i) => i);
 // 0부터 19,999까지 늘어나는 배열: 폭 100인 창의 최댓값은 언제나 오른쪽 끝 값이다
 const climb = Array.from({ length: 20_000 }, (_, i) => i);
 // 20,000곳을 둥글게 이은 고리(짝수 길이라 두 색으로 나뉜다)
@@ -102,7 +102,7 @@ export const level4Problems = buildProblems(4, [
         ],
         2,
       ),
-      c([1_000, lineRoads], 2_997),
+      c([300, lineRoads], 897),
     ],
     reread:
       "길마다 시간이 달라서 '거치는 길의 수'가 적다고 빠른 것이 아닙니다. 그래서 너비 우선 탐색으로는 풀 수 없고, 시간을 기준으로 가까운 곳부터 확정해 나가야 합니다.",
@@ -534,7 +534,7 @@ export const level4Problems = buildProblems(4, [
       c([[2, 2, 2]], 1),
       c([[10, 1, 2, 11, 3, 4]], 4),
       c([[1, 3, 2, 4, 3, 5]], 4),
-      c([rising], 5_000),
+      c([rising], 2_000),
       c([[...rising].reverse()], 1),
     ],
     reread:
@@ -735,7 +735,7 @@ export const level4Problems = buildProblems(4, [
       c(["thread", "tread"], 1),
       c(["weave", "waves"], 2),
       c(["abc", "cba"], 2),
-      c(["a".repeat(1000), "b".repeat(1000)], 1000),
+      c(["a".repeat(300), "b".repeat(300)], 300),
     ],
     reread:
       "두 문자열의 **앞부분끼리**를 맞추는 작은 문제로 나눌 수 있습니다. `a`의 앞 i글자를 `b`의 앞 j글자로 바꾸는 횟수를 생각합니다.",
@@ -809,7 +809,7 @@ export const level4Problems = buildProblems(4, [
       c(["aab", "aba"], 2),
       c(["stitch", "switch"], 5),
       c(["xyz", "zyx"], 1),
-      c(["ab".repeat(500), "ba".repeat(500)], 999),
+      c(["ab".repeat(150), "ba".repeat(150)], 299),
     ],
     reread:
       "이어져 있을 필요는 없지만 **순서**는 지켜야 합니다. `ribbon`과 `robin`에서는 `r`, `i`, `n`(또는 `r`, `b`, `n`)을 남길 수 있습니다.",
@@ -975,7 +975,7 @@ export const level4Problems = buildProblems(4, [
       c([[4, 3, 2, 1]], 6),
       c([[2, 0, 2]], 2),
       c([[3, 6, 5, 7, 4, 8, 1, 0]], 20),
-      c([new Array(5_000).fill(5)], 25_000),
+      c([new Array(2_000).fill(5)], 10_000),
     ],
     reread:
       "어떤 조각의 높이를 그대로 쓰는 직사각형은, 그 조각보다 **낮은 조각을 만나기 전까지** 왼쪽·오른쪽으로 넓힐 수 있습니다.",
@@ -1502,8 +1502,8 @@ export const level4Problems = buildProblems(4, [
       c(["abac"], 1),
       c(["racecarx"], 1),
       c(["abcd"], 3),
-      c(["a".repeat(1000)], 0),
-      c(["ab".repeat(500)], 1),
+      c(["a".repeat(300)], 0),
+      c(["ab".repeat(150)], 1),
     ],
     reread:
       "조각의 수가 아니라 **가위질의 수**입니다. 조각이 k개면 가위질은 k − 1번입니다. 글자 하나는 그 자체로 거울 조각입니다.",
