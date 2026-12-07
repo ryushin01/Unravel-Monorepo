@@ -35,7 +35,7 @@ function dynamic(page: Page): Locator[] {
 const webScreens = [
   { name: "web-landing", path: "/" },
   { name: "web-problems", path: "/problems" },
-  { name: "web-problem", path: "/problems/long-threads" },
+  { name: "web-problem", path: "/problems/short-ends" },
   { name: "web-login", path: "/login" },
   { name: "web-not-found", path: "/no-such-page" },
 ] as const;
@@ -73,7 +73,7 @@ test("백오피스 화면: 로그인·대시보드·문제 관리·문제 편집
   }
   await page.goto(`${ADMIN}/problems`);
   await page
-    .getByRole("link", { name: /긴 실만 모으기/ })
+    .getByRole("link", { name: /자투리 골라내기/ })
     .first()
     .click();
   await expect(

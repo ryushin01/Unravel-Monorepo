@@ -26,12 +26,12 @@ function expectAllPass(code: string, problem: SeedProblem): number {
   return slowest;
 }
 
-/** 해설 단계에 실린 코드 블록 가운데 solution 함수 전체가 있는 것(힙 예시는 건너뜀). */
+/** 해설 단계에 실린 코드 블록 가운데 solution 함수 전체가 있는 것. */
 function stepSolutions(problem: SeedProblem): string[] {
   return problem.steps
     .flatMap((s) => markdownCodeBlocks(toMarkdownSource(s.body)))
     .map((block) => block.code)
-    .filter((code) => code.startsWith("function solution") && !code.includes("MinHeap"));
+    .filter((code) => code.startsWith("function solution"));
 }
 
 export function checkProblemSet(name: string, problems: SeedProblem[], { published = true } = {}) {

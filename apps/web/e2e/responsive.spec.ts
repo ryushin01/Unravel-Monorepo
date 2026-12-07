@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN } from "./helpers";
 
-const pages = ["/", "/problems", "/problems/untie-order", "/login", "/tests", `${ADMIN}/login`];
+const pages = ["/", "/problems", "/problems/rising-threads", "/login", "/tests", `${ADMIN}/login`];
 
 for (const path of pages) {
   test(`좁은 화면에서 가로로 넘치지 않는다: ${path}`, async ({ page }) => {

@@ -48,7 +48,7 @@ describe("NestJS API", () => {
       fieldErrors: { email: "이메일 형식이 아닙니다." },
     });
     await request(server()).get("/problems/none").expect(404);
-    await request(server()).get("/problems/count-knots/cases").expect(401);
+    await request(server()).get("/problems/knot-marks/cases").expect(401);
   });
 
   it("토큰으로 사용자를 알아보고 역할에 따라 막는다", async () => {
@@ -59,7 +59,7 @@ describe("NestJS API", () => {
       .set("Authorization", `Bearer ${learner}`)
       .expect(403);
     const cases = await request(server())
-      .get("/problems/count-knots/cases")
+      .get("/problems/knot-marks/cases")
       .set("Authorization", `Bearer ${learner}`)
       .expect(200);
     expect(cases.body.cases).toHaveLength(7);

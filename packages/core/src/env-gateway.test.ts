@@ -15,7 +15,7 @@ describe("gatewayFromEnv", () => {
     const app = gatewayFromEnv({});
     expect(app.mode).toBe("memory");
     expect(await app.isFallback()).toBe(false);
-    expect((await app.gateway.listProblems()).length).toBe(50);
+    expect((await app.gateway.listProblems()).length).toBe(100);
     // 같은 프로세스에서는 같은 창구를 다시 쓴다.
     expect(gatewayFromEnv({ API_URL: "http://127.0.0.1:9" })).toBe(app);
   });
@@ -25,7 +25,7 @@ describe("gatewayFromEnv", () => {
     const app = gatewayFromEnv({ API_URL: "http://127.0.0.1:9" });
     expect(app.mode).toBe("api");
     expect(await app.isFallback()).toBe(false);
-    expect((await app.gateway.getProblem("count-knots")).title).toBe("매듭 세기");
+    expect((await app.gateway.getProblem("knot-marks")).title).toBe("매듭 표시 세기");
     expect(await app.isFallback()).toBe(true);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("API에 닿지 않아"));
     warn.mockRestore();
@@ -35,7 +35,7 @@ describe("gatewayFromEnv", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const app = gatewayFromEnv({ DATABASE_URL: "postgres://unravel:none@127.0.0.1:9/unravel" });
     expect(app.mode).toBe("database");
-    expect((await app.gateway.listProblems({ level: 1 })).length).toBe(10);
+    expect((await app.gateway.listProblems({ level: 1 })).length).toBe(20);
     expect(await app.isFallback()).toBe(true);
     warn.mockRestore();
   });

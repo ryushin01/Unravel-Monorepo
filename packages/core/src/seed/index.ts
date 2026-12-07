@@ -123,22 +123,22 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
 
   // 학습 기록: (사용자, 문제, 며칠 전, 통과 수)
   const history: [typeof learner, string, number, number][] = [
-    [learner, "long-threads", 13, 7],
-    [learner, "count-knots", 12, 5],
-    [learner, "count-knots", 12, 7],
-    [learner, "spool-ranking", 10, 7],
-    [learner, "balanced-stitches", 8, 6],
-    [learner, "balanced-stitches", 7, 9],
-    [learner, "loom-window", 5, 8],
-    [learner, "unbroken-thread", 3, 4],
-    [learner2, "long-threads", 11, 7],
-    [learner2, "tangled-pairs", 9, 9],
-    [learner2, "knot-stairs", 6, 3],
-    [learner2, "knot-stairs", 6, 8],
-    [learner2, "untie-order", 2, 9],
-    [learner3, "long-threads", 4, 5],
-    [learner3, "count-knots", 1, 7],
-    [learner3, "merge-spools", 0, 2],
+    [learner, "thread-total", 13, 7],
+    [learner, "knot-marks", 12, 5],
+    [learner, "knot-marks", 12, 7],
+    [learner, "second-longest", 10, 7],
+    [learner, "stitch-brackets", 8, 6],
+    [learner, "stitch-brackets", 7, 9],
+    [learner, "window-total", 5, 8],
+    [learner, "longest-same-color", 3, 4],
+    [learner2, "thread-total", 11, 7],
+    [learner2, "pair-lengths", 9, 9],
+    [learner2, "stain-patches", 6, 3],
+    [learner2, "stain-patches", 6, 8],
+    [learner2, "rising-threads", 2, 9],
+    [learner3, "thread-total", 4, 5],
+    [learner3, "knot-marks", 1, 7],
+    [learner3, "cart-load", 0, 2],
   ];
   await db.insert(submissions).values(
     history.map(([user, slug, daysAgo, passed]) => {
@@ -162,7 +162,7 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
 
   await db.insert(notes).values({
     userId: learner.id,
-    problemId: problemOf("balanced-stitches").id,
+    problemId: problemOf("stitch-brackets").id,
     body: {
       type: "doc",
       content: [
@@ -217,8 +217,8 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
     .returning();
   if (!openTest || !closedTest) throw new Error("시드: 코딩 테스트를 만들지 못했습니다.");
 
-  const openSlugs = ["count-knots", "loom-window", "untie-order"];
-  const closedSlugs = ["long-threads", "balanced-stitches"];
+  const openSlugs = ["knot-marks", "window-total", "rising-threads"];
+  const closedSlugs = ["thread-total", "stitch-brackets"];
   await db.insert(assessmentProblems).values([
     ...openSlugs.map((slug, position) => ({
       assessmentId: openTest.id,
@@ -253,11 +253,11 @@ export async function seedDatabase(db: Db, now = new Date()): Promise<void> {
     ])
     .returning();
   const attemptSubs: [number, string, number][] = [
-    [0, "count-knots", 7],
-    [0, "loom-window", 8],
-    [0, "untie-order", 6],
-    [1, "count-knots", 7],
-    [1, "loom-window", 3],
+    [0, "knot-marks", 7],
+    [0, "window-total", 8],
+    [0, "rising-threads", 6],
+    [1, "knot-marks", 7],
+    [1, "window-total", 3],
   ];
   await db.insert(submissions).values(
     attemptSubs.map(([index, slug, passed]) => {

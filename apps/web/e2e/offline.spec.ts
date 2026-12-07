@@ -110,18 +110,18 @@ for (const env of ENVS) {
       await page.goto(`${env.web}/problems`);
       await expectScreen(page, env, "문제");
       await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-        50,
+        100,
       );
       await page.goto(`${env.web}/problems?level=5`);
       await expect(page.getByRole("list", { name: "문제 목록" }).getByRole("listitem")).toHaveCount(
-        10,
+        20,
       );
 
       // 문제: 마크다운 표·제목 앵커, 단계별 해설의 수식(KaTeX 글꼴·MathML)·Shiki 코드, 모범 답안 해설
-      await page.goto(`${env.web}/problems/long-threads`);
-      await expectScreen(page, env, "긴 실만 모으기");
+      await page.goto(`${env.web}/problems/short-ends`);
+      await expectScreen(page, env, "자투리 골라내기");
       const statement = page.getByRole("region", { name: "문제", exact: true });
-      await expect(statement.getByRole("table")).toContainText("같아도 포함");
+      await expect(statement.getByRole("table")).toContainText("같으면 아님");
       await page.getByRole("button", { name: "예시 실행" }).click();
       await expect(page.getByText(/예시 2개 가운데 \d개 통과/)).toBeVisible();
       for (let step = 1; step <= 5; step++) {
@@ -149,7 +149,7 @@ for (const env of ENVS) {
       }
       // 피드는 최신순 50건까지라 가장 최근 문제가 들어 있다.
       expect(await page.request.get(`${env.web}/feed.xml`).then((r) => r.text())).toContain(
-        "가장 다른 두 실패 번호",
+        "겹쳐 널린 천의 넓이",
       );
 
       const missing = await page.goto(`${env.web}/no-such-page`);
@@ -164,7 +164,7 @@ for (const env of ENVS) {
       await demoLogin(page, env, "학습자");
       await expectScreen(page, env, "문제");
 
-      await page.goto(`${env.web}/problems/loom-window`);
+      await page.goto(`${env.web}/problems/window-total`);
       await typeCode(page, LOOM_SOLUTION);
       await page.getByRole("button", { name: "제출하고 채점" }).click();
       await expect(page.getByText(/정답 — 8개 가운데 8개 통과/)).toBeVisible();
@@ -178,7 +178,9 @@ for (const env of ENVS) {
 
       await page.goto(`${env.web}/me`);
       await expectScreen(page, env, /님의 학습/);
-      await expect(page.getByRole("table", { name: "최근 제출" })).toContainText("베틀 창");
+      await expect(page.getByRole("table", { name: "최근 제출" })).toContainText(
+        "이어진 k가닥의 가장 큰 합",
+      );
 
       await page.goto(`${env.web}/tests`);
       await expectScreen(page, env, "코딩 테스트 응시");
@@ -193,7 +195,7 @@ for (const env of ENVS) {
       await company.getByRole("link", { name: "새 코딩 테스트" }).click();
       await expectScreen(company, env, "새 코딩 테스트");
       await company.getByRole("textbox", { name: "제목 (필수)" }).fill("오프라인 채용");
-      await company.getByRole("checkbox", { name: /베틀 창/ }).check();
+      await company.getByRole("checkbox", { name: /이어진 k가닥의 가장 큰 합/ }).check();
       await company.getByRole("button", { name: "코딩 테스트 만들기" }).click();
       await expect(company.getByText("코딩 테스트를 만들었습니다.")).toBeVisible();
       await expectScreen(company, env, "오프라인 채용");
@@ -207,7 +209,7 @@ for (const env of ENVS) {
       await learner.getByRole("textbox", { name: /초대 코드/ }).fill(code);
       await learner.getByRole("button", { name: "응시 시작" }).click();
       await expectScreen(learner, env, "오프라인 채용");
-      await expect(learner.getByRole("tabpanel")).toContainText("베틀 창");
+      await expect(learner.getByRole("tabpanel")).toContainText("이어진 k가닥의 가장 큰 합");
       await typeCode(learner, LOOM_SOLUTION);
       await learner.getByRole("button", { name: "제출하고 채점" }).click();
       await expect(learner.getByText(/정답 — 8개 가운데 8개 통과/)).toBeVisible();
@@ -218,7 +220,7 @@ for (const env of ENVS) {
 
       await company.reload();
       await expect(company.getByText("100점")).toBeVisible();
-      await company.getByText(/베틀 창 ·/).click();
+      await company.getByText(/이어진 k가닥의 가장 큰 합 ·/).click();
       await company.getByRole("button", { name: "브라우저에서 다시 채점" }).click();
       await expect(company.getByText(/기록과 같습니다/)).toBeVisible();
       await expectNoAxeViolations(company);
@@ -236,14 +238,14 @@ for (const env of ENVS) {
       await page.goto(`${env.admin}/problems`);
       await expectScreen(page, env, "문제 관리");
       await page
-        .getByRole("link", { name: /긴 실만 모으기/ })
+        .getByRole("link", { name: /자투리 골라내기/ })
         .first()
         .click();
-      await expectScreen(page, env, "긴 실만 모으기");
+      await expectScreen(page, env, "자투리 골라내기");
       // 서버 미리보기: 시드의 표와 단계 4의 수식·코드가 그대로 그려진다.
       await expect(
         page.getByRole("region", { name: "설명 미리보기" }).getByRole("table"),
-      ).toContainText("같아도 포함");
+      ).toContainText("같으면 아님");
       await expect(
         page.getByRole("region", { name: "4단계 본문 미리보기" }).locator("annotation").first(),
       ).toHaveText("O(n)");
@@ -260,7 +262,7 @@ for (const env of ENVS) {
       await page.goto(`${env.admin}/submissions`);
       await expectScreen(page, env, "제출 기록");
       await page
-        .getByText(/긴 실만 모으기 · 한결/)
+        .getByText(/남은 실 모두 더하기 · 한결/)
         .first()
         .click();
       await page.getByRole("button", { name: "브라우저에서 다시 채점" }).first().click();

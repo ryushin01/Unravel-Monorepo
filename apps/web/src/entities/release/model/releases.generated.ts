@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.9.0",
+    date: "2026-12-08",
+    summary:
+      "변경: 시드 문제를 모두 새로 만든 100개로 바꿈(난이도 입문·초급·중급·상급·최상급마다 20개). 다루는 주제: 반복문·조건문·문자열(입문), Map·Set·정렬·스택·투 포인터·슬라이딩 윈도(초급), BFS·이분 탐색·누적 합·기본 DP·탐욕법(중급), 다익스트라·유니온 파인드·위상 정렬·최소 신장 트리·트라이·단조 스택/덱·문자열 DP·백트래킹… / 추가: packages/core에 오류 모으기(fieldErrorsOf·validate)와 문제 거르기(갈래·검색어)·풀이 상태 테스트를 더함 / 제거: problem-sets/markdown.ts(Tiptap 모양 → 마크다운 변환 도우미)와 big-inputs.ts.",
+  },
+  {
     version: "1.8.6",
     date: "2026-12-07",
     summary:

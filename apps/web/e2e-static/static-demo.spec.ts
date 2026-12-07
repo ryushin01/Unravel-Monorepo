@@ -86,8 +86,8 @@ test("백오피스: 운영자 둘러보기 → 문제 편집·공개 전환 → 
   await expect(page.getByRole("heading", { name: "운영 현황" })).toBeVisible();
 
   await page.goto(`${ADMIN}/problems/`);
-  await page.getByRole("link", { name: /나선 자수/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /나선 자수/ })).toBeVisible();
+  await page.getByRole("link", { name: /지그재그로 읽기/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /지그재그로 읽기/ })).toBeVisible();
   await expect(page.getByText("설명 미리보기")).toBeVisible();
   await page.getByLabel("유저 웹에 공개").check();
   await page.getByRole("button", { name: "저장" }).click();
