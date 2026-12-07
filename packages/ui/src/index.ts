@@ -1,3 +1,4 @@
+// 디자인 시스템(@unravel/ui)의 공개 목록입니다. 두 앱은 컴포넌트를 이 파일에서 가져옵니다.
 export { Badge, LevelBadge, VerdictBadge } from "./components/badge";
 export { Button, type ButtonProps, type ButtonVariant, buttonClass } from "./components/button";
 export { CaseResults, type CaseRow } from "./components/case-results";
