@@ -58,17 +58,22 @@ packages/
 
 ## 공용 도우미(같은 코드를 두 번 쓰지 않기)
 
-| 있는 곳                     | 이름                                                                                           | 쓰는 곳                                                                              |
-| --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `@unravel/core`             | `ActionResult`, `runAction()`                                                                  | 두 앱의 서버 액션과 정적 데모의 브라우저 함수(`shared/api/server*.ts`가 다시 내보냄) |
-| `@unravel/core` 서비스      | `summaryColumns`·`detailColumns`, `findProblemRef()`, `submissionCounts(db, ids?)`, `isUuid()` | 큰 jsonb 열(숨은 테스트·참고 풀이)을 읽지 않고 필요한 열·개수만 읽을 때              |
-| `@unravel/domain`           | `formatDateTime()`, `percent()`, `pad2()`                                                      | 두 앱과 `@unravel/ui`(각 앱 `shared/lib`가 다시 내보냄)                              |
-| `@unravel/ui`               | `cx()`                                                                                         | 클래스 이름 잇기(조건부 클래스)                                                      |
-| 유저 웹 `shared/lib`        | `SearchParams`, `stringParam()`, `useStoredNumber()`, `readDraft()` 등                         | 주소의 `?` 값 읽기, 브라우저에 기억한 숫자(펼친 단계 수 등)                          |
-| 유저 웹 `features/auth/lib` | `homeOf`, `safeNext()`                                                                         | 로그인 뒤 갈 곳(서버 액션과 정적 데모가 같이 씀)                                     |
-| 백오피스                    | `shared/lib`의 `splitWords()`·`splitList()`, `_pages/problem-edit/lib/render-preview.ts`       | 낱말 애니메이션, 쉼표·줄 목록, 미리보기(서버 액션과 정적 데모가 같이 씀)             |
+| 있는 곳                     | 이름                                                                                           | 쓰는 곳                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `@unravel/core`             | `ActionResult`, `runAction()`                                                                  | 두 앱의 서버 액션과 정적 데모의 브라우저 함수(`shared/api/server*.ts`가 다시 내보냄)                    |
+| `@unravel/core` 서비스      | `summaryColumns`·`detailColumns`, `findProblemRef()`, `submissionCounts(db, ids?)`, `isUuid()` | 큰 jsonb 열(숨은 테스트·참고 풀이)을 읽지 않고 필요한 열·개수만 읽을 때                                 |
+| `@unravel/domain`           | `formatDateTime()`, `percent()`, `pad2()`                                                      | 두 앱과 `@unravel/ui`(각 앱 `shared/lib`가 다시 내보냄)                                                 |
+| `@unravel/ui`               | `cx()`, `inlineCode()`                                                                         | 클래스 이름 잇기(조건부 클래스), 평문 속 백틱 구간을 `<code>`로(모범 답안 해설의 흔한 실수·복잡도 설명) |
+| 유저 웹 `shared/lib`        | `SearchParams`, `stringParam()`, `useStoredNumber()`, `readDraft()` 등                         | 주소의 `?` 값 읽기, 브라우저에 기억한 숫자(펼친 단계 수 등)                                             |
+| 유저 웹 `features/auth/lib` | `homeOf`, `safeNext()`                                                                         | 로그인 뒤 갈 곳(서버 액션과 정적 데모가 같이 씀)                                                        |
+| 백오피스                    | `shared/lib`의 `splitWords()`·`splitList()`, `_pages/problem-edit/lib/render-preview.ts`       | 낱말 애니메이션, 쉼표·줄 목록, 미리보기(서버 액션과 정적 데모가 같이 씀)                                |
 
 새 도우미는 쓰는 곳이 둘 이상일 때만 만들고, 가장 가까운 공통 층에 둡니다(한 앱 안이면 `shared/lib`, 두 앱이면 패키지).
+
+번들 크기를 지키는 두 가지(1.9.1에서 유저 웹 JS가 기준을 3.27 kB 넘었다가 찾은 것):
+
+- `"use client"` 모듈(훅 등)은 `shared/lib/index.ts` 목록에 넣지 않습니다. 목록을 가져오는 서버 컴포넌트마다 그 모듈과 의존 모듈이 라우트 청크에 실립니다. 쓰는 쪽이 `@/shared/lib/use-stored-number`처럼 직접 가져옵니다.
+- 앱 코드의 목록(`@/shared/lib`)은 안 쓰는 모듈이 빠지지 않습니다(패키지는 `sideEffects: false`라 빠짐). 브라우저에서 도는 컴포넌트가 `pad2` 하나만 필요하면 `@unravel/domain`에서 바로 가져옵니다. 번들이 늘면 `yarn size`와 `yarn analyze:web`으로 어느 모듈이 여러 청크에 들어갔는지 봅니다.
 
 ## React 19.3 문법을 쓰는 곳
 
