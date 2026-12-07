@@ -118,6 +118,8 @@ test.describe("문제", () => {
     await demoLogin(page, "학습자");
     await page.goto("/problems?status=solved");
     await expect(page.getByLabel("내 풀이")).toHaveValue("solved");
+    // 목록이 다 그려진 뒤에 센다(로그인 뒤 첫 화면은 데이터를 읽는 동안 비어 있을 수 있음).
+    await expect(list.getByRole("listitem").first()).toBeVisible();
     const solved = await list.getByRole("listitem").count();
     expect(solved).toBeGreaterThan(0);
     await expect(list.getByText("해결", { exact: true })).toHaveCount(solved);
