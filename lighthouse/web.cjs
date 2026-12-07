@@ -9,7 +9,7 @@ module.exports = {
       url: [
         "http://localhost:3420/",
         "http://localhost:3420/problems",
-        "http://localhost:3420/problems/long-threads",
+        "http://localhost:3420/problems/short-ends",
       ],
       numberOfRuns: 3,
       settings: { preset: "desktop", chromeFlags: "--no-sandbox --headless=new" },
