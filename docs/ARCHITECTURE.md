@@ -1,6 +1,6 @@
 # 아키텍처
 
-"어떻게 짰는가"보다 "왜 이렇게 나눴는가"를 적습니다. 폴더와 개별 규칙은 [development.md](development.md), 호출 순서는 [sequence-diagrams.md](sequence-diagrams.md), 채점 격리는 [judge.md](judge.md), 결정 기록은 [adr/](adr/001-yarn-turborepo-nextjs-fsd.md)에 있습니다.
+"어떻게 짰는가"보다 "왜 이렇게 나눴는가"를 적습니다. 폴더와 개별 규칙은 [DEVELOPMENT.md](DEVELOPMENT.md), 호출 순서는 [sequence-diagrams.md](sequence-diagrams.md), 채점 격리는 [judge.md](judge.md), 결정 기록은 [adr/](adr/001-yarn-turborepo-nextjs-fsd.md)에 있습니다.
 
 ## 구성
 
@@ -26,7 +26,7 @@
 - **클라이언트 상태는 작게**: 제출 기록은 TanStack Query(`/api/submissions` 라우트 핸들러), 편집기 설정은 js-cookie, 학습 노트 편집은 Tiptap입니다. React Compiler가 켜져 있어 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다.
 - **FSD 층 규칙**: `_app → _pages → widgets → features → entities → shared`, 슬라이스 밖에서는 `index.ts`(서버 전용은 `index.server.ts`)로만 가져옵니다. 라우트(`src/app`)는 다시 내보내기만 합니다. Steiger가 검사합니다.
 - **큰 열은 필요할 때만 읽는다**: 숨은 테스트는 문제 하나에 수백 KB가 될 수 있습니다. 목록은 `summaryColumns`, 문제·응시 화면은 `detailColumns`(숨은 테스트는 개수만 DB에서 셈), 제출·노트는 `findProblemRef`(id·이름·테스트 수)만 읽고, 숨은 테스트 본문은 채점할 때(`getJudgeCases`)와 백오피스 편집에서만 읽습니다.
-- **같은 규칙은 한 곳에**: 서버 액션의 결과 모양(`ActionResult`·`runAction`), 날짜·비율 적기, 클래스 이름 잇기 같은 되풀이는 패키지로 모았습니다(목록은 [development.md](development.md) "공용 도우미"). 정적 데모용 모듈(`x.demo.ts`)도 같은 도우미를 써서 서버 모드와 갈라지지 않습니다.
+- **같은 규칙은 한 곳에**: 서버 액션의 결과 모양(`ActionResult`·`runAction`), 날짜·비율 적기, 클래스 이름 잇기 같은 되풀이는 패키지로 모았습니다(목록은 [DEVELOPMENT.md](DEVELOPMENT.md) "공용 도우미"). 정적 데모용 모듈(`x.demo.ts`)도 같은 도우미를 써서 서버 모드와 갈라지지 않습니다.
 - **채점은 브라우저에서**: 사용자 코드는 네트워크가 막힌 Web Worker에서만 실행하고, 서버는 사례별 결과를 받아 판정을 다시 계산합니다. 기록된 결과는 검토자가 브라우저에서 다시 채점해 확인합니다.
 - **오프라인·데모 우선**: `.env` 없이 clone → install → dev/build만으로 모든 화면이 시드로 뜹니다. 글꼴·아이콘·채점 워커는 저장소 안에 있습니다.
 

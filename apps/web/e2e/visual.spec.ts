@@ -5,7 +5,7 @@ import { ADMIN, adminLogin } from "./helpers";
 // 시각 회귀: 유저 웹·백오피스 주요 화면(데스크톱·모바일)과 Storybook 모든 스토리를 기준 이미지와 비교한다.
 // 글꼴 렌더링이 운영체제마다 달라 기준 이미지는 Linux(CI, ubuntu)에서 만든 것만 둔다.
 // 그래서 visual 프로젝트는 Linux에서만 돈다(playwright.config.ts). 기준 이미지를 새로 만들 때는
-// CI의 '시각 회귀 기준 이미지' 아티팩트를 내려받아 e2e/__screenshots__에 커밋한다(docs/development.md).
+// CI의 '시각 회귀 기준 이미지' 아티팩트를 내려받아 e2e/__screenshots__에 커밋한다(docs/DEVELOPMENT.md).
 
 /** 시각 비교 전에 움직임과 글꼴을 멈춘다. */
 async function settle(page: Page) {
