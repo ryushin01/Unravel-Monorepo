@@ -1,6 +1,6 @@
 # Unravel-Monorepo — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/judge.md`, `docs/demo.md`, `docs/ARCHITECTURE.md`·`sequence-diagrams.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/DEVELOPMENT.md`, `docs/judge.md`, `docs/demo.md`, `docs/ARCHITECTURE.md`·`sequence-diagrams.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 두 Next.js 앱의 `next.config.ts`에서 `agentRules: false`로 꺼 두었고, 이 파일은 손으로 관리합니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/` 안내를 읽고 지원 중단 안내를 따릅니다(이 저장소는 루트 `node_modules/next/dist/docs/`).
 
 ## 1. 프로젝트 개요
 
@@ -29,7 +29,7 @@
 - 정적 데모: `yarn build:static`(Storybook → 두 앱 `out/`, `_headers`·`_redirects` 생성) / `yarn deploy:pages`(빌드 후 wrangler로 두 Pages 프로젝트에 배포) / `yarn workspace @unravel/web test:e2e:static`(배포본 E2E, `STATIC_WEB_URL`·`STATIC_ADMIN_URL`로 주소 바꿈)
 - 번들 분석: `yarn analyze:web`·`yarn analyze:admin`(`ANALYZE=true` webpack 빌드, 결과 `apps/<앱>/.next/analyze/`)
 - 그 밖: `yarn storybook`(6006), `yarn build-storybook`, `yarn workspace @unravel/api openapi`(NestJS 컨트롤러를 고치면 `apps/api/openapi.json`과 `ApiPaths` 타입을 다시 만들어 함께 커밋, HTTP 호출은 openapi-fetch 0.17.0)
-- `CHANGELOG.md`를 고치면 `yarn workspace @unravel/web releases`로 피드용 `releases.generated.ts`를 다시 만들어 함께 커밋합니다(테스트가 확인). 피드·사이트맵·robots는 `apps/web/src/_app/seo/`, 구조화 데이터·정식 주소는 `shared/lib/structured-data.ts`(`docs/development.md`)
+- `CHANGELOG.md`를 고치면 `yarn workspace @unravel/web releases`로 피드용 `releases.generated.ts`를 다시 만들어 함께 커밋합니다(테스트가 확인). 피드·사이트맵·robots는 `apps/web/src/_app/seo/`, 구조화 데이터·정식 주소는 `shared/lib/structured-data.ts`(`docs/DEVELOPMENT.md`)
 
 ## 4. 검사·테스트 명령
 
@@ -41,7 +41,7 @@
 | `yarn build`     | Storybook → 웹(`public/storybook`으로 복사)·백오피스·API                |
 | `yarn test:e2e`  | Playwright: 흐름·axe(WCAG 2.2 AA)·좁은 화면·오프라인·모든 스토리 axe    |
 
-- 완료 기준: `yarn check`(= `check:static` 린트·타입·단위·커버리지 기준 + `check:e2e` 빌드·`size`·E2E·Lighthouse). CI가 같은 두 스크립트를 부릅니다. 커버리지·번들·Lighthouse 기준은 올리기만 하고 내리지 않습니다(`docs/development.md` 품질 검사).
+- 완료 기준: `yarn check`(= `check:static` 린트·타입·단위·커버리지 기준 + `check:e2e` 빌드·`size`·E2E·Lighthouse). CI가 같은 두 스크립트를 부릅니다. 커버리지·번들·Lighthouse 기준은 올리기만 하고 내리지 않습니다(`docs/DEVELOPMENT.md` 품질 검사).
 - E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 다른 프로젝트가 쓰는 포트(3100번대)를 피했습니다.
 - CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(이름이 main 보호의 필수 검사, `yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌립니다. 문서만 바뀐 PR은 무거운 단계를 건너뜁니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
 - 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
@@ -52,7 +52,7 @@
 - 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(SCSS)를 돌립니다(`yarn install`의 `prepare`가 설치, `--no-verify` 금지).
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, 가져오기 정렬. Stylelint는 `stylelint-config-standard-scss`, CSS 모듈 클래스는 camelCase.
 - React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다. React 19.3 문법을 씁니다: `ref`는 prop으로, Effect 안의 최신 값은 `useEffectEvent`, 문제 제목의 화면 전환은 `<ViewTransition>`, 리스너 정리는 `AbortController` signal.
-- 같은 코드를 두 번 쓰지 않습니다. 공용 도우미(`runAction`·`formatDateTime`·`percent`·`pad2`·`cx`·`inlineCode`·`stringParam`·`useStoredNumber` 등, `docs/development.md` "공용 도우미")를 먼저 찾습니다. `"use client"` 모듈은 `shared/lib` 목록(`index.ts`)에 넣지 않고 직접 경로로 가져옵니다(번들 중복).
+- 같은 코드를 두 번 쓰지 않습니다. 공용 도우미(`runAction`·`formatDateTime`·`percent`·`pad2`·`cx`·`inlineCode`·`stringParam`·`useStoredNumber` 등, `docs/DEVELOPMENT.md` "공용 도우미")를 먼저 찾습니다. `"use client"` 모듈은 `shared/lib` 목록(`index.ts`)에 넣지 않고 직접 경로로 가져옵니다(번들 중복).
 - 주석은 처음 읽는 사람에게 설명하듯 존댓말로 씁니다. 로직·화면 코드(함수·컴포넌트·스타일)는 파일 맨 위에 역할을 적고, 의미 있는 줄마다 위에 무엇을·왜를 답니다(단순 대입·단순 import처럼 뻔한 줄은 뺌). 데이터·생성 파일(시드·JSON·`*.generated.ts`)은 맨 위 설명만 둡니다. JSX 자식 자리는 `{/* … */}`. 지시 주석(`biome-ignore`·`v8 ignore`·`@param`)과 `"use …"` 지시문은 지우지 않습니다.
 - TypeScript strict(+`noUncheckedIndexedAccess`). `any`·`as` 단언·`@ts-ignore`를 쓰지 않고, 외부 입력(폼·URL·API 응답·Tiptap JSON)은 `@unravel/domain`의 zod 스키마로 검증합니다. 서비스는 `validate()`와 `requireActor()`로 시작합니다.
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소 먼저, 대비 4.5:1(토큰 주석에 대비값), `:focus-visible` 외곽선, 조작 크기 44px, 레이블·오류 연결과 오류 요약으로 초점 이동, 바뀌는 안내는 `StatusMessage`(`role="status"`, 처음부터 둠), 스크롤 영역은 `ScrollRegion`, 움직임 줄이기 존중, 본문 바로가기·페이지별 제목.
