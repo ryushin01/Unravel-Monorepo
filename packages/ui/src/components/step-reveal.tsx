@@ -4,7 +4,15 @@
 "use client";
 
 import { createStepRevealer, pad2, type RevealState } from "@unravel/domain";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+// startTransition 안에서 바뀐 화면만 ViewTransition이 움직임을 붙입니다(React 19.3).
+import {
+  type ReactNode,
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  ViewTransition,
+} from "react";
 import { Button } from "./button";
 import { MarkdownView } from "./markdown-view";
 import styles from "./step-reveal.module.scss";
@@ -54,9 +62,13 @@ export function StepReveal({
 
   // 새 상태를 반영하고, 부모에게 알리고, 초점을 옮기라고 표시합니다.
   const update = (state: RevealState<StepView>) => {
-    setView(state);
+    // 화면 갱신을 전환(transition)으로 표시해, 새로 펼친 단계에 등장 움직임이 붙게 합니다.
+    // 초점 이동 표시도 같은 전환 안에서 바꿔야, 새 단계 제목이 그려진 뒤에 초점을 옮깁니다.
+    startTransition(() => {
+      setView(state);
+      setMoveFocus(state.revealed > 0);
+    });
     onRevealChange?.(state.revealed);
-    setMoveFocus(state.revealed > 0);
   };
 
   return (
@@ -83,19 +95,23 @@ export function StepReveal({
       <div className={styles.steps}>
         {/* 펼친 단계만 그립니다. */}
         {visible.map((step, index) => (
-          <article key={step.title} className={styles.step}>
-            <Heading
-              // 가장 최근에 펼친 단계의 제목에만 ref를 겁니다. React 19에서는 ref를 보통 prop처럼 넘깁니다.
-              ref={index === revealed - 1 ? lastHeading : undefined}
-              // tabIndex={-1}은 "Tab으로는 멈추지 않지만 코드로는 초점을 줄 수 있게" 합니다.
-              tabIndex={-1}
-              className={styles.title}
-            >
-              <span className={styles.number}>{pad2(index + 1)}</span>
-              {step.title}
-            </Heading>
-            <MarkdownView>{step.content}</MarkdownView>
-          </article>
+          // 새로 펼친 단계만 서서히 나타납니다(enter·exit). 이미 있던 단계는 움직이지 않습니다(default="none").
+          // 움직임 줄이기 설정에서는 global.scss가 ::view-transition-* 움직임을 끕니다.
+          <ViewTransition key={step.title} enter="auto" exit="auto" default="none">
+            <article className={styles.step}>
+              <Heading
+                // 가장 최근에 펼친 단계의 제목에만 ref를 겁니다. React 19에서는 ref를 보통 prop처럼 넘깁니다.
+                ref={index === revealed - 1 ? lastHeading : undefined}
+                // tabIndex={-1}은 "Tab으로는 멈추지 않지만 코드로는 초점을 줄 수 있게" 합니다.
+                tabIndex={-1}
+                className={styles.title}
+              >
+                <span className={styles.number}>{pad2(index + 1)}</span>
+                {step.title}
+              </Heading>
+              <MarkdownView>{step.content}</MarkdownView>
+            </article>
+          </ViewTransition>
         ))}
       </div>
 
