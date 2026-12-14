@@ -12,9 +12,9 @@
 ## 2. 기술 스택과 구조
 
 - Yarn 4.19 workspaces(`nodeLinker: node-modules`) + Turborepo 2. Node.js 24 이상(`.node-version`).
-- `apps/web`(포트 3000)·`apps/admin`(3001): Next.js 16.4(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler, Sass 모듈, TanStack Query(제출 기록), js-cookie(편집기 설정), Tiptap 3(학습 노트).
+- `apps/web`(포트 3000)·`apps/admin`(3001): Next.js 16.5(App Router, Turbopack, Cache Components `use cache`, Server Actions), React 19.3 + React Compiler, Sass 모듈, TanStack Query(제출 기록), js-cookie(편집기 설정), Tiptap 3(학습 노트).
 - `apps/api`(4000): NestJS 12 REST API. esbuild로 한 파일로 묶고, 주입은 `@Inject(토큰)`으로 적어 데코레이터 메타데이터 없이 동작합니다.
-- `packages/core`: Drizzle ORM 스키마·마이그레이션(`drizzle/`, `src/db/migrations.generated.ts`), 서비스(권한·검증은 여기서만), JWT(jsonwebtoken)·scrypt, 시드, 게이트웨이(로컬·HTTP·대체). `packages/domain`: zod 스키마·타입. 판별 유니온 분기는 ts-pattern `match(...).exhaustive()`로 씁니다(단순 `if` 하나는 그대로). `packages/markdown`: 문제·해설 마크다운 파이프라인(unified·remark·rehype·KaTeX·Shiki, 서버 전용 `server-only`, sanitize 스키마 `src/schema.ts`). `packages/judge`: 채점 워커와 실행기. `packages/ui`: 디자인 토큰·컴포넌트·Storybook 10·저장소 안 글꼴. `packages/config`: tsconfig·`tsc7`·보안 헤더.
+- `packages/core`: Drizzle ORM 스키마·마이그레이션(`drizzle/`, `src/db/migrations.generated.ts`), 서비스(권한·검증은 여기서만), JWT(jsonwebtoken)·scrypt, 시드, 게이트웨이(로컬·HTTP·대체). `packages/domain`: zod 스키마·타입. 판별 유니온 분기는 ts-pattern `match(...).exhaustive()`로 씁니다(단순 `if` 하나는 그대로). `packages/markdown`: 문제·해설 마크다운 파이프라인(unified·remark·rehype·KaTeX·Shiki, 서버 전용 `server-only`, sanitize 스키마 `src/schema.ts`). `packages/judge`: 채점 워커와 실행기. `packages/ui`: 디자인 토큰·컴포넌트·Storybook 10·저장소 안 글꼴. `packages/app`: 두 Next.js 앱이 함께 쓰는 클라이언트 코드(`DemoAsync`·정적 데모 판 번호 `demo`·`RegradeButton`, 모듈마다 따로 내보냄). `packages/config`: tsconfig·`tsc7`·보안 헤더.
 - 데이터 흐름: 화면 → `Gateway` 한 창구. `API_URL`이 있으면 NestJS API, 없으면 같은 프로세스에서 서비스(PostgreSQL 또는 메모리 PGlite)를 바로 부릅니다(`packages/core/src/env-gateway.ts`).
 - Feature-Sliced Design v2.1. 층은 `_app → _pages → widgets → features → entities → shared`이고 슬라이스 밖에서는 `index.ts`(서버 전용은 `index.server.ts`)로만 가져옵니다. 한 페이지에서만 쓰는 UI·Server Action은 그 페이지 슬라이스(`ui`·`api`)에 둡니다. `src/app`의 라우트 파일은 다시 내보내기만 합니다. Steiger(`yarn lint`)가 검사합니다.
 - 정적 데모(브라우저 데모): `NEXT_PUBLIC_STATIC_DEMO=1` 빌드는 `output: "export"`로 `out/`을 만들고, 라우트는 `src/app/**/*.demo.tsx`만(pageExtensions), 가져오기는 `x.demo.ts`가 있으면 `x.ts` 대신(turbopack.resolveExtensions) 씁니다. 서버 액션·쿠키·DB 대신 브라우저 PGlite(IndexedDB)·localStorage를 부르는 모듈(`shared/api/server.demo.ts`, `**/api/*actions.demo.ts`, `packages/core/src/**/*.demo.ts`)과, 서버 본문(`export async function XxxBody`, `"use no memo"`)을 브라우저에서 부르는 `*-demo-page.tsx`(`DemoAsync`)가 있습니다. 서버 코드를 고치면 같은 이름의 `.demo` 쪽도 맞춥니다(`docs/demo.md`).
@@ -42,7 +42,7 @@
 | `yarn test:e2e`  | Playwright: 흐름·axe(WCAG 2.2 AA)·좁은 화면·오프라인·모든 스토리 axe    |
 
 - 완료 기준: `yarn check`(= `check:static` 린트·타입·단위·커버리지 기준 + `check:e2e` 빌드·`size`·E2E·Lighthouse). CI가 같은 두 스크립트를 부릅니다. 커버리지·번들·Lighthouse 기준은 올리기만 하고 내리지 않습니다(`docs/DEVELOPMENT.md` 품질 검사).
-- E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 다른 프로젝트가 쓰는 포트(3100번대)를 피했습니다.
+- E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 겹치면 `E2E_PORT`로 첫 포트를 바꿉니다(`apps/web/e2e/ports.ts`, 이어지는 네 번호).
 - CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(이름이 main 보호의 필수 검사, `yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌립니다. 문서만 바뀐 PR은 무거운 단계를 건너뛰고 서식 검사(`biome check .`)만 돕니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
 - 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제 100개는 난이도별 파일(`packages/core/src/seed/problem-sets/level-*.ts`, 20개씩)에 `ProblemDraft`로 적고 `buildProblems()`(`shared.ts`)가 펼칩니다. 새 문제는 배열 끝에 더하고(공개 시각이 순번으로 정해짐), `level-*.test.ts`가 참고 풀이·모범 답안·해설 코드로 기대값과 시간 제한을 다시 확인합니다. 워커 출력은 500자까지라 기대값은 짧게 둡니다.

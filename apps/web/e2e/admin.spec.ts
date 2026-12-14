@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN, adminLogin, expectNoAxeViolations } from "./helpers";
+import { ADMIN_FALLBACK } from "./ports";
 
 test.describe("백오피스", () => {
   test("로그인 화면과 대시보드", async ({ page }) => {
@@ -102,7 +103,7 @@ test.describe("백오피스", () => {
   }) => {
     // 서버리스 데모는 인스턴스마다 메모리 DB를 따로 시드한다. 3413은 3411과 따로 시드한 서버이고, 쿠키는 포트와 무관하게 간다.
     await adminLogin(page);
-    await page.goto("http://localhost:3413/");
+    await page.goto(`${ADMIN_FALLBACK}/`);
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.getByRole("heading", { level: 1, name: "대시보드" })).toBeVisible();
   });

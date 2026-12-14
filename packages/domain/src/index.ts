@@ -6,6 +6,7 @@ export * from "./assessment";
 export * from "./content";
 export * from "./format";
 export * from "./judge";
+export * from "./learning";
 export * from "./note";
 export * from "./problem";
 export * from "./problem-list";

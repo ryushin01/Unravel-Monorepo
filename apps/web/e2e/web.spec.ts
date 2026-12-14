@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { demoLogin, expectNoAxeViolations, typeCode } from "./helpers";
+import { WEB_FALLBACK } from "./ports";
 
 const LOOM_SOLUTION = `function solution(tension, k) {
   let sum = 0;
@@ -239,10 +240,22 @@ test.describe("문제", () => {
     await page.keyboard.type("창을 한 칸씩 옮긴다");
     await page.getByRole("button", { name: "노트 저장" }).click();
     await expect(page.getByText("노트를 저장했습니다.")).toBeVisible();
+    // 이 문제를 풀었으므로 다음에 풀 문제를 권한다(이 문제가 아닌 다른 문제).
+    const next = page
+      .getByRole("paragraph")
+      .filter({ hasText: "다음으로 풀 문제:" })
+      .getByRole("link");
+    await expect(next).toBeVisible();
+    await expect(next).not.toHaveAttribute("href", "/problems/window-total");
     await expectNoAxeViolations(page);
 
     await page.goto("/me");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("한결");
+    // 다음 문제 추천과 태그별 진행(태그마다 해결 비율 막대)이 보인다.
+    await expect(page.getByRole("region", { name: "다음 문제" }).getByRole("link")).toBeVisible();
+    expect(
+      await page.getByRole("region", { name: "태그별 진행" }).getByRole("meter").count(),
+    ).toBeGreaterThan(5);
     await expectNoAxeViolations(page);
   });
 });
@@ -319,7 +332,7 @@ test("한 서버에서 받은 로그인 세션이 다른 서버(따로 시드한
 }) => {
   // 서버리스 데모는 인스턴스마다 메모리 DB를 따로 시드한다. 3412는 3410과 따로 시드한 서버이고, 쿠키는 포트와 무관하게 간다.
   await demoLogin(page, "기업 담당자");
-  await page.goto("http://localhost:3412/company");
+  await page.goto(`${WEB_FALLBACK}/company`);
   await expect(page).not.toHaveURL(/\/login/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });

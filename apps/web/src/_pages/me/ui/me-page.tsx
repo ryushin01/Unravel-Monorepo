@@ -1,10 +1,11 @@
 // 내 학습 화면(/me)입니다. 학습자가 푼 문제 수, 난이도별 진행, 최근 제출을 봅니다.
-import { levelLabel, toLevel } from "@unravel/domain";
+import { levelLabel, nextProblem, tagProgress, toLevel } from "@unravel/domain";
 import { EmptyState, Panel, Stat, StatList, VerdictBadge } from "@unravel/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { getCatalog } from "@/entities/problem/index.server";
 import { api, getSession, sessionToken } from "@/shared/api/index.server";
 import { formatDateTime } from "@/shared/lib";
 import { Container, Loading, PageHeader } from "@/shared/ui";
@@ -24,10 +25,16 @@ export async function MeBody() {
   if (user.role !== "learner") redirect(user.role === "company" ? "/company" : "/problems");
   const token = await sessionToken();
   // 통계와 제출 기록은 서로 기다릴 필요가 없으므로 동시에 요청합니다.
-  const [stats, submissions] = await Promise.all([
+  // 통계·최근 제출과 함께, 다음 문제·태그별 진행을 계산할 문제 목록과 내 풀이 상태를 동시에 읽습니다.
+  const [stats, submissions, problems, statuses] = await Promise.all([
     api().getLearnerStats(token),
     api().listMySubmissions(token),
+    getCatalog(),
+    api().problemStatuses(token),
   ]);
+  // 다음에 풀 문제(도전 중인 문제 먼저)와 태그별 진행입니다. 둘 다 DB를 더 읽지 않는 계산입니다.
+  const next = nextProblem(problems, statuses);
+  const tags = tagProgress(problems, statuses);
 
   return (
     <>
@@ -61,6 +68,39 @@ export async function MeBody() {
               />
               <span>
                 {level.solved} / {level.total}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+      <Panel title="다음 문제" id="next">
+        {/* 도전했지만 아직 못 푼 문제가 있으면 그 문제를, 없으면 가장 쉬운 안 푼 문제를 권합니다. */}
+        {next ? (
+          <p>
+            <Link href={`/problems/${next.slug}`}>{next.title}</Link>{" "}
+            <span className={styles.tag}>
+              Lv.{next.level} {levelLabel[next.level]}
+              {statuses[next.slug] === "tried" ? " · 도전 중" : ""}
+            </span>
+          </p>
+        ) : (
+          <p>공개된 문제를 모두 풀었습니다.</p>
+        )}
+      </Panel>
+      <Panel title="태그별 진행" id="tags">
+        {/* 난이도별 진행과 같은 모양(이름 · 막대 · 푼 수)으로, 문제가 많은 태그부터 보여 줍니다. */}
+        <ul className={styles.levels}>
+          {tags.map((tag) => (
+            <li key={tag.tag}>
+              <span>{tag.tag}</span>
+              <meter
+                min={0}
+                max={tag.total}
+                value={tag.solved}
+                aria-label={`${tag.tag} 해결 비율`}
+              />
+              <span>
+                {tag.solved} / {tag.total}
               </span>
             </li>
           ))}

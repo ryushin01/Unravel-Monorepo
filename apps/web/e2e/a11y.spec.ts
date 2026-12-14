@@ -26,7 +26,17 @@ for (const level of LEVELS) {
         await page.goto(`/problems/${slug}`);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         const reveal = page.getByRole("button", { name: /단계 보기/ });
-        while ((await reveal.count()) > 0) await reveal.first().click();
+        // 펼치기는 화면 전환(<ViewTransition>)이라 클릭 직후에는 이전 버튼이 잠깐 남고,
+        // 앞 단계의 전환 움직임(약 0.25초) 중에 누른 클릭은 브라우저가 페이지로 넘기지 않는다.
+        // 그래서 누른 버튼의 이름이 바뀔 때까지 다시 눌러 본다.
+        while ((await reveal.count()) > 0) {
+          const name = (await reveal.first().textContent()) ?? "";
+          await expect(async () => {
+            const button = page.getByRole("button", { name, exact: true });
+            if ((await button.count()) > 0) await button.click({ timeout: 1000 });
+            await expect(button).toHaveCount(0, { timeout: 1000 });
+          }).toPass();
+        }
         await expect(page.getByText("모든 단계를 펼쳤습니다.")).toBeVisible();
         const editorial = page.getByRole("region", { name: "모범 답안 해설" });
         await editorial.getByRole("button", { name: "해설 보기" }).click();

@@ -47,6 +47,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // 워크스페이스 패키지는 TS·Sass 원본 그대로라 Next.js가 함께 변환해야 합니다.
   transpilePackages: [
+    "@unravel/app",
     "@unravel/ui",
     "@unravel/domain",
     "@unravel/judge",
