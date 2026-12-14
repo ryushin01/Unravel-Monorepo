@@ -15,7 +15,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@unravel/app": "workspace:*",
     "@unravel/core": "workspace:*",
     "@unravel/domain": "workspace:*",
@@ -24,9 +24,9 @@
     "@unravel/ui": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
-    "next": "16.5.0",
+    "next": "16.5.1",
     "openapi-fetch": "0.17.0",
-    "postgres": "^4.2.0",
+    "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
@@ -34,16 +34,16 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@feature-sliced/steiger-plugin": "^0.8.2",
-    "@next/bundle-analyzer": "16.5.0",
-    "@playwright/test": "^1.65.2",
-    "@swc/core": "^1.16.22",
+    "@next/bundle-analyzer": "16.5.1",
+    "@playwright/test": "^1.66.0",
+    "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@unravel/config": "workspace:*",
@@ -51,7 +51,7 @@
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "steiger": "^0.10.0"
   }
 }
