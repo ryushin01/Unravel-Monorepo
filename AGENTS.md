@@ -62,7 +62,7 @@
 
 - GitHub Flow. `main`에 직접 커밋·푸시하지 않고 최신 `main`에서 `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`, `release/…` 브랜치를 만들어 PR로 병합합니다. PR은 목적 하나로 작게, 본문에 무엇·왜·검사 결과.
 - 커밋: Conventional Commits `<타입>: <한국어 요약> x.y.z`(버전을 올린 PR만 끝에 버전). 본문은 `-` 목록. squash 병합이 `(#PR)`을 붙입니다.
-- 기여자는 ryushin01만 남깁니다. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드(NestJS·DB)가 있어 본문 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다. Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다.
+- 기여자는 ryushin01만 남깁니다. 작성자 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 백엔드(NestJS·DB)가 있어 본문 끝에 `Co-Authored-By: <실제로 작업한 모델> <noreply@anthropic.com>`(모델 이름은 고정하지 않고 그 커밋을 만든 모델로 적음, 예: `Claude Fable 5.2`) 한 줄만 넣습니다. Actions가 커밋하면 작성자를 ryushin01로, Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만듭니다.
 - 버전: SemVer. 루트와 모든 앱·패키지 `package.json`의 `version`과 README 배지를 함께 맞춥니다. 문서만 바뀐 PR은 올리지 않습니다.
 - 변경 기록: Keep a Changelog(`CHANGELOG.md`), `## [x.y.z] - YYYY-MM-DD` 아래 `### 추가`·`### 변경`·`### 수정`·`### 제거`(1.7.x까지의 절은 `### 바뀜`).
 - CI가 통과하면 바로 병합합니다. CodeRabbit(`.coderabbit.yaml`, 한국어) 리뷰는 기다리지 않고 이미 달린 맞는 지적만 반영합니다.
