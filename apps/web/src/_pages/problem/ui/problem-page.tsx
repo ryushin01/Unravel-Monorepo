@@ -1,13 +1,20 @@
 // 문제 상세 화면(/problems/<slug>)입니다. 왼쪽에 문제·예시·단계별 해설·모범 답안 해설·노트·제출 기록, 오른쪽에 풀이 편집기가 있습니다.
 import { isAppError } from "@unravel/core";
-import { formatMemoryLimit, formatTimeLimit, stableStringify } from "@unravel/domain";
+import {
+  formatMemoryLimit,
+  formatTimeLimit,
+  levelLabel,
+  nextProblem,
+  stableStringify,
+} from "@unravel/domain";
 import { renderProblem } from "@unravel/markdown";
 import { Badge, LevelBadge, MarkdownView, Panel } from "@unravel/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 // ViewTransition은 React 19.3의 화면 전환 컴포넌트입니다. 목록의 문제 제목이 이 화면의 제목으로 이어지며 움직이게 합니다.
 import { Suspense, ViewTransition } from "react";
-import { getProblemMeta } from "@/entities/problem/index.server";
+import { getCatalog, getProblemMeta } from "@/entities/problem/index.server";
 import { SolveWorkspace } from "@/features/solve";
 import { api, getSession, requestScope, sessionToken } from "@/shared/api/index.server";
 import { breadcrumbJsonLd, learningResourceJsonLd, pageAlternates, percent } from "@/shared/lib";
@@ -63,11 +70,14 @@ export async function ProblemBody({ params }: { params: Params }) {
   const isLearner = user?.role === "learner";
   const token = isLearner ? await sessionToken() : null;
   // 학습자일 때만 노트와 풀이 상태를 동시에 읽습니다. 아니면 둘 다 null입니다.
-  const [note, statuses] = isLearner
-    ? await Promise.all([api().getNote(token, slug), api().problemStatuses(token)])
-    : [null, null];
+  // 학습자에게만 노트·풀이 상태·문제 목록(다음 문제 추천용)을 동시에 읽습니다.
+  const [note, statuses, catalog] = isLearner
+    ? await Promise.all([api().getNote(token, slug), api().problemStatuses(token), getCatalog()])
+    : [null, null, null];
   // 이 문제를 이미 풀었는지입니다. ?.는 statuses가 null이어도 오류 없이 undefined를 돌려줍니다.
   const solved = statuses?.[slug] === "solved";
+  // 이 문제 다음에 풀 문제입니다: 같은 난이도·같은 태그를 먼저, 그다음 한 단계 위(domain/learning.ts).
+  const next = catalog && statuses ? nextProblem(catalog, statuses, problem) : null;
 
   // 구조화 데이터에 쓸 이 문제의 주소입니다.
   const path = `/problems/${problem.slug}`;
@@ -205,6 +215,13 @@ export async function ProblemBody({ params }: { params: Params }) {
             </h2>
             <SubmissionHistory slug={problem.slug} />
           </section>
+        ) : null}
+        {/* 학습자에게 다음에 풀 문제를 권합니다. 링크라 키보드로도 바로 갈 수 있습니다. */}
+        {next ? (
+          <p className={styles.hint}>
+            다음으로 풀 문제: <Link href={`/problems/${next.slug}`}>{next.title}</Link> (Lv.
+            {next.level} {levelLabel[next.level]})
+          </p>
         ) : null}
         <DataNotice />
       </article>
