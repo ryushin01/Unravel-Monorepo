@@ -1,6 +1,6 @@
 {
   "name": "@unravel/admin",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
+    "@unravel/app": "workspace:*",
     "@unravel/core": "workspace:*",
     "@unravel/domain": "workspace:*",
     "@unravel/judge": "workspace:*",

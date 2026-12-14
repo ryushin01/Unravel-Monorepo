@@ -4779,6 +4779,7 @@ __metadata:
     "@types/node": "npm:^24.19.4"
     "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
+    "@unravel/app": "workspace:*"
     "@unravel/config": "workspace:*"
     "@unravel/core": "workspace:*"
     "@unravel/domain": "workspace:*"
@@ -4832,6 +4833,35 @@ __metadata:
     supertest: "npm:^7.3.2"
     tsx: "npm:^4.23.15"
     zod: "npm:^4.6.7"
+  languageName: unknown
+  linkType: soft
+
+"@unravel/app@workspace:*, @unravel/app@workspace:packages/app":
+  version: 0.0.0-use.local
+  resolution: "@unravel/app@workspace:packages/app"
+  dependencies:
+    "@swc/core": "npm:^1.16.22"
+    "@swc/jest": "npm:^0.2.39"
+    "@testing-library/dom": "npm:^10.4.2"
+    "@testing-library/jest-dom": "npm:^8.0.0"
+    "@testing-library/react": "npm:^16.3.3"
+    "@testing-library/user-event": "npm:^14.6.14"
+    "@types/jest": "npm:^30.0.0"
+    "@types/react": "npm:^19.3.3"
+    "@types/react-dom": "npm:^19.3.0"
+    "@unravel/config": "workspace:*"
+    "@unravel/domain": "workspace:*"
+    "@unravel/judge": "workspace:*"
+    "@unravel/ui": "workspace:*"
+    identity-obj-proxy: "npm:^3.0.0"
+    jest: "npm:^30.5.2"
+    jest-environment-jsdom: "npm:^30.5.2"
+    next: "npm:16.5.0"
+    react: "npm:^19.3.1"
+    react-dom: "npm:^19.3.1"
+  peerDependencies:
+    next: 16.5.0
+    react: ^19.3.1
   languageName: unknown
   linkType: soft
 
@@ -5001,6 +5031,7 @@ __metadata:
     "@types/node": "npm:^24.19.4"
     "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
+    "@unravel/app": "workspace:*"
     "@unravel/config": "workspace:*"
     "@unravel/core": "workspace:*"
     "@unravel/domain": "workspace:*"

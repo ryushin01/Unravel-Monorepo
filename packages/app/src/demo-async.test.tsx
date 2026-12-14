@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { Component, type ReactNode } from "react";
-import { invalidateDemo } from "../api";
+import { invalidateDemo } from "./demo";
 import { DemoAsync, type DemoRoute } from "./demo-async";
 
 jest.mock("next/navigation", () => ({
