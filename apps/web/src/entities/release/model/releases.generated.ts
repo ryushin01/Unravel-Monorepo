@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.12.0",
+    date: "2026-12-14",
+    summary:
+      '추가: 학습 흐름: 내 학습 화면에 "다음에 풀 문제"(도전 중인 문제 먼저, 없으면 방금 푼 것과 같은 난이도·태그 먼저)와 태그별 진행(푼 수/전체)을 보여 주고, 문제 화면 아래에 학습자용 "다음으로 풀 문제" 링크를 둠. 단계별 해설을 펼치거나 처음부터 다시 볼 때 새 단계가 React <ViewTransition>으로 나타남(펼치기를 startTransition으로 감쌈). / 변경: 각 앱의 shared/api/demo.ts·shared/ui/demo-async.tsx는 @unravel/app을 다시 내보내기만 하고, RegradeButton은 사례를 받아 오는 함수만 앱이 넘김. E2E 포트(기본 3410~3413)를 E2EPORT로 바꿀 수 있게 apps/web/e2e/ports.ts 한곳으로 모음.',
+  },
+  {
     version: "1.11.0",
     date: "2026-12-08",
     summary:

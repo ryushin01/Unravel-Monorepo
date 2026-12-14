@@ -2,6 +2,19 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.12.0] - 2026-12-14
+
+### 추가
+
+- 학습 흐름: 내 학습 화면에 "다음에 풀 문제"(도전 중인 문제 먼저, 없으면 방금 푼 것과 같은 난이도·태그 먼저)와 태그별 진행(푼 수/전체)을 보여 주고, 문제 화면 아래에 학습자용 "다음으로 풀 문제" 링크를 둠. 이미 읽던 문제 목록과 풀이 상태로만 계산해 DB·API는 그대로(`@unravel/domain`의 `nextProblem`·`tagProgress`)
+- 단계별 해설을 펼치거나 처음부터 다시 볼 때 새 단계가 React `<ViewTransition>`으로 나타남(펼치기를 `startTransition`으로 감쌈). 초점은 새 단계 제목이 그려진 뒤 옮기고, 움직임 줄이기를 켠 사람에게는 전환을 끔
+- 공용 패키지 `@unravel/app`: 두 Next.js 앱이 똑같이 쓰던 `DemoAsync`·정적 데모 판 번호(`demo`)·`RegradeButton`을 한곳으로. 모듈마다 따로 내보내 번들에는 필요한 것만 들어감
+
+### 변경
+
+- 각 앱의 `shared/api/demo.ts`·`shared/ui/demo-async.tsx`는 `@unravel/app`을 다시 내보내기만 하고, `RegradeButton`은 사례를 받아 오는 함수만 앱이 넘김. 같던 `DemoAsync` 테스트 두 벌을 패키지 하나로 옮김
+- E2E 포트(기본 3410~3413)를 `E2E_PORT`로 바꿀 수 있게 `apps/web/e2e/ports.ts` 한곳으로 모음. 다른 세션·프로젝트와 겹칠 때 첫 포트만 주면 됨
+
 ## [1.11.0] - 2026-12-08
 
 ### 추가

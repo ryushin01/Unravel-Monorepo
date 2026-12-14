@@ -116,4 +116,4 @@ packages/
 ## E2E
 
 - `yarn test:e2e`는 웹·백오피스를 빌드한 뒤 Playwright 프로젝트 `e2e`(흐름·axe), `mobile`(가로 넘침), `offline`(외부 요청 차단·대체 데이터), `storybook`(모든 스토리 axe, 움직임 줄이기), `a11y`(e2e 프로젝트 안, 문제 100개 axe), Linux에서는 `visual-desktop`·`visual-mobile`(시각 회귀)을 돌립니다.
-- 포트 3410~3413을 씁니다. 다른 프로젝트 서버를 끄지 않습니다.
+- 포트 3410~3413을 씁니다. 다른 세션·프로젝트와 겹치면 `E2E_PORT=<첫 포트> yarn workspace @unravel/web test:e2e`로 바꿉니다(`apps/web/e2e/ports.ts`가 이어지는 네 번호를 씀). 다른 프로젝트 서버를 끄지 않습니다.
