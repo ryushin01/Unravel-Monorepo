@@ -111,6 +111,7 @@ packages/
 
 - 커밋 전 검사: Husky(`.husky/pre-commit`) → lint-staged가 바뀐 파일에만 `biome check --write`를, SCSS에는 `stylelint --fix`를 돌립니다. `yarn install`의 `prepare` 스크립트가 설치하며(`husky || true`) CI 등 `.git`이 없는 환경에서도 실패하지 않습니다. `--no-verify`로 우회하지 않습니다.
 - 번들 분석: `yarn analyze:web`·`yarn analyze:admin`이 webpack 빌드로 `@next/bundle-analyzer`를 켜(`ANALYZE=true`일 때만) `apps/<앱>/.next/analyze/{client,nodejs,edge}.html`을 만듭니다. 기본 빌드(Turbopack)에는 영향이 없습니다. Turbopack 번들은 앱 폴더에서 `yarn next analyze`로도 볼 수 있습니다.
+- README 스크린샷: `yarn screenshots`(`scripts/screenshots.mjs`)가 공개 데모에서 "핵심 화면" 15장을 `docs/screenshots/`에 다시 찍습니다(1440×900 배율 1, `admin-mobile`만 390×844). `yarn screenshots problems me`처럼 이름을 주면 그 장만 찍으므로, 화면이 바뀐 장만 교체합니다. 배포 전 화면은 `yarn build:static` 뒤 두 `out/`을 띄우고 `STATIC_WEB_URL`·`STATIC_ADMIN_URL`로 주소를 바꿔 찍고, `SCREENSHOTS_DIR`로 저장 폴더를 바꿀 수 있습니다. 글꼴·등장 애니메이션이 끝난 뒤 찍는 조건 대기라 기기가 느려도 같은 화면이 나옵니다(스크롤 구동 애니메이션은 기다리지 않음).
 
 ## E2E
 

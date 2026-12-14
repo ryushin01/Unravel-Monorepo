@@ -28,6 +28,7 @@
     "db:migrate": "yarn workspace @unravel/core db:migrate",
     "check": "yarn check:static && yarn check:e2e",
     "brand": "node scripts/render-brand.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "size": "size-limit",
     "analyze:web": "yarn workspace @unravel/web analyze",
     "analyze:admin": "yarn workspace @unravel/admin analyze",

@@ -2,7 +2,13 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
   "globalEnv": [],
-  "globalPassThroughEnv": ["GITHUB_STEP_SUMMARY", "CHROME_PATH"],
+  "globalPassThroughEnv": [
+    "GITHUB_STEP_SUMMARY",
+    "CHROME_PATH",
+    "STATIC_WEB_URL",
+    "STATIC_ADMIN_URL",
+    "SCREENSHOTS_DIR"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

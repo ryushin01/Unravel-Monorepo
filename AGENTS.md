@@ -28,7 +28,7 @@
 - DB: `packages/core/src/db/schema.ts`를 고치면 `yarn db:generate`(SQL과 `migrations.generated.ts`를 함께 만듦)로 만들고 함께 커밋합니다. 운영 DB 반영은 `yarn db:migrate`.
 - 정적 데모: `yarn build:static`(Storybook → 두 앱 `out/`, `_headers`·`_redirects` 생성) / `yarn deploy:pages`(빌드 후 wrangler로 두 Pages 프로젝트에 배포) / `yarn workspace @unravel/web test:e2e:static`(배포본 E2E, `STATIC_WEB_URL`·`STATIC_ADMIN_URL`로 주소 바꿈)
 - 번들 분석: `yarn analyze:web`·`yarn analyze:admin`(`ANALYZE=true` webpack 빌드, 결과 `apps/<앱>/.next/analyze/`)
-- 그 밖: `yarn storybook`(6006), `yarn build-storybook`, `yarn workspace @unravel/api openapi`(NestJS 컨트롤러를 고치면 `apps/api/openapi.json`과 `ApiPaths` 타입을 다시 만들어 함께 커밋, HTTP 호출은 openapi-fetch 0.17.0)
+- 그 밖: `yarn storybook`(6006), `yarn build-storybook`, `yarn screenshots [이름 …]`(README 스크린샷 15장을 공개 데모에서 다시 찍음, `docs/DEVELOPMENT.md` 개발 도구), `yarn workspace @unravel/api openapi`(NestJS 컨트롤러를 고치면 `apps/api/openapi.json`과 `ApiPaths` 타입을 다시 만들어 함께 커밋, HTTP 호출은 openapi-fetch 0.17.0)
 - `CHANGELOG.md`를 고치면 `yarn workspace @unravel/web releases`로 피드용 `releases.generated.ts`를 다시 만들어 함께 커밋합니다(테스트가 확인). 피드·사이트맵·robots는 `apps/web/src/_app/seo/`, 구조화 데이터·정식 주소는 `shared/lib/structured-data.ts`(`docs/DEVELOPMENT.md`)
 
 ## 4. 검사·테스트 명령
@@ -43,7 +43,7 @@
 
 - 완료 기준: `yarn check`(= `check:static` 린트·타입·단위·커버리지 기준 + `check:e2e` 빌드·`size`·E2E·Lighthouse). CI가 같은 두 스크립트를 부릅니다. 커버리지·번들·Lighthouse 기준은 올리기만 하고 내리지 않습니다(`docs/DEVELOPMENT.md` 품질 검사).
 - E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 다른 프로젝트가 쓰는 포트(3100번대)를 피했습니다.
-- CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(이름이 main 보호의 필수 검사, `yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌립니다. 문서만 바뀐 PR은 무거운 단계를 건너뜁니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
+- CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(이름이 main 보호의 필수 검사, `yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌립니다. 문서만 바뀐 PR은 무거운 단계를 건너뛰고 서식 검사(`biome check .`)만 돕니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
 - 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제 100개는 난이도별 파일(`packages/core/src/seed/problem-sets/level-*.ts`, 20개씩)에 `ProblemDraft`로 적고 `buildProblems()`(`shared.ts`)가 펼칩니다. 새 문제는 배열 끝에 더하고(공개 시각이 순번으로 정해짐), `level-*.test.ts`가 참고 풀이·모범 답안·해설 코드로 기대값과 시간 제한을 다시 확인합니다. 워커 출력은 500자까지라 기대값은 짧게 둡니다.
 
