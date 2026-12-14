@@ -1,7 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-export const ADMIN = "http://localhost:3411";
+// 백오피스 주소는 포트 설정(ports.ts)을 따릅니다. 기존 가져오기 경로를 지키려고 여기서 다시 내보냅니다.
+import { ADMIN } from "./ports";
+
+export { ADMIN };
 
 /** WCAG 2.2 AA 규칙으로 axe 검사. 위반이 있으면 규칙 이름과 대상을 보여 주며 실패한다. */
 export async function expectNoAxeViolations(page: Page) {

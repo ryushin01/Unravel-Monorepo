@@ -1,5 +1,6 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations, typeCode } from "./helpers";
+import { ADMIN, ADMIN_FALLBACK, WEB, WEB_FALLBACK } from "./ports";
 
 // 포트폴리오는 바깥이 끊겨도 화면이 비거나 깨지면 안 된다. 두 환경에서 모든 라우트와 주요 상태를 돌며
 // 내용이 뜨는지, axe(WCAG 2.2 AA) 위반이 없는지, 브라우저가 localhost 밖으로 요청하지 않는지 확인한다.
@@ -13,14 +14,14 @@ type Env = { name: string; web: string; admin: string; fallback: boolean };
 const ENVS: Env[] = [
   {
     name: "로컬 실행(.env 없음)",
-    web: "http://localhost:3410",
-    admin: "http://localhost:3411",
+    web: WEB,
+    admin: ADMIN,
     fallback: false,
   },
   {
     name: "API·DB 끊김(배포본 대체)",
-    web: "http://localhost:3412",
-    admin: "http://localhost:3413",
+    web: WEB_FALLBACK,
+    admin: ADMIN_FALLBACK,
     fallback: true,
   },
 ];

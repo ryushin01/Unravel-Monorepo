@@ -1,11 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { PORTS } from "./e2e/ports";
+
 // 웹·백오피스를 프로덕션 빌드로 띄워 검사한다(먼저 yarn build, 데모 모드 빌드: NEXT_PUBLIC_DEMO=1).
-// 3412·3413은 데이터 원본에 닿지 않는 서버로, 메모리 시드 대체와 안내를 검사한다.
-const web = 3410;
-const admin = 3411;
-const webFallback = 3412;
-const adminFallback = 3413;
+// 포트는 e2e/ports.ts가 정한다(기본 3410~3413, E2E_PORT로 첫 포트를 바꿈). 뒤의 둘은 데이터 원본에 닿지 않는 서버다.
+const { web, admin, webFallback, adminFallback } = PORTS;
 // 아무것도 듣지 않는 포트(9)라 연결이 곧바로 실패하는 주소입니다. "API가 죽은 상황"을 흉내 냅니다.
 const unreachable = "http://127.0.0.1:9";
 
