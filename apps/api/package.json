@@ -12,7 +12,7 @@
     "openapi": "tsx scripts/openapi.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
@@ -22,17 +22,17 @@
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
     "openapi-fetch": "0.17.0",
-    "postgres": "^4.2.0",
+    "postgres": "^4.3.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/supertest": "^7.2.1",
     "@unravel/config": "workspace:*",
     "esbuild": "^0.28.2",
