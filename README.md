@@ -130,8 +130,8 @@ docs/          문서와 스크린샷
 
 ## 문서
 
-- [개발 가이드](docs/DEVELOPMENT.md) · [채점 보안](docs/judge.md) · [공개 데모](docs/demo.md) · [디자인 레퍼런스](docs/design.md) · [변경 기록](CHANGELOG.md) · [에이전트 안내](AGENTS.md)
-- [아키텍처](docs/ARCHITECTURE.md) · [시퀀스 다이어그램](docs/sequence-diagrams.md) · [API](docs/API.md) · [외부 연동](docs/INTEGRATION.md) · [디자인 시스템](docs/DESIGN_SYSTEM.md) · [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md) · 기술 결정 기록([001 모노레포·데이터 창구](docs/adr/001-yarn-turborepo-nextjs-fsd.md), [002 정적 브라우저 데모](docs/adr/002-static-browser-demo.md)) · [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)
+- [개발 가이드](docs/DEVELOPMENT.md) · [아키텍처](docs/ARCHITECTURE.md) · [시퀀스 다이어그램](docs/sequence-diagrams.md) · [디자인 시스템](docs/DESIGN_SYSTEM.md) · [디자인 레퍼런스](docs/design.md) · [API](docs/API.md) · [외부 연동](docs/INTEGRATION.md) · [채점 보안](docs/judge.md)
+- [배포](DEPLOYMENT.md) · [공개 데모](docs/demo.md) · [운영 매뉴얼](docs/RUNBOOK.md) · [보안 정책](SECURITY.md) · 기술 결정 기록([001 모노레포·데이터 창구](docs/adr/001-yarn-turborepo-nextjs-fsd.md), [002 정적 브라우저 데모](docs/adr/002-static-browser-demo.md)) · [로드맵](ROADMAP.md) · [변경 기록](CHANGELOG.md) · [에이전트 안내](AGENTS.md)
 
 ## 웹 폰트
 
