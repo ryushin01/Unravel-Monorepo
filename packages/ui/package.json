@@ -21,10 +21,10 @@
     "build": "storybook build -o storybook-static --quiet"
   },
   "dependencies": {
-    "@tiptap/extension-placeholder": "^3.35.1",
-    "@tiptap/pm": "^3.35.1",
-    "@tiptap/react": "^3.35.1",
-    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/extension-placeholder": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "@unravel/domain": "workspace:*",
     "katex": "^0.19.1",
     "ts-pattern": "^5.9.2"
@@ -37,15 +37,15 @@
     "@storybook/addon-a11y": "^10.6.10",
     "@storybook/addon-docs": "^10.6.10",
     "@storybook/react-vite": "^10.6.10",
-    "@swc/core": "^1.16.22",
+    "@swc/core": "^1.16.31",
     "@swc/jest": "^0.2.39",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.14",
+    "@testing-library/user-event": "^14.6.15",
     "@types/hast": "^3",
     "@types/jest": "^30.0.0",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@unravel/config": "workspace:*",
     "hast-util-to-jsx-runtime": "^2",
@@ -54,8 +54,8 @@
     "jest-environment-jsdom": "^30.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "storybook": "^10.6.10",
-    "vite": "^8.4.1"
+    "vite": "^8.4.4"
   }
 }
