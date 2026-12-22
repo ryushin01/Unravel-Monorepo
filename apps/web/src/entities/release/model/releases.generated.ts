@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.12.1",
+    date: "2026-12-23",
+    summary:
+      "변경: 의존성: Dependabot 마이너·패치 묶음 31건(#64)을 ryushin01 커밋으로 다시 만들어 넣음. 서식: Biome 2.6.11이 짧은 유니온 타입을 한 줄로 모으도록 바뀌어 packages/core/src/errors.ts·packages/domain/src/judge.ts 두 곳을 새 서식으로 맞춤",
+  },
+  {
     version: "1.12.0",
     date: "2026-12-14",
     summary:

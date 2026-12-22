@@ -2,6 +2,14 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.12.1] - 2026-12-23
+
+### 변경
+
+- 의존성: Dependabot 마이너·패치 묶음 31건(#64)을 ryushin01 커밋으로 다시 만들어 넣음. next·@next/bundle-analyzer 16.5.3, @nestjs/common·core·platform-express 12.7.2, @playwright/test 1.66.1, @lhci/cli 0.18.0, @biomejs/biome 2.6.11, @electric-sql/pglite 0.6.3, postgres 4.3.0, shiki 4.6.1, @tiptap/\* 3.35.2, vite 8.4.4, turbo 2.11.17 등
+- 서식: Biome 2.6.11이 짧은 유니온 타입을 한 줄로 모으도록 바뀌어 `packages/core/src/errors.ts`·`packages/domain/src/judge.ts` 두 곳을 새 서식으로 맞춤
+- API: NestJS 12.7부터 기본 HTTP 어댑터를 동적 `import()`로 찾아 Jest 안에서 "No driver (HTTP) has been selected"로 멈추므로, `createApp`이 `ExpressAdapter`를 직접 넘기도록 바꿈(esbuild 한 파일 묶음에도 확실히 들어감)
+
 ## [1.12.0] - 2026-12-14
 
 ### 추가

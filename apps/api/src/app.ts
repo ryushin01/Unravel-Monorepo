@@ -3,6 +3,7 @@
 import "reflect-metadata";
 import { type INestApplication, Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, NestFactory } from "@nestjs/core";
+import { ExpressAdapter } from "@nestjs/platform-express";
 import { type Db, getDb } from "@unravel/core";
 import {
   AdminController,
@@ -49,7 +50,11 @@ export async function createApp(
   class AppModule {}
 
   // 앱을 만듭니다. 로그는 오류와 경고만 남깁니다.
-  const app = await NestFactory.create(AppModule, { logger: ["error", "warn"] });
+  // HTTP 어댑터(Express)를 직접 넘깁니다. NestJS 12.7부터 기본 어댑터를 동적 import()로 찾는데,
+  // 이 방식은 Jest 안에서 실패하고 esbuild 한 파일 묶음에도 들어가지 않을 수 있어 정적 가져오기로 고정합니다.
+  const app = await NestFactory.create(AppModule, new ExpressAdapter(), {
+    logger: ["error", "warn"],
+  });
   // 다른 출처(유저 웹·백오피스 주소)에서 오는 브라우저 요청을 허용할 목록입니다. 환경 변수에 쉼표로 적습니다.
   const origins = (process.env.CORS_ORIGINS ?? "")
     .split(",")
