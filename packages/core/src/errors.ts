@@ -68,8 +68,7 @@ export function validate<T>(
 // 서버 액션(또는 정적 데모의 브라우저 함수)이 화면에 돌려주는 결과입니다. 성공이면 data, 실패면 문구와 칸별 오류입니다.
 // 오류를 던지지 않고 값으로 돌려주므로, 화면은 try/catch 없이 ok만 보면 됩니다.
 export type ActionResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; message: string; fieldErrors: Record<string, string> };
+  { ok: true; data: T } | { ok: false; message: string; fieldErrors: Record<string, string> };
 
 // 함수를 실행하고 결과를 ActionResult로 감쌉니다.
 export async function runAction<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {

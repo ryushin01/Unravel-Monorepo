@@ -16,12 +16,7 @@ export const jsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
 
 // 위 스키마와 같은 뜻의 타입입니다. 재귀하는 타입은 zod가 뽑아 주지 못해 직접 적습니다.
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 // 테스트 사례 하나입니다: 넘길 인자(10개까지)와 기대값.
 export const testCaseSchema = z.object({
