@@ -43,13 +43,13 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 
 ### 공개 데모
 
-| 화면 축               | 주소                                                         | 들어가는 방법                                              |
-| --------------------- | ------------------------------------------------------------ | ---------------------------------------------------------- |
-| 유저 웹 · 학습자      | https://unravel-web-ryushin01.pages.dev/                     | 로그인 화면 또는 첫 화면 마지막 장의 **학습자로 둘러보기** |
-| 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.pages.dev/login                | **기업 담당자로 둘러보기**                                 |
-| 백오피스 · 운영자     | https://unravel-admin-ryushin01.pages.dev/login              | **운영자로 둘러보기**                                      |
+| 화면 축               | 주소                                               | 들어가는 방법                                              |
+| --------------------- | -------------------------------------------------- | ---------------------------------------------------------- |
+| 유저 웹 · 학습자      | https://unravel-web-ryushin01.pages.dev/           | 로그인 화면 또는 첫 화면 마지막 장의 **학습자로 둘러보기** |
+| 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.pages.dev/login      | **기업 담당자로 둘러보기**                                 |
+| 백오피스 · 운영자     | https://unravel-admin-ryushin01.pages.dev/login    | **운영자로 둘러보기**                                      |
 | Storybook             | https://unravel-web-ryushin01.pages.dev/storybook/ | 바로 열림                                                  |
-| RSS 피드              | https://unravel-web-ryushin01.pages.dev/feed.xml             | 구독 앱에 주소를 넣기(새 문제·릴리스 소식)                 |
+| RSS 피드              | https://unravel-web-ryushin01.pages.dev/feed.xml   | 구독 앱에 주소를 넣기(새 문제·릴리스 소식)                 |
 
 - 공개 데모는 Cloudflare Pages의 **브라우저 데모**입니다(1.8.0부터). 서버 없이 같은 서비스(`@unravel/core`)를 방문자 브라우저 안의 PGlite(IndexedDB)로 돌리므로, 바꾼 내용은 그 브라우저에만 남고 화면 위 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다. 처음 열 때 데이터베이스 파일(약 15MB)을 한 번 받습니다. 유저 웹과 백오피스는 데이터를 따로 둡니다(같은 시드에서 시작). 서버 모드(Next.js 서버·NestJS API·PostgreSQL)는 로컬과 [DEPLOYMENT.md](DEPLOYMENT.md)의 방법으로 그대로 돌릴 수 있습니다.
 - 지원자로 응시해 보려면 학습자로 둘러보기 → **코딩 테스트 응시** → 초대 코드 `BYEOL1`.

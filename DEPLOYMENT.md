@@ -2,13 +2,13 @@
 
 ## 환경
 
-| 환경                | 주소                                                         | 내용                                                                                 |
-| ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| 유저 웹(공개 데모)  | https://unravel-web-ryushin01.pages.dev/                     | Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)                    |
-| 백오피스(공개 데모) | https://unravel-admin-ryushin01.pages.dev/                   | Cloudflare Pages 프로젝트 `unravel-admin-ryushin01`(`apps/admin/out`)                |
+| 환경                | 주소                                               | 내용                                                                                 |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 유저 웹(공개 데모)  | https://unravel-web-ryushin01.pages.dev/           | Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)                    |
+| 백오피스(공개 데모) | https://unravel-admin-ryushin01.pages.dev/         | Cloudflare Pages 프로젝트 `unravel-admin-ryushin01`(`apps/admin/out`)                |
 | Storybook           | https://unravel-web-ryushin01.pages.dev/storybook/ | 유저 웹 빌드에 함께 실림(`apps/web/scripts/copy-storybook.mjs`)                      |
-| 미리보기            | 필요할 때만                                                  | `wrangler pages deploy … --branch <브랜치>`로 올리면 `<브랜치>.<프로젝트>.pages.dev` |
-| NestJS API          | 올리지 않음                                                  | 브라우저 데모는 같은 서비스(`@unravel/core`)를 브라우저 안에서 부릅니다              |
+| 미리보기            | 필요할 때만                                        | `wrangler pages deploy … --branch <브랜치>`로 올리면 `<브랜치>.<프로젝트>.pages.dev` |
+| NestJS API          | 올리지 않음                                        | 브라우저 데모는 같은 서비스(`@unravel/core`)를 브라우저 안에서 부릅니다              |
 
 1.8.0부터 공개 데모는 서버 없는 **정적 브라우저 데모**입니다. 2026-12-06 Vercel 팀(`ryushin0s-projects`, Hobby)이 무료 사용량 초과로 2027-01-05까지 일시 중지되어 Cloudflare로 옮겼습니다. 처음에는 Cloudflare Workers 무료 요금제(요청당 CPU 10ms, 시작 1초, 메모리 128MB)를 검토했지만, 서버 쪽에서 메모리 PGlite를 만들고 쿼리 한 번 하는 데만 CPU가 약 2.6초 들어(다른 저장소에서 잰 값) 무료 한도 안에서 돌 수 없어 브라우저 데모로 다시 짰습니다.
 
