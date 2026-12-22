@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.12.2] - 2026-12-23
+
+### 수정
+
+- 보안 경고(high) parse5 7.x의 잘못된 하위 서로게이트 짝 처리로 인한 서비스 거부(GHSA-wp8c-jm64-5g84): Jest의 jsdom 26이 끌어오는 parse5 7.3.0을 `resolutions`로 8.1.1에 올림(테스트 환경에서만 쓰임, 웹·백오피스 단위 테스트 통과)
+
 ## [1.12.1] - 2026-12-23
 
 ### 변경
