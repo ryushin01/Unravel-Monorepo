@@ -6,7 +6,7 @@
 | ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | 유저 웹(공개 데모)  | https://unravel-web-ryushin01.pages.dev/                     | Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)                    |
 | 백오피스(공개 데모) | https://unravel-admin-ryushin01.pages.dev/                   | Cloudflare Pages 프로젝트 `unravel-admin-ryushin01`(`apps/admin/out`)                |
-| Storybook           | https://unravel-web-ryushin01.pages.dev/storybook/index.html | 유저 웹 빌드에 함께 실림(`apps/web/scripts/copy-storybook.mjs`)                      |
+| Storybook           | https://unravel-web-ryushin01.pages.dev/storybook/ | 유저 웹 빌드에 함께 실림(`apps/web/scripts/copy-storybook.mjs`)                      |
 | 미리보기            | 필요할 때만                                                  | `wrangler pages deploy … --branch <브랜치>`로 올리면 `<브랜치>.<프로젝트>.pages.dev` |
 | NestJS API          | 올리지 않음                                                  | 브라우저 데모는 같은 서비스(`@unravel/core`)를 브라우저 안에서 부릅니다              |
 

@@ -4,7 +4,7 @@
 
 Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥씩 풀어내는 학습·코딩 테스트 서비스입니다. 문제를 브라우저에서 바로 풀고, 막히는 곳에서 **단계별 텍스트 해설**을 한 장씩 펼칩니다. 기업은 같은 문제로 코딩 테스트를 열고 지원자의 코드를 다시 채점해 확인합니다. 모든 문제와 해설은 직접 만든 원본입니다.
 
-**[데모 바로 보기](https://unravel-web-ryushin01.pages.dev/)** · **[백오피스](https://unravel-admin-ryushin01.pages.dev/login)** · [Storybook](https://unravel-web-ryushin01.pages.dev/storybook/index.html) · 로그인 화면에서 **학습자로 둘러보기**, **기업 담당자로 둘러보기**, **운영자로 둘러보기**를 누르면 됩니다.
+**[데모 바로 보기](https://unravel-web-ryushin01.pages.dev/)** · **[백오피스](https://unravel-admin-ryushin01.pages.dev/login)** · [Storybook](https://unravel-web-ryushin01.pages.dev/storybook/) · 로그인 화면에서 **학습자로 둘러보기**, **기업 담당자로 둘러보기**, **운영자로 둘러보기**를 누르면 됩니다.
 
 > **프로젝트 상태:** 포트폴리오 프로젝트입니다. 공개 데모는 서버 없이 방문자 브라우저 안의 PGlite로 동작하는 브라우저 데모이고, 계정과 기록은 시드 데이터입니다. 문제와 해설은 모두 직접 만든 원본입니다.
 
@@ -48,7 +48,7 @@ Unravel(언래블)은 엉킨 실타래 같은 알고리즘 문제를 한 가닥�
 | 유저 웹 · 학습자      | https://unravel-web-ryushin01.pages.dev/                     | 로그인 화면 또는 첫 화면 마지막 장의 **학습자로 둘러보기** |
 | 유저 웹 · 기업 담당자 | https://unravel-web-ryushin01.pages.dev/login                | **기업 담당자로 둘러보기**                                 |
 | 백오피스 · 운영자     | https://unravel-admin-ryushin01.pages.dev/login              | **운영자로 둘러보기**                                      |
-| Storybook             | https://unravel-web-ryushin01.pages.dev/storybook/index.html | 바로 열림                                                  |
+| Storybook             | https://unravel-web-ryushin01.pages.dev/storybook/ | 바로 열림                                                  |
 | RSS 피드              | https://unravel-web-ryushin01.pages.dev/feed.xml             | 구독 앱에 주소를 넣기(새 문제·릴리스 소식)                 |
 
 - 공개 데모는 Cloudflare Pages의 **브라우저 데모**입니다(1.8.0부터). 서버 없이 같은 서비스(`@unravel/core`)를 방문자 브라우저 안의 PGlite(IndexedDB)로 돌리므로, 바꾼 내용은 그 브라우저에만 남고 화면 위 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다. 처음 열 때 데이터베이스 파일(약 15MB)을 한 번 받습니다. 유저 웹과 백오피스는 데이터를 따로 둡니다(같은 시드에서 시작). 서버 모드(Next.js 서버·NestJS API·PostgreSQL)는 로컬과 [DEPLOYMENT.md](DEPLOYMENT.md)의 방법으로 그대로 돌릴 수 있습니다.

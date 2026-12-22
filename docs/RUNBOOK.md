@@ -15,7 +15,7 @@
 ```bash
 curl -sI https://unravel-web-ryushin01.pages.dev/ | head -1      # 200인지
 curl -sI https://unravel-admin-ryushin01.pages.dev/ | head -1
-curl -sI https://unravel-web-ryushin01.pages.dev/storybook/index.html | head -1
+curl -sI https://unravel-web-ryushin01.pages.dev/storybook/ | head -1
 gh run list --limit 5                                             # 최근 CI
 npx --yes wrangler@4.161.0 pages deployment list --project-name unravel-web-ryushin01
 yarn workspace @unravel/web test:e2e:static                       # 배포본 흐름(둘러보기·채점·편집)

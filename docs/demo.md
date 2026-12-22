@@ -2,7 +2,7 @@
 
 - 유저 웹: https://unravel-web-ryushin01.pages.dev/ (Cloudflare Pages 프로젝트 `unravel-web-ryushin01`)
 - 백오피스: https://unravel-admin-ryushin01.pages.dev/ (Cloudflare Pages 프로젝트 `unravel-admin-ryushin01`)
-- Storybook: https://unravel-web-ryushin01.pages.dev/storybook/index.html
+- Storybook: https://unravel-web-ryushin01.pages.dev/storybook/
 
 1.8.0부터 공개 데모는 서버 없는 **정적 브라우저 데모**입니다(Vercel 팀 일시 중지로 이전, 구조와 배포는 [DEPLOYMENT.md](../DEPLOYMENT.md)).
 
