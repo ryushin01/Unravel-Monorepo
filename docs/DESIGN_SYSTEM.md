@@ -23,7 +23,7 @@
 
 ## Storybook
 
-- `yarn storybook`(6006), `yarn build-storybook`. 공개 데모는 유저 웹에 함께 실려 `/storybook/index.html`로 열립니다.
+- `yarn storybook`(6006), `yarn build-storybook`. 공개 데모는 유저 웹에 함께 실려 `/storybook/`로 열립니다.
 - a11y 애드온은 `a11y.test: "error"`라 위반이 있으면 실패하고, Playwright `storybook` 프로젝트가 모든 스토리를 axe(움직임 줄이기 켠 상태)와 시각 회귀로 검사합니다. 마크다운 스토리는 `markdown.generated.json`(파이프라인 결과)을 그립니다.
 
 ## 접근성 기준(WCAG 2.2·KWCAG 2.2)
