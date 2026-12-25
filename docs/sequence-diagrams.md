@@ -209,6 +209,9 @@ sequenceDiagram
         DB->>CF: /pglite/*.wasm·data 내려받기(약 15MB)
         Note over DB: 마이그레이션 → 시드 → IndexedDB에 저장
     end
+    opt 새 판으로 다시 방문
+        Note over DB: 남은 마이그레이션만 적용<br/>(안 되면 처음 상태로 다시 만들고 안내)
+    end
     DB-->>B: 문제·사용자
     B-->>D: React 요소
     D-->>U: 문제 화면

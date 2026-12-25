@@ -16,9 +16,9 @@ export function api(): Gateway {
   return gateway;
 }
 
-// 정적 데모는 처음부터 브라우저 안의 시드 데이터라 "오프라인 데이터" 안내를 띄우지 않습니다.
+// 정적 데모에서는 "이 브라우저의 데이터를 새 판에 맞추지 못해 처음 상태로 다시 만들었는지"입니다(client.demo.ts).
 export async function isDataFallback(): Promise<boolean> {
-  return false;
+  return (await getDb()).fallback;
 }
 
 // 서버에서는 "요청 시점에 실행"을 표시하는 함수입니다. 브라우저에서는 할 일이 없어 비워 둡니다(모양만 맞춥니다).
