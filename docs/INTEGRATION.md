@@ -12,7 +12,7 @@ Unravel이 연결하는 것은 데이터베이스와 선택 사항인 NestJS API
 
 - HTTP 호출은 openapi-fetch로 하고, 경로·타입은 `apps/api/openapi.json`에서 만든 `ApiPaths`를 따릅니다. 응답은 zod 스키마로 다시 검증합니다.
 - DB 스키마(`packages/core/src/db/schema.ts`)를 바꾸면 `yarn db:generate`로 SQL(`drizzle/`)과 `migrations.generated.ts`를 만들어 함께 커밋하고, 운영 DB 반영은 `yarn db:migrate`입니다.
-- 데이터를 읽는 화면에는 `DataNotice`를 두어 대체 데이터를 쓰는 중이면 "오프라인 데이터로 표시 중"(`role="status"`)을 알립니다.
+- 데이터를 읽는 화면에는 `DataNotice`를 두어 대체 데이터를 쓰는 중이면 "오프라인 데이터로 표시 중"(`role="status"`)을 알립니다. 대체 중에 한 저장·제출은 메모리에만 있고, 연결이 돌아와도 원래 API·DB로 옮겨지지 않습니다(다시 보내는 장치 없음).
 
 ## 인증
 
