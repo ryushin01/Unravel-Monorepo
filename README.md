@@ -124,6 +124,7 @@ packages/
 ├─ judge/      채점 워커와 실행기
 ├─ markdown/   문제·해설 마크다운 파이프라인
 ├─ ui/         디자인 토큰·컴포넌트·Storybook
+├─ app/        두 Next.js 앱이 함께 쓰는 클라이언트 코드(DemoAsync·RegradeButton)
 └─ config/     tsconfig·보안 헤더
 docs/          문서와 스크린샷
 ```
