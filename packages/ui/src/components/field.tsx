@@ -140,7 +140,7 @@ export function SelectField({
     <Shell id={fieldId} label={label} hint={hint} error={error} requiredMark={requiredMark}>
       <select
         id={fieldId}
-        className={cx(styles.control, className)}
+        className={cx(styles.control, styles.select, className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(`${fieldId}-hint`, `${fieldId}-error`, hint, error)}
         {...props}

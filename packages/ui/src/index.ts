@@ -19,5 +19,6 @@ export { LOGO_PATH, LOGO_VIEWBOX, Logo, LogoMark, type LogoTone } from "./compon
 export { MarkdownView } from "./components/markdown-view";
 export { DemoBanner, EmptyState, Panel, Stat, StatList, StatusMessage } from "./components/notice";
 export { ScrollRegion } from "./components/scroll-region";
+export { selectClassName } from "./components/select-class";
 export { StepReveal, type StepRevealProps, type StepView } from "./components/step-reveal";
 export { cx } from "./lib/cx";

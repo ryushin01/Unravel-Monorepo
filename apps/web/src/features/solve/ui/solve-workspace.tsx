@@ -18,6 +18,7 @@ import {
   type CaseRow,
   CodeEditor,
   StatusMessage,
+  selectClassName,
 } from "@unravel/ui";
 import { useRouter } from "next/navigation";
 // useEffectEvent는 React 19.2에 들어온 훅입니다. Effect 안에서 "가장 최근 값"을 읽되, 그 값이 바뀌어도 Effect를 다시 실행하지 않게 해 줍니다.
@@ -223,6 +224,7 @@ export function SolveWorkspace({
         <label className={styles.fontPicker}>
           <span>글자 크기</span>
           <select
+            className={selectClassName}
             value={fontSize}
             // 고른 값을 숫자로 바꿔 반영하고, 쿠키에 저장해 다음에도 같은 크기로 보이게 합니다.
             onChange={(event) => {
