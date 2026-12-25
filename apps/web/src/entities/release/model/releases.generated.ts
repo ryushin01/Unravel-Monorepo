@@ -3,10 +3,16 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
-    version: "1.12.4",
+    version: "1.12.5",
     date: "2026-12-25",
     summary:
       '수정: 문제 풀이 화면 "글자 크기" 선택 상자의 화살표가 오른쪽 테두리에 붙어 있던 것(간격 3px)을 고침.',
+  },
+  {
+    version: "1.12.4",
+    date: "2026-12-25",
+    summary:
+      "수정: 공개 데모에 이미 온 적 있는 브라우저가 새 판의 DB 스키마를 받지 못하던 문제: 데모 DB에 적용한 마이그레이션을 적어 두고, 다시 열 때 남은 것만 적용함(방문자가 바꾼 내용은 그대로). 처음 온 브라우저가 탭 두 개를 동시에 열면 두 탭이 데모 DB를 함께 만들던 것을 한 탭씩 차례로 하게 함(Web Locks).",
   },
   {
     version: "1.12.3",

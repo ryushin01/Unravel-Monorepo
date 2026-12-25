@@ -63,6 +63,45 @@ yarn deploy:pages   # = yarn build:static → wrangler pages deploy apps/web/out
 - `yarn workspace @unravel/web test:e2e:static`(운영 주소 기본값, 1.9.2부터 Deploy 워크플로가 배포 직후 자동으로 돌리고 실패하면 `e2e-static-results` 아티팩트를 남김): 둘러보기 로그인, 문제 풀이·제출, 코딩 테스트 만들기·응시, 백오피스 문제 편집·공개 전환, 데모 초기화, 보안 헤더와 axe.
 - 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절).
 
+## 서버·DB 변경
+
+**`apps/api/`, `apps/web/src/app/api/` 서버 라우트, `packages/core/drizzle/`(과 `src/db/schema.ts`)를 바꾸는 PR은 배포 전 대표 승인 대상입니다.** PR 본문에 무엇이 바뀌는지, 지워지는 데이터가 있는지, 되돌리는 방법을 적습니다. `yarn db:migrate`를 운영 DB에 돌리는 일은 PR 승인과 별개로 직전에 한 번 더 승인을 받습니다.
+
+지금 공개 배포는 정적 데모라 운영 DB와 서버가 없습니다. 아래는 서버 모드로 운영할 때의 절차입니다.
+
+### 마이그레이션 만들기
+
+1. `packages/core/src/db/schema.ts`를 고치고 `yarn db:generate`를 돌립니다. `drizzle/<번호>_<이름>.sql`·`drizzle/meta/`와 `src/db/migrations.generated.ts`가 생기며 모두 함께 커밋합니다. 이미 있는 SQL은 고치지 않습니다.
+2. 생성된 SQL을 읽고, 데이터를 옮겨야 하면 `packages/core/src/db/migrations.test.ts`처럼 예전 데이터로 시험을 더합니다.
+3. `yarn workspace @unravel/core test`로 PGlite에서 처음부터 적용되는지 봅니다.
+
+### 적용 시점
+
+| 대상                | 적용                                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 운영 PostgreSQL     | **손으로** `yarn db:migrate`. 서버도 배포 워크플로도 스스로 적용하지 않음(`packages/core/src/db/client.ts`)                   |
+| 메모리 PGlite(로컬) | 서버가 켜질 때마다 처음부터 자동 적용                                                                                         |
+| 공개 데모(브라우저) | 열 때 남은 것만 자동 적용(1.12.4부터). 맞출 수 없으면 처음 상태로 다시 만들고 화면에 알림(`client.demo.ts`의 `prepareDemoDb`) |
+
+### 적용 전 확인
+
+- [ ] 대표 승인을 받았습니다
+- [ ] 운영 DB를 백업했습니다. 예: `pg_dump "$DATABASE_URL" -Fc -f unravel-<날짜>.dump`(운영 DB가 없어 실제로 해 본 적은 없음)
+- [ ] `DATABASE_URL`이 운영 DB를 가리킵니다. 비어 있으면 `postgres://localhost:5432/unravel`에 적용합니다(`packages/core/drizzle.config.ts`)
+- [ ] 직전 서버 코드가 바뀐 스키마에서도 돕니다(되돌릴 때 필요)
+
+### 운영에 적용
+
+`yarn db:migrate`를 먼저 돌리고, 그다음 새 서버 코드를 올립니다. 적용 기록은 DB의 `drizzle.__drizzle_migrations` 표에 남습니다.
+
+### 마이그레이션 되돌리기
+
+되돌리기용(down) 마이그레이션은 없습니다. **앞으로 고칩니다.**
+
+1. 먼저 직전 서버 코드로 돌아갑니다. 스키마는 바뀐 채 남습니다.
+2. `schema.ts`를 바로잡고 `yarn db:generate`로 새 마이그레이션을 만들어 같은 절차(승인 → 적용)로 올립니다. 적용한 SQL 파일이나 `__drizzle_migrations`의 줄을 지우지 않습니다.
+3. 데이터가 지워졌으면 백업을 새 DB에 되돌린 뒤 `DATABASE_URL`을 바꿉니다: `pg_restore --no-owner -d "<새 DB 주소>" unravel-<날짜>.dump`.
+
 ## 되돌리는 방법(서버 모드·Vercel)
 
 Vercel 팀 일시 중지가 풀리는 2027-01-05 이후 서버 모드로 되돌리려면:
