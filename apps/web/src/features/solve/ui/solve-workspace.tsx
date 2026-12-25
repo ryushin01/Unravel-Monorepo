@@ -18,8 +18,9 @@ import {
   type CaseRow,
   CodeEditor,
   StatusMessage,
-  selectClassName,
 } from "@unravel/ui";
+// 레이블 없이 놓는 선택 상자도 공통 화살표를 쓰도록 입력칸 스타일의 클래스만 가져옵니다(컴포넌트까지 끌어오지 않음).
+import fieldStyles from "@unravel/ui/field.module.scss";
 import { useRouter } from "next/navigation";
 // useEffectEvent는 React 19.2에 들어온 훅입니다. Effect 안에서 "가장 최근 값"을 읽되, 그 값이 바뀌어도 Effect를 다시 실행하지 않게 해 줍니다.
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -224,7 +225,7 @@ export function SolveWorkspace({
         <label className={styles.fontPicker}>
           <span>글자 크기</span>
           <select
-            className={selectClassName}
+            className={fieldStyles.select}
             value={fontSize}
             // 고른 값을 숫자로 바꿔 반영하고, 쿠키에 저장해 다음에도 같은 크기로 보이게 합니다.
             onChange={(event) => {
