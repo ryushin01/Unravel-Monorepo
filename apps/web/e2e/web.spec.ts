@@ -137,6 +137,25 @@ test.describe("문제", () => {
     await expect(page.getByRole("link", { name: "로그인하고 제출하기" })).toBeVisible();
   });
 
+  test("글자 크기 선택 상자의 화살표는 오른쪽 테두리에 붙지 않는다", async ({ page }) => {
+    await page.goto("/problems/knot-marks");
+    // 기본 화살표는 위치를 맞출 수 없어 직접 그립니다. 오른쪽 화살표 조각의 끝과 테두리 사이가 8px 이상이어야 합니다.
+    const arrow = await page.getByLabel("글자 크기").evaluate((select) => {
+      const style = getComputedStyle(select);
+      const offsets = [...style.backgroundPositionX.matchAll(/- ([\d.]+)px/g)].map((m) =>
+        Number(m[1]),
+      );
+      return {
+        appearance: style.appearance,
+        gap: Math.min(...offsets),
+        padding: style.paddingRight,
+      };
+    });
+    expect(arrow.appearance).toBe("none");
+    expect(arrow.gap).toBeGreaterThanOrEqual(8);
+    expect(Number.parseFloat(arrow.padding)).toBeGreaterThan(arrow.gap + 8);
+  });
+
   test("모범 답안 해설은 스포일러 경고 뒤 한 번 더 확인해야 펼친다", async ({ page }) => {
     await page.goto("/problems/knot-marks");
     await expect(page.getByText(/시간 제한 2초\(사례마다\) · 메모리 256MB/)).toBeVisible();

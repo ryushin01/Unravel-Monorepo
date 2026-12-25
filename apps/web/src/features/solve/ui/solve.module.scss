@@ -32,8 +32,10 @@
   // 선택 상자는 누르기 쉬운 높이(36px)와 디자인 토큰의 배경·테두리를 씁니다.
   select {
     min-height: 36px;
-    padding: 0.2rem 0.5rem;
-    background: $surface;
+
+    // 오른쪽 여백과 배경 화살표는 공통 선택 상자 클래스(field.module의 select)를 그대로 둡니다.
+    padding-left: 0.5rem;
+    background-color: $surface;
     border: 1px solid $line-strong;
     border-radius: $radius;
   }
