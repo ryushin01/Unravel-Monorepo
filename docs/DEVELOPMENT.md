@@ -100,7 +100,7 @@ packages/
 
 ## 품질 검사(`yarn check`)
 
-- `yarn check` = `yarn check:static`(린트·타입·단위 테스트와 커버리지 기준·커버리지 표) + `yarn check:e2e`(빌드 → `yarn size` → `yarn test:e2e` → `yarn perf:lighthouse`). CI의 두 작업이 같은 스크립트를 부릅니다.
+- `yarn check` = `yarn check:static`(린트·타입·단위 테스트와 커버리지 기준·커버리지 표) + `yarn check:e2e`(빌드 → `yarn size` → `yarn test:e2e` → `yarn perf:lighthouse`). CI의 두 작업이 같은 스크립트를 부르고, 세 번째 작업 `gate`(main 보호의 필수 검사)가 두 결과를 모아 판정합니다.
 - 커버리지: Jest 내장(V8). 공통 설정은 `@unravel/config/jest-coverage`. judge·markdown·domain과 core 게이트웨이 네 파일은 80% 미만이면 실패하고, 나머지 패키지는 1.6.2 측정값이 기준선입니다(값은 각 `jest.config.mjs` 주석). 기준선은 올리기만 하고 내리지 않습니다. `yarn coverage:summary`가 표를 만들고 CI는 `$GITHUB_STEP_SUMMARY`에 붙입니다.
 - 번들 크기: `.size-limit.json`(brotli, 1.6.2 측정값). 예외로 2026-12-08 Next.js 16.5.0으로 올릴 때 런타임이 커져 유저 웹 JS를 344→346kB, 백오피스 JS를 199→200kB로 올렸습니다(사용자 결정). Lighthouse CI: `lighthouse/`(데스크톱 설정, 카테고리 점수 최솟값은 1.6.2 CI 측정값), 결과는 `.lighthouseci/`에 파일로만 남습니다.
 - API 부하: `yarn build` 뒤 `yarn perf:api`가 메모리 PGlite API를 3430 포트에 띄워 autocannon으로 잽니다(로컬 전용, 운영 DB·주소에 쓰지 않음).

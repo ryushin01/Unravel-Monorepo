@@ -46,7 +46,7 @@
 
 ## 배포
 
-`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`를 돌립니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜁니다. 손으로 올릴 때는 Actions에서 Deploy를 실행하거나, 이 Mac에서 `main`을 받아 올립니다(wrangler는 `wrangler login` OAuth).
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`를 돌립니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 경고(annotation)를 남기고 건너뜁니다. 손으로 올릴 때는 Actions에서 Deploy를 `main`으로 실행하거나(다른 브랜치를 고르면 작업이 건너뛰어져 운영에 올라가지 않음), 이 Mac에서 `main`을 받아 올립니다(wrangler는 `wrangler login` OAuth).
 
 ```bash
 git switch main && git pull --ff-only

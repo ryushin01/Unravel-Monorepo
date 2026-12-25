@@ -42,8 +42,7 @@ jobs:
           fi
 
   check:
-    # 이름은 main 보호 규칙의 필수 검사와 같아야 한다.
-    name: 검사(린트·형식·FSD·타입·단위)
+    name: 정적 검사(린트·형식·FSD·타입·단위)
     needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -129,3 +128,22 @@ jobs:
             apps/web/test-results
             .lighthouseci
           retention-days: 7
+
+  gate:
+    # 이름은 main 보호 규칙의 필수 검사와 같아야 한다(보호 규칙은 이 이름 하나만 요구한다).
+    # 정적 검사와 E2E 결과를 모아 판정하므로, E2E가 실패한 PR도 병합이 막힌다.
+    name: 검사(린트·형식·FSD·타입·단위)
+    needs: [check, e2e]
+    # 앞 작업이 실패·취소돼도 반드시 돌아야 한다(건너뛴 필수 검사는 통과로 처리되기 때문).
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CHECK_RESULT: ${{ needs.check.result }}
+      E2E_RESULT: ${{ needs.e2e.result }}
+    steps:
+      # E2E는 문서만 바뀐 PR에서 건너뛰므로 skipped까지 통과로 본다. 정적 검사는 늘 성공해야 한다.
+      - run: |
+          echo "정적 검사: $CHECK_RESULT / E2E: $E2E_RESULT"
+          if [ "$CHECK_RESULT" != "success" ]; then echo "::error::정적 검사가 통과하지 못했습니다."; exit 1; fi
+          if [ "$E2E_RESULT" != "success" ] && [ "$E2E_RESULT" != "skipped" ]; then echo "::error::E2E가 통과하지 못했습니다."; exit 1; fi

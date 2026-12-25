@@ -53,8 +53,11 @@ async function blockExternal(context: BrowserContext): Promise<string[]> {
 async function expectScreen(page: Page, env: Env, heading: string | RegExp) {
   await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
   const notice = page.getByRole("status").filter({ hasText: "오프라인 데이터로 표시 중" });
-  if (env.fallback) await expect(notice).toBeVisible();
-  else await expect(notice).toHaveCount(0);
+  if (env.fallback) {
+    await expect(notice).toBeVisible();
+    // 대체 중에 한 저장·제출은 원래 서버에 남지 않으므로, 안내가 그 사실을 말해야 한다.
+    await expect(notice).toContainText("서버에 저장되지 않아");
+  } else await expect(notice).toHaveCount(0);
   await expectNoAxeViolations(page);
 }
 
