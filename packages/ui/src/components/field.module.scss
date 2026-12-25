@@ -55,24 +55,6 @@
   resize: vertical;
 }
 
-// 선택 상자: 브라우저 기본 화살표를 없애고 디자인에 맞는 화살표를 그립니다.
-.select {
-  appearance: none;
-  padding-right: 2.2rem;
-
-  // 두 개의 45도 그라데이션 삼각형을 붙여 아래를 향한 화살표(V)를 그립니다.
-  background-image:
-    linear-gradient(45deg, transparent 50%, $muted 50%),
-    linear-gradient(135deg, $muted 50%, transparent 50%);
-  background-repeat: no-repeat;
-
-  // 두 삼각형을 오른쪽 끝 가까이에 나란히 놓습니다.
-  background-position:
-    calc(100% - 1.1rem) 52%,
-    calc(100% - 0.75rem) 52%;
-  background-size: 0.35rem 0.35rem;
-}
-
 // 도움말은 작고 옅게 둡니다.
 .hint {
   font-size: 0.8125rem;

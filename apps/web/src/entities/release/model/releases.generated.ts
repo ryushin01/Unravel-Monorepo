@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.12.4",
+    date: "2026-12-25",
+    summary:
+      '수정: 문제 풀이 화면 "글자 크기" 선택 상자의 화살표가 오른쪽 테두리에 붙어 있던 것(간격 3px)을 고침.',
+  },
+  {
     version: "1.12.3",
     date: "2026-12-25",
     summary:
