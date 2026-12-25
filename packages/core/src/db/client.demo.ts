@@ -16,6 +16,7 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 export type DbHandle = {
   db: Db;
   kind: "postgres" | "pglite";
+  // 정적 데모에서는 "이 브라우저에 있던 자료를 새 판에 맞추지 못해 처음 상태로 다시 만들었는지"입니다. 화면이 이 값을 보고 안내를 띄웁니다.
   fallback: boolean;
   close: () => Promise<void>;
 };
@@ -42,14 +43,75 @@ async function loadAssets() {
 // 열린 DB와 PGlite 클라이언트를 함께 든 타입입니다.
 type Opened = DbHandle & { client: PGlite };
 
-// public 스키마를 비우고 마이그레이션(표 만들기)과 시드(처음 데이터)를 다시 넣습니다.
-async function migrateAndSeed({ client, db }: Opened) {
-  await client.exec("drop schema if exists public cascade; create schema public;");
-  for (const migration of migrations) {
+// 어느 마이그레이션까지 적용했는지 적어 두는 표입니다. DB 안에 두어, 자료와 기록이 늘 함께 저장되고 함께 지워집니다.
+const CREATE_LOG = "create table demo_migrations (name text primary key)";
+
+// 이 표가 없던 때(1.12.3까지)에 만든 DB에 적용돼 있는 마이그레이션입니다. 공개 데모는 이 둘이 모두 있을 때 시작했습니다.
+const BEFORE_LOG = ["0000_init.sql", "0001_levels_limits_editorial.sql"];
+
+// 마이그레이션 하나를 적용하고 이름을 적습니다. 트랜잭션이라 중간에 실패하면 둘 다 없던 일이 됩니다.
+async function applyMigration(client: PGlite, { name, sql }: (typeof migrations)[number]) {
+  await client.transaction(async (tx) => {
     // drizzle이 넣는 구분 표시(--> statement-breakpoint)를 지우고 SQL을 실행합니다.
-    await client.exec(migration.sql.replaceAll("--> statement-breakpoint", ""));
-  }
+    await tx.exec(sql.replaceAll("--> statement-breakpoint", ""));
+    await tx.query("insert into demo_migrations (name) values ($1)", [name]);
+  });
+}
+
+// public 스키마를 비우고 마이그레이션(표 만들기)과 시드(처음 데이터)를 다시 넣습니다.
+async function migrateAndSeed(client: PGlite, db: Db, list = migrations) {
+  await client.exec("drop schema if exists public cascade; create schema public;");
+  await client.exec(CREATE_LOG);
+  for (const migration of list) await applyMigration(client, migration);
   await seedDatabase(db);
+  // 시드까지 다 넣었다는 표시입니다. 없으면 만들다 만 DB이므로 다음에 열 때 처음부터 다시 만듭니다.
+  await client.exec("insert into demo_migrations (name) values ('seeded')");
+}
+
+// 이 DB에 적용된 이름들을 읽습니다. 처음 여는 DB이거나 만들다 만 DB면 null입니다.
+async function readApplied(client: PGlite): Promise<Set<string> | null> {
+  const { rows } = await client.query<{ log: string | null; users: string | null }>(
+    "select to_regclass('public.demo_migrations')::text as log, to_regclass('public.users')::text as users",
+  );
+  if (!rows[0]?.log) {
+    if (!rows[0]?.users) return null;
+    // 기록 없이 만든 예전 DB입니다. 지금부터 기록을 남기도록 표를 만들고 이미 적용된 것을 적습니다.
+    const names = [...BEFORE_LOG, "seeded"].map((name) => `('${name}')`).join(", ");
+    await client.exec(`begin; ${CREATE_LOG}; insert into demo_migrations values ${names}; commit;`);
+  }
+  const log = await client.query<{ name: string }>("select name from demo_migrations");
+  const applied = new Set(log.rows.map((row) => row.name));
+  return applied.delete("seeded") ? applied : null;
+}
+
+// 브라우저에 있던 DB를 지금 판에 맞춥니다. 남은 마이그레이션만 적용해 방문자가 바꾼 내용을 지킵니다.
+// 맞출 수 없으면 처음 상태로 다시 만들고 true를 돌려줍니다(방문자가 바꾼 내용이 지워졌다는 뜻).
+export async function prepareDemoDb(client: PGlite, db: Db, list = migrations): Promise<boolean> {
+  const applied = await readApplied(client);
+  if (!applied) {
+    await migrateAndSeed(client, db, list);
+    return false;
+  }
+  try {
+    // 배포를 되돌리면 브라우저의 DB가 코드보다 새 판일 수 있습니다. 거꾸로 돌리는 마이그레이션은 없습니다.
+    const known = new Set(list.map((migration) => migration.name));
+    if ([...applied].some((name) => !known.has(name))) throw new Error("코드보다 새 판의 DB");
+    for (const migration of list) {
+      if (!applied.has(migration.name)) await applyMigration(client, migration);
+    }
+    return false;
+  } catch (error) {
+    console.warn("[unravel] 데모 DB를 새 판에 맞추지 못해 처음 상태로 다시 만듭니다.", error);
+    await migrateAndSeed(client, db, list);
+    return true;
+  }
+}
+
+// 탭 여러 개가 같은 IndexedDB를 동시에 만들거나 고치지 않게 한 탭씩 차례로 합니다. 뒤에 온 탭은 앞 탭이 저장을 마친 DB를 읽습니다.
+function oneTabAtATime<T>(work: () => Promise<T>): Promise<T> {
+  // 빌드 중(Node)이거나 Web Locks가 없는 브라우저면 바로 합니다.
+  if (typeof window === "undefined" || !("locks" in navigator)) return work();
+  return navigator.locks.request(DATA_DIR, work);
 }
 
 // DB를 엽니다.
@@ -66,11 +128,7 @@ async function open(): Promise<Opened> {
     fallback: false,
     close: () => client.close(),
   };
-  // users 표가 있는지 확인합니다. 없으면 처음 연 것이므로 표를 만들고 시드를 넣습니다.
-  const { rows } = await client.query<{ ready: string | null }>(
-    "select to_regclass('public.users')::text as ready",
-  );
-  if (!rows[0]?.ready) await migrateAndSeed(opened);
+  opened.fallback = await prepareDemoDb(client, opened.db);
   return opened;
 }
 
@@ -79,7 +137,7 @@ let current: Promise<Opened> | undefined;
 
 // 브라우저 탭 하나에 DB 하나입니다. 인자는 서버 쪽과 모양을 맞추려고 받지만 쓰지 않습니다(_).
 export function getDb(_url?: string): Promise<DbHandle> {
-  current ??= open();
+  current ??= oneTabAtATime(open);
   return current;
 }
 
@@ -98,7 +156,8 @@ export function createPostgresDb(_url: string): DbHandle {
 
 // 데모 데이터 초기화입니다. 같은 IndexedDB 안의 스키마를 비우고 시드 상태로 되돌립니다.
 export async function resetMemoryDb(): Promise<boolean> {
-  current ??= open();
-  await migrateAndSeed(await current);
+  current ??= oneTabAtATime(open);
+  const { client, db } = await current;
+  await oneTabAtATime(() => migrateAndSeed(client, db));
   return true;
 }

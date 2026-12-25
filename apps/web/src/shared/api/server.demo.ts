@@ -16,9 +16,9 @@ export function api(): Gateway {
   return gateway;
 }
 
-// 정적 데모는 처음부터 브라우저 안의 시드 데이터를 쓰므로 "대체 중" 안내를 띄울 일이 없습니다.
+// 정적 데모에서는 "이 브라우저의 데이터를 새 판에 맞추지 못해 처음 상태로 다시 만들었는지"입니다(client.demo.ts).
 export async function isDataFallback(): Promise<boolean> {
-  return false;
+  return (await getDb()).fallback;
 }
 
 // 서버의 요청 시점 표시(connection())에 해당합니다. 브라우저에서는 늘 "지금"이라 할 일이 없습니다.

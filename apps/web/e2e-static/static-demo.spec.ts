@@ -76,6 +76,18 @@ test("유저 웹: 기업 담당자 둘러보기 → 코딩 테스트 만들기 �
   expect(errors).toEqual([]);
 });
 
+test("유저 웹: 처음 온 브라우저가 탭 두 개를 동시에 열어도 둘 다 뜬다", async ({ context }) => {
+  // 데모 DB를 처음 만드는 일이 두 탭에서 겹치는 경우입니다. 한 탭이 먼저 만들고 다른 탭은 그것을 읽어야 합니다.
+  const tabs = [await context.newPage(), await context.newPage()];
+  const errors = tabs.map(collectErrors);
+  await Promise.all(tabs.map((tab) => tab.goto(`${WEB}/problems/`)));
+  for (const tab of tabs) await expect(tab.getByText(/^\d+문제 · /)).toBeVisible();
+  // 저장된 DB가 온전한지 다시 열어 봅니다.
+  await tabs[0]?.reload();
+  if (tabs[0]) await expect(tabs[0].getByText(/^\d+문제 · /)).toBeVisible();
+  expect(errors.flat()).toEqual([]);
+});
+
 test("백오피스: 운영자 둘러보기 → 문제 편집·공개 전환 → 사용자·제출", async ({ page, request }) => {
   const home = await request.get(`${ADMIN}/login/`);
   expect(home.headers()["content-security-policy"]).toContain("'wasm-unsafe-eval'");
