@@ -2,7 +2,8 @@ name: Deploy
 
 # main에 병합되면 정적 데모(Storybook·웹·어드민)를 빌드해 Cloudflare Pages 두 프로젝트에 올리고, 운영 주소에서 배포본 E2E를 돌립니다.
 # 웹 https://unravel-web-ryushin01.pages.dev/ · 어드민 https://unravel-admin-ryushin01.pages.dev/
-# 저장소 시크릿 CLOUDFLARE_API_TOKEN(Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 배포를 건너뜁니다.
+# 저장소 시크릿 CLOUDFLARE_API_TOKEN(Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 배포를 건너뛰고 경고(annotation)를 남깁니다.
+# 수동 실행은 main에서만 됩니다(다른 브랜치를 고르면 작업이 건너뛰어짐).
 on:
   push:
     branches: [main]
@@ -19,6 +20,8 @@ concurrency:
 jobs:
   deploy:
     name: Cloudflare Pages
+    # 수동 실행(workflow_dispatch)에서 다른 브랜치를 골라도 운영에 올라가지 않게 main에서만 돕니다.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment:
@@ -31,7 +34,7 @@ jobs:
       - name: 시크릿 확인
         id: secret
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare 시크릿이 없어 배포를 건너뜁니다."; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::warning title=배포 건너뜀::Cloudflare 시크릿이 없어 배포와 배포본 E2E를 건너뛰었습니다. 이 실행은 운영에 아무것도 올리지 않았습니다."; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v7
         if: steps.secret.outputs.ok == '1'
       - uses: actions/setup-node@v7

@@ -43,7 +43,7 @@
 
 - 완료 기준: `yarn check`(= `check:static` 린트·타입·단위·커버리지 기준 + `check:e2e` 빌드·`size`·E2E·Lighthouse). CI가 같은 두 스크립트를 부릅니다. 커버리지·번들·Lighthouse 기준은 올리기만 하고 내리지 않습니다(`docs/DEVELOPMENT.md` 품질 검사).
 - E2E는 프로덕션 빌드를 포트 3410(웹)·3411(백오피스)·3412(API에 닿지 않는 웹)·3413(DB에 닿지 않는 백오피스)으로 띄웁니다. 겹치면 `E2E_PORT`로 첫 포트를 바꿉니다(`apps/web/e2e/ports.ts`, 이어지는 네 번호).
-- CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(이름이 main 보호의 필수 검사, `yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌립니다. 문서만 바뀐 PR은 무거운 단계를 건너뛰고 서식 검사(`biome check .`)만 돕니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
+- CI(`.github/workflows/ci.yml`, push main·pull_request): `check`(`yarn check:static`)와 `e2e`(`yarn check:e2e`)를 동시에 돌리고, 둘의 결과를 모으는 `gate`(이름이 main 보호의 필수 검사)가 판정하므로 E2E가 실패해도 병합이 막힙니다. 문서만 바뀐 PR은 무거운 단계를 건너뛰고 서식 검사(`biome check .`)만 돕니다. 시각 회귀는 Linux(CI)에서만 돌고 기준 이미지는 CI 아티팩트로 만듭니다.
 - 타입 검사는 TypeScript 7(별칭 `typescript-7`), 도구는 TypeScript 6(`typescript ~6.0.3`)입니다. 루트 `typescript`를 7로 올리지 않습니다.
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 시드 문제 100개는 난이도별 파일(`packages/core/src/seed/problem-sets/level-*.ts`, 20개씩)에 `ProblemDraft`로 적고 `buildProblems()`(`shared.ts`)가 펼칩니다. 새 문제는 배열 끝에 더하고(공개 시각이 순번으로 정해짐), `level-*.test.ts`가 참고 풀이·모범 답안·해설 코드로 기대값과 시간 제한을 다시 확인합니다. 워커 출력은 500자까지라 기대값은 짧게 둡니다.
 
@@ -69,7 +69,7 @@
 
 ## 7. 배포·릴리스
 
-- Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)·`unravel-admin-ryushin01`(`apps/admin/out`), 운영 브랜치 `main`. `main`에 병합되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`로 올립니다(1.8.2부터, 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth). 1.8.0에 Vercel 팀 일시 중지로 옮겼습니다.
+- Cloudflare Pages 프로젝트 `unravel-web-ryushin01`(`apps/web/out`)·`unravel-admin-ryushin01`(`apps/admin/out`), 운영 브랜치 `main`. `main`에 병합되면 `.github/workflows/deploy.yml`이 `yarn deploy:pages`로 올립니다(1.8.2부터, 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 경고를 남기고 건너뜀, 수동 실행도 `main`에서만). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth). 1.8.0에 Vercel 팀 일시 중지로 옮겼습니다.
 - 두 앱 모두 정적 브라우저 데모입니다(`NEXT_PUBLIC_DEMO=1`·`NEXT_PUBLIC_STATIC_DEMO=1`, 데이터는 방문자 브라우저의 PGlite). 보안 헤더는 `out/_headers`, 동적 주소(id·slug)는 `out/_redirects`가 자리표시 쪽(`_`)으로 보냅니다(`scripts/pages-files.mjs`). 서버 모드로 되돌리는 법은 `DEPLOYMENT.md`.
 - 배포 뒤 운영·백오피스·Storybook 주소가 200인지, `yarn workspace @unravel/web test:e2e:static`이 통과하는지 확인합니다. 이 명세(`apps/web/e2e-static/`)는 PR CI가 아니라 배포 워크플로가 배포 직후 돌리므로(1.9.2부터), 문제 이름·화면 문구를 바꾸면 PR에서 함께 고칩니다.
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절. 이어서 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `Unravel-Monorepo v1.0.0 고도화 계획.md`에 기록.

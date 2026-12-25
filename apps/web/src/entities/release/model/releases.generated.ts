@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.12.3",
+    date: "2026-12-25",
+    summary:
+      '변경: CI: main 보호의 필수 검사(검사(린트·형식·FSD·타입·단위))를 정적 검사와 E2E 결과를 모아 판정하는 작업으로 바꿈. 배포: Deploy 워크플로를 main에서만 돌게 함. / 수정: "오프라인 데이터로 표시 중" 안내가 대체 중에 바꾼 내용이 서버에 저장되지 않으며 연결이 돌아와도 사라진다는 것을 말하게 함(전에는 "서버가 다시 시작되면"만 적어, API가 1분 뒤 다시 이어질 때 사라지는 경우가 빠져 있었음)',
+  },
+  {
     version: "1.12.2",
     date: "2026-12-23",
     summary:

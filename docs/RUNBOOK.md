@@ -31,7 +31,7 @@ yarn workspace @unravel/web test:e2e:static                       # 배포본 �
 
 | 증상                                      | 원인과 조치                                                                                                                                                            |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 병합했는데 배포가 안 올라옴               | Actions의 Deploy 실행 결과와 저장소 시크릿(`CLOUDFLARE_*`)을 확인. Deploy를 수동 실행하거나 `yarn deploy:pages`로 올림                                                 |
+| 병합했는데 배포가 안 올라옴               | Actions의 Deploy 실행 결과와 저장소 시크릿(`CLOUDFLARE_*`)을 확인. Deploy를 `main`으로 수동 실행하거나 `yarn deploy:pages`로 올림                                      |
 | 바꾼 내용이 사라짐, 로그인이 풀림         | 정적 데모의 데이터·로그인은 방문자 브라우저(IndexedDB·localStorage)에만 있음. 다른 브라우저이거나 저장소를 지우면 시드로 돌아가는 정상 동작                            |
 | 첫 화면이 "불러오는 중"에서 멈춤          | `/pglite/*`(WASM·데이터) 응답과 CSP의 `'wasm-unsafe-eval'`(`out/_headers`)을 확인. 브라우저 콘솔의 PGlite 오류를 봄                                                    |
 | `/company/<id>` 같은 주소가 다른 화면     | `out/_redirects`의 순서(고정 화면 먼저, 자리표시 `_` 나중)를 확인(`scripts/pages-files.mjs`)                                                                           |
