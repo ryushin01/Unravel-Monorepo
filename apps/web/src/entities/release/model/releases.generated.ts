@@ -3,12 +3,6 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
-    version: "1.12.4",
-    date: "2026-12-25",
-    summary:
-      "변경: 배포: main 배포 작업에서 Cloudflare 시크릿(CLOUDFLAREAPITOKEN·CLOUDFLAREACCOUNTID)이 없으면 경고만 하고 초록색으로 끝나던 것을, 없는 이름을 알리며 실패하게 함 배포: GitHub production 환경을 main 브랜치에서만 쓸 수 있게 함(저장소 설정)",
-  },
-  {
     version: "1.12.3",
     date: "2026-12-25",
     summary:
