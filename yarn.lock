@@ -3124,15 +3124,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-a11y@npm:^10.6.10":
-  version: 10.6.10
-  resolution: "@storybook/addon-a11y@npm:10.6.10"
+"@storybook/addon-a11y@npm:^11.0.5":
+  version: 11.0.5
+  resolution: "@storybook/addon-a11y@npm:11.0.5"
   dependencies:
-    "@storybook/global": "npm:^5.0.0"
     axe-core: "npm:^4.2.0"
   peerDependencies:
-    storybook: ^10.6.10
-  checksum: 10c0/e6381e76206ca06e4111ed1655664194ec50692062ce5bc50b46211a12be0e9b8dfc0a19f76d994f6b6286cb42f81f127622540cd3dee9070d92e73573470e2f
+    storybook: ^11.0.5
+  checksum: 10c0/9b5727329e730012c3e30cffe93d19c7c298aa9307ad4131cbfa034d0ce2520e5ab28a7ba099a73f986421dd2028180a5822b50b23a7743dafe4c5c72cb07d1e
   languageName: node
   linkType: hard
 
@@ -4709,7 +4708,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@unravel/ui@workspace:packages/ui"
   dependencies:
-    "@storybook/addon-a11y": "npm:^10.6.10"
+    "@storybook/addon-a11y": "npm:^11.0.5"
     "@storybook/addon-docs": "npm:^10.6.10"
     "@storybook/react-vite": "npm:^10.6.10"
     "@swc/core": "npm:^1.16.31"
