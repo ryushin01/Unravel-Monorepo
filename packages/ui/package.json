@@ -1,6 +1,6 @@
 {
   "name": "@unravel/ui",
-  "version": "1.12.6",
+  "version": "1.12.7",
   "private": true,
   "type": "module",
   "sideEffects": [
@@ -27,7 +27,7 @@
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "@unravel/domain": "workspace:*",
-    "katex": "^0.19.1",
+    "katex": "^0.19.4",
     "ts-pattern": "^5.9.2"
   },
   "peerDependencies": {
@@ -35,9 +35,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^10.6.10",
-    "@storybook/addon-docs": "^10.6.10",
-    "@storybook/react-vite": "^10.6.10",
+    "@storybook/addon-a11y": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/react-vite": "^11.0.7",
     "@swc/core": "^1.16.31",
     "@swc/jest": "^0.2.39",
     "@testing-library/dom": "^10.4.2",
@@ -56,7 +56,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sass": "^1.109.0",
-    "storybook": "^10.6.10",
-    "vite": "^8.4.4"
+    "storybook": "^11.0.7",
+    "vite": "^8.4.6"
   }
 }

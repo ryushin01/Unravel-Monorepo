@@ -1,6 +1,6 @@
 {
   "name": "@unravel/core",
-  "version": "1.12.6",
+  "version": "1.12.7",
   "private": true,
   "type": "module",
   "exports": {
@@ -14,13 +14,13 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
-    "@noble/hashes": "^2.4.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "@noble/hashes": "^2.5.1",
     "@unravel/domain": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "jsonwebtoken": "^9.0.3",
     "openapi-fetch": "0.17.0",
-    "postgres": "^4.3.0",
+    "postgres": "^4.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

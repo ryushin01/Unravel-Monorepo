@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.12.7] - 2027-01-01
+
+### 변경
+
+- 의존성 갱신(Dependabot #84~#87·#89를 ryushin01 커밋으로 다시 만듦): Storybook 11, NestJS 12.7.6, `@nestjs/swagger` 12.2.0, postgres 4.4.0, PGlite 0.6.4, Shiki 4.8.3, KaTeX 0.19.4, TanStack Query 5.109.0, Steiger 0.11.1, `@feature-sliced/steiger-plugin` 0.10.0, Biome 2.6.12, Stylelint 18.3.0, Turbo 2.11.18, Vite 8.4.6, `@noble/hashes` 2.5.1. 화면과 기능은 그대로
+
 ## [1.12.6] - 2027-01-01
 
 ### 보안

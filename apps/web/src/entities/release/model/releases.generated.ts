@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.12.7",
+    date: "2027-01-01",
+    summary:
+      "변경: 의존성 갱신(Dependabot #84~#87·#89를 ryushin01 커밋으로 다시 만듦): Storybook 11, NestJS 12.7.6, @nestjs/swagger 12.2.0, postgres 4.4.0, PGlite 0.6.4, Shi…",
+  },
+  {
     version: "1.12.6",
     date: "2027-01-01",
     summary:
