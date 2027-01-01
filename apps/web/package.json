@@ -18,9 +18,9 @@
     "releases": "node scripts/generate-releases.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@fontsource/nanum-pen-script": "5.3.1",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.109.0",
     "@unravel/app": "workspace:*",
     "@unravel/core": "workspace:*",
     "@unravel/domain": "workspace:*",
@@ -32,7 +32,7 @@
     "jsonwebtoken": "^9.0.3",
     "next": "16.5.3",
     "openapi-fetch": "0.17.0",
-    "postgres": "^4.3.0",
+    "postgres": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "ts-pattern": "^5.9.2",
@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@feature-sliced/steiger-plugin": "^0.10.0",
     "@next/bundle-analyzer": "16.5.3",
     "@playwright/test": "^1.66.1",
     "@swc/core": "^1.16.31",
@@ -60,6 +60,6 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "sass": "^1.109.0",
-    "steiger": "^0.10.0"
+    "steiger": "^0.11.1"
   }
 }
