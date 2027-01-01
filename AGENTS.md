@@ -49,7 +49,7 @@
 
 ## 5. 코드 스타일
 
-- 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(SCSS)를 돌립니다(`yarn install`의 `prepare`가 설치, `--no-verify` 금지).
+- 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(SCSS)를 돌립니다(`yarn install`의 `prepare`가 설치, `--no-verify` 금지). 훅은 그 전에 gitleaks로 커밋할 변경에 비밀값이 있는지 보고(설치돼 있을 때만, `brew install gitleaks`), CI는 커밋 기록 전체를 봅니다.
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, 가져오기 정렬. Stylelint는 `stylelint-config-standard-scss`, CSS 모듈 클래스는 camelCase.
 - React Compiler를 켜 두었으므로 성능만을 위한 `useMemo`·`useCallback`·`memo`를 넣지 않습니다. React 19.3 문법을 씁니다: `ref`는 prop으로, Effect 안의 최신 값은 `useEffectEvent`, 문제 제목의 화면 전환은 `<ViewTransition>`, 리스너 정리는 `AbortController` signal.
 - 같은 코드를 두 번 쓰지 않습니다. 공용 도우미(`runAction`·`formatDateTime`·`percent`·`pad2`·`cx`·`inlineCode`·`stringParam`·`useStoredNumber` 등, `docs/DEVELOPMENT.md` "공용 도우미")를 먼저 찾습니다. `"use client"` 모듈은 `shared/lib` 목록(`index.ts`)에 넣지 않고 직접 경로로 가져옵니다(번들 중복).

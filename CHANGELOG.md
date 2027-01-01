@@ -2,6 +2,17 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.12.8] - 2027-01-01
+
+### 추가
+
+- 비밀값 검사(gitleaks 8.30.1, 체크섬 고정)를 CI와 커밋 훅에 넣음. CI는 커밋 기록 전체를, 훅은 커밋할 변경만 봄
+
+### 변경
+
+- 의존성 갱신(Dependabot #91을 ryushin01 커밋으로 다시 만듦): PostCSS 8.5.35
+- 백오피스 패키지에서 쓰지 않는 개발 의존성 3개(`@playwright/test`, `@axe-core/playwright`, `@testing-library/user-event`)와 설정이 없어 돌지 않던 `test:e2e` 스크립트를 뺌
+
 ## [1.12.7] - 2027-01-01
 
 ### 변경

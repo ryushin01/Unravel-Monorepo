@@ -1,6 +1,6 @@
 {
   "name": "@unravel/admin",
-  "version": "1.12.7",
+  "version": "1.12.8",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,8 +11,7 @@
     "start": "next start -p 3001",
     "typecheck": "next typegen && tsc7 --noEmit",
     "lint:fsd": "steiger ./src",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test:e2e": "playwright test"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -32,16 +31,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
     "@feature-sliced/steiger-plugin": "^0.10.0",
     "@next/bundle-analyzer": "16.5.3",
-    "@playwright/test": "^1.66.1",
     "@swc/core": "^1.16.31",
     "@swc/jest": "^0.2.39",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.15",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
