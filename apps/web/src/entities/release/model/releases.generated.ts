@@ -6,7 +6,7 @@ export const releases: Release[] = [
     version: "1.12.6",
     date: "2027-01-01",
     summary:
-      "보안: 하위 의존성을 고친 판으로 올림 — minimatch 11.0.31(보안 경고가 11.0.25에서 모두 고쳐짐), glob 14.0.9, tar 8.2.3.",
+      "보안: 하위 의존성을 고친 판으로 올림 — minimatch 11.0.31(보안 경고가 11.0.25에서 모두 고쳐짐), glob 15.0.20, ws 8.23.4·7.5.16, js-yaml 4.3.3, tar 8.2.3.",
   },
   {
     version: "1.12.5",
