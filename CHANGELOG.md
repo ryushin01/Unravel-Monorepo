@@ -2,6 +2,12 @@
 
 이 프로젝트의 모든 주요 변경을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.12.6] - 2027-01-01
+
+### 보안
+
+- 하위 의존성을 고친 판으로 올림 — `minimatch` 11.0.31(보안 경고가 11.0.25에서 모두 고쳐짐), `glob` 14.0.9, `tar` 8.2.3. 운영에서 돌아가는 화면과 기능은 그대로
+
 ## [1.12.5] - 2026-12-25
 
 ### 수정

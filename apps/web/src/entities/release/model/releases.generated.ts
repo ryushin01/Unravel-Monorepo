@@ -3,6 +3,12 @@ import type { Release } from "../lib/parse-changelog";
 
 export const releases: Release[] = [
   {
+    version: "1.12.6",
+    date: "2027-01-01",
+    summary:
+      "보안: 하위 의존성을 고친 판으로 올림 — minimatch 11.0.31(보안 경고가 11.0.25에서 모두 고쳐짐), glob 14.0.9, tar 8.2.3.",
+  },
+  {
     version: "1.12.5",
     date: "2026-12-25",
     summary:
